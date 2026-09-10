@@ -249,8 +249,20 @@ class Spec:
                     response_ref=_ref_name(ok.get("schema")),
                     risk=_classify(operation_id, method, path),
                 )
+                # Last path wins on a duplicate operationId (the raw export
+                # keeps some operations at both a v1 and v2 path under the
+                # same id — e.g. SupplierService_create). Build the service
+                # index from the final, deduplicated self.operations rather
+                # than appending per path seen, or a duplicate id populates
+                # its (possibly stale) service group's list twice — inflating
+                # optiply_list_services counts and duplicating rows in
+                # optiply_list_operations even though self.operations itself
+                # was never wrong.
                 self.operations[operation_id] = operation
-                self._by_service.setdefault(operation.service, []).append(operation_id)
+
+        self._by_service = {}
+        for operation_id, operation in self.operations.items():
+            self._by_service.setdefault(operation.service, []).append(operation_id)
 
     # ---------- queries ----------
 
