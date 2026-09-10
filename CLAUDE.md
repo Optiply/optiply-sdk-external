@@ -80,6 +80,32 @@ primary plan.
   unmodified — this plumbing is generic and doesn't hardcode an operation
   list.
 
+## Confirmed 2026-09-10: acceptance environment + a real bug fix
+
+Tested bring-your-own-token against `api-accept.optiply.com` with a token
+issued by logging into acceptance, alongside the production case already
+documented above. Result: **environment separation is by token issuer (the
+Auth0 tenant that signed it), not by the `aud` claim** — the acceptance token
+carried the identical audience string as a production token
+(`https://api.optiply.com/internal`) and was still correctly scoped by the
+gateway to only the matching environment. See README's "Acceptance vs.
+production" section for the full request/response evidence.
+
+This surfaced a real, now-fixed bug: `OptiplyClient.call()`'s one-retry-on-401
+logic invalidated the `BearerToken` and immediately retried, which for a
+`BearerToken` (unlike `TokenManager`) raises `AuthError` from inside the
+retry's `_send()` before a second request is even sent — discarding the
+original response and replacing every first-401 reason with a generic
+"likely expired or revoked" message. A cross-environment token, a revoked
+token, and an actually-expired token were all indistinguishable. Fixed by
+catching that specific `AuthError` on the retry and falling through to the
+original response, so the real gateway message (`Authentication failed`,
+`Jwt issuer is not configured`, etc.) reaches the normal `OptiplyError` path
+with `status`/`body` intact. `AuthError`/`auth_expired` is now reserved for
+actually reusing a token this SDK already had rejected, without calling
+`set_bearer_token()` first — a materially different situation than a fresh
+token's first 401.
+
 ## Open items
 
 1. Resolve the ~44 ambiguous exclusions against actual product knowledge —

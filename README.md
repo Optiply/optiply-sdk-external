@@ -191,13 +191,36 @@ the primary safety mechanism.
 
 The SDK cannot refresh a token it didn't mint itself — call
 `client.set_bearer_token(fresh_token)` with each new incoming user request
-rather than reconstructing the client (and reparsing the spec) every time. An
-expired/rejected token raises `AuthError` (`{"error": "auth_expired", ...}`
-from the MCP tools) rather than retrying silently.
+rather than reconstructing the client (and reparsing the spec) every time.
+Reusing a token this SDK has already had rejected once, without replacing it,
+raises `AuthError` (`{"error": "auth_expired", ...}` from the MCP tools). A
+fresh token's *first* 401 (wrong environment, revoked, actually expired — the
+server doesn't distinguish these for us) surfaces as a normal `OptiplyError`
+carrying the real `status`/`body` from the gateway, not a generic message —
+see "Acceptance vs. production" below for why that distinction matters.
 
-Make sure `base_url` matches the environment the token was issued for —
-production tokens against `api-accept.optiply.com` (or vice versa) will just
-fail authentication, not error clearly about the mismatch.
+### Acceptance vs. production
+
+Confirmed live, with a real token issued by logging into acceptance and one
+minted for production: **the gateway separates environments by the token's
+issuer (which Auth0 tenant signed it), not by the `aud` claim.** The
+acceptance-issued token in this test carried the exact same audience string
+(`https://api.optiply.com/internal`) as a production token — matching
+audience alone was not what let it through. It worked against
+`api-accept.optiply.com` and was correctly rejected by `api.optiply.com`
+(`401 Authentication failed`); a production service credential pointed at
+`api-accept.optiply.com` was likewise rejected, with a different, more
+specific message (`401 Jwt issuer is not configured`). So: a token issued by
+logging into acceptance works for this SDK against acceptance the same way a
+production login's token works against production — just make sure `base_url`
+is the host that matches wherever the token's login actually happened, since
+inspecting the `aud` claim yourself won't tell you which environment a token
+is good for.
+
+An earlier version of this SDK's 401-retry logic masked exactly this
+diagnostic: any first 401 with a `BearerToken` came back as the generic
+"likely expired or revoked" `AuthError`, regardless of the real reason. Fixed
+2026-09-10 — see `client.py`'s retry-on-401 handling in `call()`.
 
 ### Alternative: a dedicated service credential
 

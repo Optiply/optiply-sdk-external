@@ -14,7 +14,7 @@ from typing import Any
 
 import httpx
 
-from .auth import BearerToken, Credentials, TokenManager
+from .auth import AuthError, BearerToken, Credentials, TokenManager
 from . import params as param_map
 from .spec import Operation, Spec, load_spec
 
@@ -384,10 +384,20 @@ class OptiplyClient:
 
         response = self._send(op, url, query, body)
 
-        # One retry on 401 in case the cached token expired mid-flight.
+        # One retry on 401 in case the cached token expired mid-flight. A
+        # TokenManager can mint a fresh one on the retry; a BearerToken
+        # cannot, and immediately raises AuthError from within _send() when
+        # asked for a token after invalidate(). Swallow that specific case
+        # and keep the original response so the real 401 body (e.g. an
+        # issuer/audience mismatch, not necessarily expiry) reaches the
+        # caller via the normal error path below, instead of being replaced
+        # by a generic "likely expired or revoked" message that discards it.
         if response.status_code == 401:
             self._tokens.invalidate()
-            response = self._send(op, url, query, body)
+            try:
+                response = self._send(op, url, query, body)
+            except AuthError:
+                pass
 
         result = self._shape(op, response)
         result.risk = op.risk
