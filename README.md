@@ -1,0 +1,182 @@
+# Optiply SDK (external)
+
+A Python SDK and MCP server over a curated, customer/agent-safe subset of the
+Optiply API — 154 operations confirmed to correspond to real actions in the
+Optiply application, cross-referenced directly against the application's own
+frontend source rather than inferred from operation names.
+
+This is deliberately **not** the complete Optiply API. Operations that exist
+only to support Optiply's own internal processes — authentication/credential
+management, backend recompute triggers, internal-staff-only tooling — are not
+present in this SDK's spec at all. They are absent from `api_swagger.json`
+here, not hidden behind a runtime flag. A separate internal SDK holds the
+complete operation set for Optiply's own use.
+
+## Why it's built this way
+
+Generating one MCP tool per operation would give an agent 154 tools to choose
+between, which degrades tool selection and floods context with schemas.
+Instead the server exposes a small, fixed set of discovery/dispatch tools
+plus a handful of curated shortcuts for the operations agents reach for most.
+The agent discovers what it needs, inspects the schema, then calls it.
+
+```
+optiply/
+  spec.py         # indexes all operations, resolves $refs, classifies risk
+  auth.py         # Auth0 client_credentials, token cache + refresh
+  client.py       # one generic call() for every operation, with gating
+  params.py       # canonical identifier map, risk overrides, wire-format contracts
+  identifiers.py  # generates IDENTIFIERS.md
+  mcp_server.py   # the agent-facing tools
+```
+
+## Tools
+
+Discovery and dispatcher:
+
+| Tool | Purpose |
+|---|---|
+| `optiply_list_services` | Service groups with operation counts |
+| `optiply_search_operations` | Keyword search across all operations |
+| `optiply_list_operations` | Every operation in one service |
+| `optiply_describe_operation` | Full signature: path, query, body, response |
+| `optiply_call` | Execute any operation, with gating and dry-run |
+| `optiply_list_webshops` | Discovery of associated webshops |
+| `optiply_bind_webshop` | Bind the session to a webshop |
+| `optiply_describe_effect` | Risk + required fields, for approval prompts |
+| `optiply_audit_status` | Read verification status, live and source-audited |
+| `optiply_session_info` | Current base URL, webshop, permissions |
+| `optiply_list_identifiers` | The canonical identifier model |
+
+Curated read shortcuts, each pre-filling the confirmed `queryData.page`
+pagination envelope:
+
+| Tool | Wraps |
+|---|---|
+| `optiply_list_suppliers` | `SupplierService_findAll` |
+| `optiply_list_webshop_products` | `WebshopProductService_findAll` |
+| `optiply_list_supplier_products` | `SupplierProductService_findAllSupplierProducts` |
+| `optiply_list_buy_order_concepts` | `BuyOrderConceptServiceV2_findAllBuyOrderConceptOverviews` |
+| `optiply_list_proposed_orders` | `ProposedBuyOrderServiceV2_findAllProposedBuyOrdersOverviews` |
+| `optiply_list_promotions` | `PromotionServiceV2_findAll` |
+| `optiply_list_product_issues` | `WebshopProductService_findProductsIssues` |
+| `optiply_get_purchase_advice` | `ProposedBuyOrderServiceV2_findPurchaseAdvice` |
+| `optiply_get_stock_forecast` | `StockForecastService_GetProductStockForecastTimeSeries` |
+| `optiply_get_sales_history` | `SalesGraphService_FetchGraph` |
+
+All curated shortcuts are reads. Writes go through `optiply_call` +
+`optiply_describe_effect` — there is no shortcut around the
+approval-disclosure flow for anything that mutates data.
+
+## Approval model
+
+The calling agent owns customer approval, so the SDK **discloses rather than
+blocks**. Every result carries a `risk` field (`read` / `write` /
+`destructive`); `optiply_describe_effect` returns risk, required identifiers
+and required body fields so the agent can render an approval prompt without a
+round trip. `dry_run=True` shows the exact request that would be sent without
+sending it.
+
+Server flags for a second line of defence — `--read-only`, `--no-destructive`,
+`--require-confirmation`, `--strict-tenant` — are off by default.
+
+## Tenant safety
+
+`WebshopService_findAll` returns webshops associated with the authenticated
+identity. Association is not authorization — a shared service identity may be
+associated with many tenants. The SDK enforces binding rather than relying on
+wording:
+
+- An unbound session refuses webshop-scoped calls rather than guessing.
+- A call whose webshop UUID differs from the binding attaches a `warning` to
+  the result; `--strict-tenant` turns that into a hard rejection.
+
+## Verification status
+
+`risk` says what an operation does; `verification` says how well that is
+established — a low-risk read can still have no traced implementation. Query
+`optiply_audit_status` for the current counts. No row is production-verified
+across arbitrary tenants or input shapes, and none is marked customer-safe by
+default — `verification` and `risk` together are what an agent should use to
+decide whether to proceed without asking, not either alone.
+
+Known-broken operations (confirmed via live testing, not just source review)
+are refused pre-flight by `optiply_call` — see `KnownBroken` in `client.py` —
+rather than spending a round trip on a call already known to fail.
+
+## Setup
+
+```bash
+pip install -e .
+cp .env.example .env   # fill in, then export
+export OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... OPTIPLY_SPEC_PATH=./api_swagger.json
+python -m optiply.mcp_server              # full access; agent owns approval
+python -m optiply.mcp_server --read-only  # optional second line of defence
+```
+
+MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "optiply": {
+      "command": "python",
+      "args": ["-m", "optiply.mcp_server"],
+      "env": {
+        "OPTIPLY_CLIENT_ID": "...",
+        "OPTIPLY_CLIENT_SECRET": "...",
+        "OPTIPLY_SPEC_PATH": "/absolute/path/to/api_swagger.json",
+        "OPTIPLY_BASE_URL": "https://api.optiply.com"
+      }
+    }
+  }
+}
+```
+
+Credentials are read from the environment only. They are never tool
+arguments, so an agent cannot see or echo them. **Use credentials scoped for
+external/agent use, not the internal SDK's credentials** — see "Credentials"
+below.
+
+## Library use
+
+```python
+from optiply import OptiplyClient
+
+with OptiplyClient(spec_path="api_swagger.json", default_webshop_uuid="...") as c:
+    print(c.call("SupplierService_findAll", body={"queryData": {"page": {"size": 5}}}).data)
+```
+
+## Credentials
+
+This repository intentionally does not assume which Auth0 client credentials
+it runs with. For a genuine security boundary between this external SDK and
+Optiply's internal API surface, use a distinct Auth0 client provisioned with
+only the permission scopes the 154 operations here actually need — not the
+credentials used by the internal SDK. A code-level split (this repo not
+containing the internal operations' definitions at all) controls
+discoverability; a credential/scope-level split is what stops a direct HTTP
+call to an internal-only endpoint from succeeding even if attempted.
+
+## Pagination
+
+Every POST-shaped list endpoint takes `queryData.page` — see
+`params.QUERY_DATA_CONTRACT` for the confirmed shape and gotchas. This is not
+what the swagger export's field descriptions suggest; it was recovered by
+resolving the `v1QueryData` definition directly and confirmed live across
+four different backend services.
+
+## Identifiers
+
+The export spells the same identifier several different ways
+(`webshopUuid`/`webshopUUID`) and uses a bare `{uuid}` on some routes where
+the meaning changes per endpoint. `optiply/params.py` maps every path
+parameter this SDK uses to one canonical name — see `IDENTIFIERS.md` for the
+full table. Pass canonical names (`webshop_product_uuid`) or either spec
+spelling; both resolve to the same slot.
+
+## Regenerating
+
+```bash
+python -m optiply.identifiers api_swagger.json   # IDENTIFIERS.md
+```

@@ -1,0 +1,653 @@
+"""Canonical identifier model, risk classification, and wire-format contracts.
+
+This is the external, customer/agent-safe SDK. It exposes a curated subset of
+the full Optiply API — 154 operations confirmed to correspond to real
+actions in the Optiply web application (cross-referenced against the
+application's own frontend source, not inferred from naming). Operations
+used only for Optiply's internal processes (auth/credential management,
+backend recompute triggers, internal-staff-only tooling) are not present in
+this SDK's spec at all — not hidden behind a flag, simply absent.
+
+The spec names the same identifier several different ways (`webshopUuid` on
+most routes, `webshopUUID` on others) and uses a bare `{uuid}` on some routes
+where the meaning changes per endpoint. This module resolves every path
+parameter to an explicit entity, so callers deal with one stable snake_case
+name per entity instead of the spec's spelling.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Entity:
+    key: str            # canonical parameter name callers use
+    label: str           # human description
+    id_kind: str = "uuid"
+
+
+ENTITIES: dict[str, Entity] = {
+    "webshop": Entity("webshop_uuid", "The webshop (tenant) UUID"),
+    "account": Entity("account_uuid", "A user account UUID"),
+    "webshop_product": Entity("webshop_product_uuid", "A product as it exists in a webshop"),
+    "supplier": Entity("supplier_uuid", "A supplier UUID"),
+    "supplier_product": Entity("supplier_product_uuid", "A supplier-product link UUID"),
+    "supplier_product_legacy": Entity(
+        "supplier_product_id", "Legacy numeric supplier-product ID (not a UUID)", id_kind="numeric-id"
+    ),
+    "buy_order": Entity("buy_order_uuid", "A placed buy order UUID"),
+    "buy_order_concept": Entity("buy_order_concept_uuid", "A draft/concept buy order UUID"),
+    "promotion": Entity("promotion_uuid", "A promotion UUID"),
+    "order_moment": Entity("order_moment_uuid", "An order moment UUID"),
+    "assembly_product": Entity("assembly_product_uuid", "An assembly product UUID"),
+    "order_session": Entity("session_uuid", "An order editor session UUID"),
+    "simulation": Entity("simulation_uuid", "A simulator run UUID"),
+    "embeddable": Entity("embeddable_id", "An embeddable ID", id_kind="id"),
+    "persistence_key": Entity("key", "A persistence element key", id_kind="name"),
+    "simulator_type": Entity("simulator_type", "A simulator type discriminator", id_kind="name"),
+}
+
+# Spec parameter name -> entity. Covers every unambiguously-named parameter,
+# including both casings the gateway emits.
+BY_NAME: dict[str, str] = {
+    "webshopuuid": "webshop",
+    "accountuuid": "account",
+    "webshopproductuuid": "webshop_product",
+    "productuuid": "webshop_product",  # /stock/.../webshop-product/{productUuid}
+    "supplieruuid": "supplier",
+    "supplierproductuuid": "supplier_product",
+    "supplierproductid": "supplier_product_legacy",
+    "buyorderuuid": "buy_order",
+    "buyorderconceptuuid": "buy_order_concept",
+    "promotionuuid": "promotion",
+    "ordermomentuuid": "order_moment",
+    "sessionuuid": "order_session",
+    "embeddableid": "embeddable",
+    "key": "persistence_key",
+    "type": "simulator_type",
+}
+
+# Bare `{uuid}` routes. Taken from each parameter's own description where the
+# spec supplies one, and from the route where it doesn't. Listed explicitly
+# because path-shape inference gets several of these wrong. Filtered to the
+# routes present in this SDK's curated operation set.
+BY_PATH: dict[str, str] = {
+    "/api/account/v2/account/{uuid}": "account",
+    "/api/account/v2/{webshopUuid}/account/{uuid}/access": "account",
+    "/api/account/v2/{webshopUuid}/account/{uuid}/roles/assign": "account",
+    "/api/account/v2/{webshopUuid}/account/{uuid}/roles/revoke": "account",
+    "/api/assembly-order/v1/{webshopUuid}/assembly-product/{uuid}": "assembly_product",
+    "/api/assembly-order/v1/{webshopUuid}/assembly-product/{uuid}/units": "assembly_product",
+    "/api/buy-order/v2/session/{uuid}": "order_session",
+    "/api/buy-order/v2/slevel/supplier/{uuid}/trigger": "supplier",
+    "/api/buy-order/v2/slevel/webshop-product/{uuid}/trigger": "webshop_product",
+    "/api/buy-order/v2/slevel/webshop/{uuid}/trigger": "webshop",
+    "/api/buy-order/v2/{webshopUuid}/concept/{uuid}": "buy_order_concept",
+    "/api/buy-order/v2/{webshopUuid}/concept/{uuid}/available/products": "buy_order_concept",
+    "/api/buy-order/v2/{webshopUuid}/concept/{uuid}/lines": "buy_order_concept",
+    "/api/buy-order/v2/{webshopUuid}/concept/{uuid}/overview": "buy_order_concept",
+    "/api/buy-order/v2/{webshopUuid}/concept/{uuid}/refresh-automation": "buy_order_concept",
+    "/api/buy-order/v2/{webshopUuid}/session/{uuid}": "order_session",
+    "/api/composed-assembly-order/v1/{webshopUuid}/concept/{uuid}/available/products": "buy_order_concept",
+    "/api/composed-assembly-order/v1/{webshopUuid}/concept/{uuid}/lines": "buy_order_concept",
+    "/api/forecast/v1/{webshopUuid}/webshop-product/{uuid}/stock": "webshop_product",
+    "/api/products/v3/{webshopUuid}/product/{uuid}": "webshop_product",   # NOT a bare product
+    "/api/products/v3/{webshopUuid}/product/{uuid}/available/predecessors": "webshop_product",
+    "/api/products/v3/{webshopUuid}/product/{uuid}/compositions/composed": "webshop_product",
+    "/api/products/v3/{webshopUuid}/product/{uuid}/compositions/parts": "webshop_product",
+    "/api/promotion/v1/promotion/{uuid}": "promotion",
+    "/api/promotion/v2/promotion/{uuid}": "promotion",
+    "/api/promotion/v2/{webshopUuid}/promotion/{uuid}/webshop-products/delete": "promotion",
+    "/api/promotion/v2/{webshopUuid}/promotions/webshop-product/{uuid}": "webshop_product",
+    "/api/promotion/v2/{webshopUuid}/webshop-product/{uuid}/promotions/unassociated": "webshop_product",
+    "/api/simulator/v1/{webshopUuid}/simulator/category-classification/simulation/{uuid}": "simulation",
+    "/api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulation/{uuid}": "simulation",
+    "/api/supply/v2/{webshopUuid}/supplier-product/{uuid}": "supplier_product",
+    "/api/webshop/v1/webshop/{uuid}": "webshop",
+}
+
+
+def resolve(path: str, param_name: str) -> str | None:
+    """Return the entity key a path parameter identifies, or None if unmapped."""
+    lowered = param_name.lower()
+    if lowered not in ("uuid", "id"):
+        return BY_NAME.get(lowered)
+    return BY_PATH.get(path)
+
+
+def canonical_name(path: str, param_name: str) -> str:
+    """The stable snake_case name callers should use for this parameter."""
+    entity = resolve(path, param_name)
+    return ENTITIES[entity].key if entity else param_name
+
+
+def describe(path: str, param_name: str) -> dict[str, str | None]:
+    entity = resolve(path, param_name)
+    if entity is None:
+        return {"canonical": param_name, "entity": None, "id_kind": "unknown", "means": ""}
+    spec_entity = ENTITIES[entity]
+    return {
+        "canonical": spec_entity.key,
+        "entity": entity,
+        "id_kind": spec_entity.id_kind,
+        "means": spec_entity.label,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Query-parameter contracts recovered from the frontend's own call sites —
+# the export leaves these query params largely undocumented.
+# ---------------------------------------------------------------------------
+PARAM_CONTRACTS: dict[str, dict[str, dict[str, object]]] = {
+    "SalesGraphService_FetchGraph": {
+        "filter": {
+            "values": ["LAST_MONTH", "LAST_3_MONTHS", "LAST_YEAR", "LAST_5_YEARS"],
+            "source": "frontend UI values; server schema not fully verified",
+            "note": (
+                "LAST_5_YEARS is accepted here and by StockGraphService, but is absent "
+                "from the legacy ProductGraphService enum. Do not carry enums between "
+                "graph services."
+            ),
+        },
+        "groupBy": {"source": "sent by the frontend alongside a calculated horizon"},
+    },
+    "SalesGraphService_Overview": {
+        "filter": {
+            "values": ["LAST_MONTH", "LAST_3_MONTHS", "LAST_YEAR", "LAST_5_YEARS"],
+            "source": "frontend UI values; server schema not fully verified",
+            "note": "Overview sends filter only — no groupBy or horizon.",
+        },
+    },
+}
+
+FILTER_STYLES = {
+    "graph_enum": "Scalar query param from a fixed enum (see PARAM_CONTRACTS).",
+    "list_query": "Query params, e.g. sortBy=updatedAt&order=asc&filter= (camelCase field, lowercase order).",
+    "table_body": (
+        "JSON body: queryData.filters {any_of, match, no_match} and "
+        "queryData.sort_by [{field, order: ASC|DESC}]. Sort fields are endpoint-specific; "
+        "no universal whitelist exists."
+    ),
+}
+
+
+def param_contract(operation_id: str, param_name: str) -> dict[str, object] | None:
+    return PARAM_CONTRACTS.get(operation_id, {}).get(param_name)
+
+
+# Operations that are NOT reachable over REST. The concept-line editor uses a
+# WebSocket channel (edit / BULK_EDIT messages), so an agent must not model
+# line editing as an HTTP request.
+NON_REST_NOTES: dict[str, str] = {
+    "_concept_lines": (
+        "Buy-order concept line editing is performed over WebSocket, not REST. The "
+        "editor sends `edit` / `BULK_EDIT` messages carrying supplierProductUuid, "
+        "status and changed values. Quantity 0 means REMOVED — it is not an update "
+        "to a quantity of zero. Do not model line edits as HTTP calls."
+    ),
+}
+
+
+# ---------------------------------------------------------------------------
+# Risk classification overrides — corrections to the leading-verb/method
+# heuristic, source- or live-verified.
+# ---------------------------------------------------------------------------
+RISK_OVERRIDES: dict[str, str] = {
+    # Shop-admin-gated user management. These change who can access a
+    # customer's account — treat as destructive so an agent surfaces them
+    # prominently in its approval prompt.
+    "AccountService_assignAccountRoles": "destructive",
+    "AccountService_revokeAccountRoles": "destructive",
+    "AccountWebshopService_invite": "destructive",
+    "AccountWebshopService_deleteInvite": "destructive",
+    "AccountWebshopService_associate": "destructive",
+    # Exports write a generated file to storage and publish export metadata.
+    # @Transactional(readOnly=true) does not prevent file-storage or Kafka
+    # side effects — the file write alone makes these non-read-only.
+    "SupplierProductService_exportSupplierProducts": "write",
+    "SupplierService_exportSuppliers": "write",
+    "PromotionService_exportPromotions": "write",
+    # Conservative: persistence is not proven for these exact handlers.
+    # Classified write so an agent seeks approval rather than assuming a free read.
+    "WebshopSimulatorService_SimulateCategoryClassification": "write",
+    "WebshopSimulatorService_SimulateDesiredServiceLevel": "write",
+    # Persist state despite read-ish names.
+    "SupplierService_associateAccounts": "write",
+    "AccountPersistenceSettingsService_ReplaceAccountPersistenceSettings": "write",
+    "BuyOrderService_saveExportSettings": "write",
+    # These convert a draft buy-order concept into an actual placed purchase
+    # order with a supplier. None of their leading verbs ("place", "buy") are
+    # recognized as destructive by the heuristic, but placing a real order is
+    # an effect outside Optiply — comparable to emailing a supplier directly.
+    "PurchaseServiceV2_placeOrder": "destructive",
+    "PurchaseServiceV2_buyAndPlan": "destructive",
+    "PurchaseServiceV2_buyManual": "destructive",
+}
+
+# Operations whose initiating UI is shop-admin or owner gated. Not an
+# authorization boundary by itself — the backend enforces that — but a strong
+# signal these do not belong in an ordinary customer-facing agent's toolset
+# without the calling customer's admin explicitly approving.
+ADMIN_GATED: set[str] = {
+    "AccountService_assignAccountRoles",
+    "AccountService_revokeAccountRoles",
+    "AccountWebshopService_invite",
+    "AccountWebshopService_deleteInvite",
+    "AccountWebshopService_associate",
+}
+
+
+# Operations with a newer preferred equivalent. Empty in this curated SDK —
+# every legacy/deprioritized operation from the full API was excluded from
+# this external subset entirely rather than kept-but-deprioritized.
+DEPRIORITIZED: dict[str, dict[str, str]] = {}
+LEGACY_OPERATIONS: dict[str, dict[str, str]] = {}
+
+# Sort field names from a current POST-body list are not valid on the
+# legacy list-query-parameter style, and no verified whitelist exists.
+LEGACY_LIST_CONTRACT = (
+    "list-query-parameters. Sort field names from the replacement POST body are "
+    "not valid here, and no verified whitelist exists for this route."
+)
+
+
+def deprioritized(operation_id: str) -> dict[str, str] | None:
+    return DEPRIORITIZED.get(operation_id)
+
+
+def legacy_note(operation_id: str) -> dict[str, str] | None:
+    return LEGACY_OPERATIONS.get(operation_id)
+
+
+# ---------------------------------------------------------------------------
+# Wire-level body semantics recovered from source and live verification.
+# These cannot be derived from the swagger export alone.
+#
+# Key caution: a DTO @NotNull is NOT the same as a required JSON field.
+# Converters supply defaults, and PATCH validators often inspect only the
+# keys actually present. Omission, explicit null, zero, and reset markers are
+# four distinct signals and are not interchangeable.
+# ---------------------------------------------------------------------------
+BODY_CONTRACTS: dict[str, dict[str, object]] = {
+    "BuyOrderConceptServiceV2_create": {
+        "defaults": {
+            "sessionUuid": "Omit to have the server generate a new UUID.",
+            "factor": "Defaults to 1 only when neither factor nor containerSimulation is supplied.",
+            "orderMomentUuid": "Optional.",
+        },
+        "note": (
+            "The frontend explicitly supplies planningTrigger, orderType and assembly. "
+            "Their non-null constraints do not by themselves establish what happens "
+            "when the field is omitted on the wire."
+        ),
+        "confirmed": "Create/delete round trip verified working.",
+    },
+    "SupplierService_update": {
+        "semantics": {
+            "name": "Optional to send, but must be non-blank when supplied.",
+            "resetEmails": "Clears the email list. An ordinary empty list is dropped by the deserializer.",
+        },
+        "note": (
+            "Partial PATCH, not a default-filled settings object. Omission, null, zero "
+            "and reset markers each mean something different — do not substitute one "
+            "for another."
+        ),
+        "confirmed": "Full write round trip (set, verify, revert, verify) confirmed working for the `name` field.",
+    },
+    "SupplierService_create": {
+        "required": ["name"],
+        "confirmed": "Create, verified via a direct read, then delete — full round trip confirmed working.",
+    },
+    "SupplierProductService_updateUsingUUID": {
+        "semantics": {
+            "webshopId": "Numeric webshop ID in the body, even though the path takes a UUID.",
+        },
+        "note": (
+            "Editable fields are optional by presence. Explicit reset flags take "
+            "precedence and map the corresponding property to null."
+        ),
+        "tenant_safety_gap": (
+            "This route is /api/supply/v1/supplier/product/uuid/{uuid} — no webshopUuid path "
+            "segment, so tenant-binding checks based on the path do not cover it. Correctness "
+            "for the `webshopId` body field depends entirely on the caller resolving it "
+            "correctly; the SDK cannot verify it belongs to the intended tenant."
+        ),
+        "confirmed": (
+            "Full write round trip confirmed working for the `name` field. Verify with a "
+            "direct single-record read, not a list — large page sizes are still subject to "
+            "response truncation (see _truncated in the result)."
+        ),
+    },
+    "SupplierProductService_create": {
+        "caution": (
+            "Legacy route (/api/supply/v1/supplier/product) using numeric int64 IDs "
+            "(webshopId, supplierId, webshopProductId) rather than UUIDs, with no "
+            "webshop-scoping path parameter at all. Not yet verified working."
+        ),
+    },
+    "SupplierProductService_multipleUpdate": {
+        "caution": (
+            "Batch variant. SupplierProductService_updateUsingUUID (single-record) is "
+            "confirmed working; this batch sibling has not been independently verified."
+        ),
+    },
+    "SupplierProductService_batchCreateSupplierProducts": {
+        "caution": "Bulk creation of supplier-product links — not yet verified working.",
+    },
+    "SupplierProductService_batchUpdateSupplierProducts": {
+        "caution": "Bulk update of supplier-product links — not yet verified working.",
+    },
+    "PromotionServiceV2_create": {
+        "required": ["webshopUUID", "name", "startDate", "endDate"],
+        "semantics": {
+            "name": "Non-blank, max 255 characters.",
+            "enabled": "Defaults to false when settings are absent.",
+            "entireShop": "Defaults to false when settings are absent.",
+            "startDate/endDate": "Must both be strictly greater than today's date.",
+        },
+        "note": "The server generates the promotion UUID — do not supply one.",
+        "confirmed": (
+            "Create, verified via a follow-up list read (settings.enabled correctly false "
+            "by default, so a newly created promotion has no live pricing effect until "
+            "explicitly enabled), then delete — full round trip confirmed working."
+        ),
+    },
+    "PromotionService_delete": {
+        "caution": (
+            "Legacy v1 route. Several sibling v1 Promotion operations (reads, create) were "
+            "found broken in testing. This specific operation was not individually tested. "
+            "Prefer PromotionServiceV2 operations where an equivalent exists."
+        ),
+    },
+    "WebshopProductService_update": {
+        "semantics": {
+            "notes/sku/eanCode/articleCode/maximumStock (and likely other nullable fields)": (
+                "To SET: {\"field\": {\"value\": <the value>}} — a bare value matching this "
+                "operation's own swagger type (e.g. a bare string) fails `400 proto: syntax "
+                "error ... unexpected token`. The swagger export is misleading here; the "
+                "wrapper is required regardless of what the type declaration says. "
+                "To CLEAR to true null: {\"field\": {\"null\": \"NULL_VALUE\"}} — the literal "
+                "string \"NULL_VALUE\". Every other marker (bare `null`, `{\"value\": null}`, "
+                "`{\"null\": \"true\"}`, `{\"null\": \"\"}`) either no-ops or fails — this exact "
+                "string is the only one confirmed working."
+            ),
+        },
+        "note": (
+            "minimumStock uses a genuinely different underlying type on this endpoint than "
+            "on WebshopProductService_multipleUpdate (source-confirmed handler divergence) — "
+            "do not assume identical behavior between the single and batch endpoints for "
+            "that field specifically. The \"NULL_VALUE\" marker above is confirmed for the "
+            "single-update endpoint; not independently re-confirmed for minimumStock or for "
+            "the batch endpoint's handling of that field."
+        ),
+        "confirmed": "Set and clear both confirmed working for `notes`, using the wrapper shapes above.",
+    },
+    "WebshopProductService_multipleUpdate": {
+        "confirmed": (
+            "Full round trip confirmed working via the batch endpoint for `notes`, using the "
+            "same value/NULL_VALUE wrapper convention as the single-update endpoint. Not "
+            "re-verified for minimumStock — see WebshopProductService_update's note on that "
+            "field's handler divergence."
+        ),
+    },
+    "OrderMomentService_update": {
+        "confirmed": (
+            "Full round trip (set true, verify, set false, verify) confirmed working for "
+            "`skipped`. Note: OrderMomentService_findAllRelevant only lists non-skipped "
+            "moments, so a record correctly disappears from that list while skipped=true — "
+            "that's expected filtering, not a lost record."
+        ),
+    },
+    "OrderMomentService_userManualReplanAgenda": {
+        "confirmed": "Confirmed working — returns a timestamp confirming the replan was recorded. Recompute-style, not a destructive data change.",
+    },
+    "BuyOrderService_update": {
+        "confirmed": (
+            "Full round trip confirmed working for `notes`, using the same value/NULL_VALUE "
+            "wrapper convention as WebshopProductService_update — this convention generalizes "
+            "across services, not just products."
+        ),
+    },
+    "BuyOrderService_createBuyOrderLine": {
+        "caution": (
+            "Adds a line item to a real placed buy order — a structural change to a real "
+            "purchase commitment. Not yet verified working. Reverting requires "
+            "deleteBuyOrderLines to also work correctly, which is likewise unverified."
+        ),
+    },
+    "BuyOrderService_deleteBuyOrderLines": {
+        "caution": "Removes line items from a real placed buy order. Not yet verified working.",
+    },
+    "BuyOrderService_multipleBuyOrderLinesUpdate": {
+        "caution": "Modifies real order line data in bulk. Not yet verified working.",
+    },
+    "BuyOrderService_replaceBuyOrderInvoiceMatch": {
+        "caution": "Modifies real order/invoice matching data. Not yet verified working.",
+    },
+    "BuyOrderService_sendBuyOrderEmail": {
+        "semantics": {
+            "emailSettings": (
+                "Required, but its own sub-fields (e.g. supplierEmails) being marked ALWAYS "
+                "means required-if-emailSettings-is-present, not globally required — the "
+                "same @NotNull-isn't-a-required-JSON-field pattern noted above."
+            ),
+            "emailSettings.template.language/subject/body/from": (
+                "All optional strings. Not established whether omitting them falls back to "
+                "a real default template (meaning a real email still goes out with default "
+                "content) or fails."
+            ),
+        },
+        "caution": (
+            "This emails a real supplier. Do not call without explicit, in-the-moment "
+            "customer approval naming the exact recipient. dry_run shows the request shape "
+            "but not what template content the server would actually send."
+        ),
+    },
+    "PurchaseServiceV2_placeOrder": {
+        "semantics": {
+            "supplierUuid": "Required — the only strictly required field.",
+            "purchaseSettings.sessionUuid": (
+                "Marked ALWAYS within purchaseSettings — implies this ties into a "
+                "manual-order session flow, not a bare one-shot call."
+            ),
+        },
+        "caution": (
+            "emailSettings and purchaseSettings are both optional, meaning the core action "
+            "(committing a draft order into a real placed purchase order) likely happens "
+            "regardless of whether emailSettings is supplied — email-sending may be a "
+            "separate concern layered on top, not gating the commitment itself. This is a "
+            "reading of the schema, not independently traced behavior. Treat any call to "
+            "this operation as irreversibly committing a real order by default."
+        ),
+    },
+    "PurchaseServiceV2_buyAndPlan": {
+        "caution": "Same shape and same caution as PurchaseServiceV2_placeOrder — see that entry.",
+    },
+    "PurchaseServiceV2_buyManual": {
+        "caution": "Same shape and same caution as PurchaseServiceV2_placeOrder — see that entry.",
+    },
+    "DeliveryServiceV2_saveAndCompleteOrder": {
+        "caution": (
+            "Requires `deliveries` (real delivered-quantity data) and marks a real placed "
+            "buy order as delivered/complete — a genuine business-status transition. No "
+            "confirmed 'un-complete' path exists. Not yet verified working."
+        ),
+    },
+    "DeliveryServiceV2_saveDeliveries": {
+        "caution": "Same category and reasoning as saveAndCompleteOrder — see that entry.",
+    },
+    "AccountWebshopService_update": {
+        "caution": (
+            "Only optional field is `shopAdmin` (boolean) — grants/revokes shop-admin access "
+            "for the named account. This changes a real person's permissions. Get explicit "
+            "customer approval naming the exact account before calling."
+        ),
+    },
+    "AccountWebshopService_requestWebshopAccess": {
+        "caution": (
+            "No webshop-scoping path parameter. Plausibly sends a real access-request "
+            "notification. Not yet verified working."
+        ),
+    },
+    "WebshopSimulatorService_BootstrapSimulator": {
+        "caution": (
+            "Plausibly starts a real, possibly long-running backend simulation job with "
+            "unknown duration and completion signal. Not yet verified working."
+        ),
+    },
+    "HubspotService_GenerateVisitorToken": {
+        "confirmed": "Confirmed working — pure token generation, implicitly scoped to the calling identity via the auth token. Nothing to revert.",
+    },
+    "EmbeddableService_generateSecurityContext": {
+        "confirmed": "Confirmed working — pure token generation, no observable persistent state change.",
+    },
+    "OrderEditorSessionServiceV2_generateSession": {
+        "confirmed": (
+            "Create/delete session lifecycle confirmed working. This backs the "
+            "WebSocket-based order-line-editing flow — see NON_REST_NOTES; only the session "
+            "lifecycle itself is a REST call, not line edits."
+        ),
+    },
+}
+
+
+def body_contract(operation_id: str) -> dict[str, object] | None:
+    return BODY_CONTRACTS.get(operation_id)
+
+
+# Confirmed live across multiple backend services (supply, buy-order, account,
+# promotion). `queryData.pageable` (Spring-style page/size) does NOT exist on
+# the wire and always fails with CONSTRAINT_ERROR 1002 regardless of the value
+# sent — the field the server reads is `queryData.page`, shaped like the
+# `searchv1Page` definition (`size`, `from`, `pageById`).
+#
+# The doc comment "if no page is present, the first page will be retrieved
+# with a max item size of 50" does NOT hold in practice: an empty
+# `queryData: {}` or omitting `page` entirely still fails. `page` must be sent.
+QUERY_DATA_CONTRACT: dict[str, object] = {
+    "shape": {"queryData": {"page": {"size": "int", "from": "string (optional)", "pageById": "bool (optional)"}}},
+    "wrong_shape_do_not_use": {"queryData": {"pageable": {"page": "...", "size": "..."}}},
+    "note": (
+        "page is required, not optional, despite the spec description. "
+        "size must be > 0. from is a string page cursor (0-indexed), defaults to page 0."
+    ),
+    "max_page_size": {
+        "SupplierService_findAll": "201 confirmed live (200 OK, 202 fails). Not verified for other operations.",
+        "default": "unconfirmed for services other than SupplierService_findAll — do not assume 201 or 200 elsewhere without testing.",
+    },
+    "response_shape": {"meta": {"page": {"current": "string", "size": "int", "totalElements": "int | null"}}},
+}
+
+
+def query_data_contract(body_field_names: list[str]) -> dict[str, object] | None:
+    """Return the confirmed queryData.page contract if this body takes one."""
+    return QUERY_DATA_CONTRACT if "queryData" in body_field_names else None
+
+
+# ---------------------------------------------------------------------------
+# Verification, kept SEPARATE from risk.
+#
+# `risk` answers: does this change business data (orders, suppliers, products,
+# promotions, access)? `verification` answers: how well is that established?
+# ---------------------------------------------------------------------------
+
+from . import read_audit
+
+INFRASTRUCTURE_EFFECTS: dict[str, str] = dict(read_audit.INFRASTRUCTURE_WRITE)
+
+# Live-call verdicts for reads that had no established backing implementation
+# in source review, recovered by actually calling them against the production
+# API. Scope: restricted to one approved test webshop, read-only.
+LIVE_READ_VERDICTS: dict[str, dict[str, str]] = {
+    "AccountPersistenceSettingsService_FindAccountPersistenceSettings": {
+        "verdict": "live-confirmed", "detail": "200, returns persistenceSettings."},
+    "EmbeddableService_findAll": {
+        "verdict": "live-confirmed", "detail": "200, returns embeddableIds."},
+    "RetoolService_findAllWorkflows": {
+        "verdict": "live-confirmed", "detail": "200, webshop-scoped."},
+    "WebshopMetricsService_GetWebshopMetricsBaseLine": {
+        "verdict": "live-confirmed", "detail": "200."},
+    "WebshopSimulatorService_FindAllCategoryClassificationsActiveSimulations": {
+        "verdict": "live-confirmed", "detail": "200."},
+    "WebshopSimulatorService_FindAllDesiredServiceLevelActiveSimulations": {
+        "verdict": "live-confirmed", "detail": "200."},
+    "SalesGraphService_FetchGraph": {
+        "verdict": "live-confirmed", "detail": "200, called with default filter (no explicit enum)."},
+    "SalesGraphService_Overview": {
+        "verdict": "live-confirmed", "detail": "200."},
+    "StockForecastService_GetProductStockForecastTimeSeries": {
+        "verdict": "live-confirmed", "detail": "200. The bare `uuid` path parameter is a webshop_product_uuid."},
+    "ComposedAssemblyOrderService_findManualAssemblyAvailableProducts": {
+        "verdict": "live-confirmed", "detail": "200, even with an all-zero placeholder sessionUuid."},
+    "ComposedAssemblyOrderService_findProposedAssemblyAvailableProducts": {
+        "verdict": "live-confirmed", "detail": "200."},
+    "ComposedAssemblyOrderService_findProposedAssemblyOrderLines": {
+        "verdict": "live-confirmed", "detail": "200."},
+    "ComposedAssemblyOrderService_findDeliveryAssemblyOrderLines": {
+        "verdict": "live-confirmed", "detail": "200, called with a real buy_order_uuid."},
+    "ComposedAssemblyOrderService_findUndeliveredAssemblyOrderLines": {
+        "verdict": "live-confirmed", "detail": "200, same buy_order_uuid."},
+    "DeliveryServiceV2_findIssues": {
+        "verdict": "live-broken",
+        "detail": "gRPC UNIMPLEMENTED (HTTP 501) live — the server has no handler. Do not call."},
+}
+
+LIVE_VERIFICATION_META = {
+    "scope": "Live verification was performed against one approved test webshop, read-only "
+             "and reversible-write calls only.",
+}
+
+UNVERIFIED_READS: set[str] = set(read_audit.UNRESOLVED) - set(LIVE_READ_VERDICTS)
+
+READ_VERIFICATION_SUMMARY = {
+    "source_supported": len(read_audit.CERTIFIED_READS),
+    "infrastructure_effects": len(read_audit.INFRASTRUCTURE_WRITE),
+    "live_verified": len(LIVE_READ_VERDICTS),
+    "live_verified_broken": sum(1 for v in LIVE_READ_VERDICTS.values() if v["verdict"] == "live-broken"),
+    "unresolved": len(UNVERIFIED_READS),
+    "audit_date": read_audit.AUDIT_DATE,
+    "expires": read_audit.AUDIT_EXPIRES,
+    "live_verification": LIVE_VERIFICATION_META,
+    "caveat": (
+        "No row is production-verified across arbitrary tenants/inputs, and none is marked "
+        "customer-safe. read_supported means a handler trace supports a normal-request read — "
+        "not proof of deployed routing, middleware, authorization or safe exposure. "
+        "live-confirmed/live-broken mean an actual call was made against one real webshop; "
+        "that generalizes further than a source trace but was not checked against every "
+        "tenant or input shape."
+    ),
+}
+
+TOTAL_OPERATIONS = 154
+NEVER_AUDITED_COUNT = TOTAL_OPERATIONS - READ_VERIFICATION_SUMMARY["source_supported"] - len(RISK_OVERRIDES) - READ_VERIFICATION_SUMMARY["live_verified"] - READ_VERIFICATION_SUMMARY["unresolved"]
+
+
+def side_effects(operation_id: str) -> str | None:
+    return INFRASTRUCTURE_EFFECTS.get(operation_id)
+
+
+def verification(operation_id: str) -> str:
+    """How well this operation's classification is established.
+
+    Distinct from `risk`, which says what an operation does. `live-confirmed`/
+    `live-broken` outrank the source audit where both exist, because they come
+    from an actual call.
+    """
+    if operation_id in LIVE_READ_VERDICTS:
+        return LIVE_READ_VERDICTS[operation_id]["verdict"]
+    if operation_id in read_audit.UNRESOLVED:
+        return "unresolved"
+    if operation_id in read_audit.INFRASTRUCTURE_WRITE:
+        return "infrastructure-write"
+    if operation_id in read_audit.CERTIFIED_READS:
+        return "read-supported"
+    if operation_id in RISK_OVERRIDES:
+        return "source-verified"
+    return "not-audited"
+
+
+def audit_gap(operation_id: str) -> str | None:
+    if operation_id in LIVE_READ_VERDICTS:
+        return LIVE_READ_VERDICTS[operation_id]["detail"]
+    return read_audit.UNRESOLVED.get(operation_id)

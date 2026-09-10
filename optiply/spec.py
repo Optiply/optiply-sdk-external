@@ -1,0 +1,426 @@
+"""Load the Optiply grpc-gateway Swagger 2.0 spec into a queryable operation registry.
+
+The spec ships no `host`, `basePath`, `schemes` or `securityDefinitions`, so the
+base URL and auth are supplied by the caller (see `optiply.client`).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Iterator, Literal
+
+HTTP_METHODS = ("get", "post", "put", "patch", "delete")
+
+# Raw gRPC routes that duplicate the REST gateway. Excluded from the registry.
+GRPC_PATH_PREFIX = "/com.optiply."
+
+Risk = Literal["read", "write", "destructive"]
+
+# Leading verbs that read. Matched against the FIRST word of the operation name,
+# never as substrings — substring matching classified `assignAccountRoles` and
+# `associateAccounts` as reads, because "Account" contains "count".
+_READ_VERBS = {
+    "find", "get", "list", "search", "fetch", "read", "describe", "overview",
+    "overviews", "count", "check", "validate", "preview", "download", "is", "has",
+}
+
+# Leading verbs for irreversible or externally-visible effects.
+_DESTRUCTIVE_VERBS = {
+    "delete", "remove", "revoke", "invalidate", "purge", "cancel", "disconnect",
+    "unassociate", "detach",
+}
+
+# Paths that reach outside Optiply (mail to suppliers, billing portals, etc.).
+_DESTRUCTIVE_PATHS = ("/email/send", "/portal-session", "/auth0/")
+
+
+@dataclass(frozen=True)
+class Param:
+    name: str
+    location: str  # path | query | body | header
+    required: bool
+    type: str | None = None
+    description: str = ""
+    schema_ref: str | None = None
+
+
+@dataclass(frozen=True)
+class Operation:
+    operation_id: str
+    service: str
+    method: str
+    path: str
+    summary: str
+    params: tuple[Param, ...]
+    response_ref: str | None
+    risk: Risk
+
+    @property
+    def path_params(self) -> tuple[str, ...]:
+        return tuple(p.name for p in self.params if p.location == "path")
+
+    @property
+    def query_params(self) -> tuple[str, ...]:
+        return tuple(p.name for p in self.params if p.location == "query")
+
+    @property
+    def body_ref(self) -> str | None:
+        for p in self.params:
+            if p.location == "body":
+                return p.schema_ref
+        return None
+
+    @property
+    def needs_webshop(self) -> bool:
+        from . import params as _params
+
+        return any(
+            _params.resolve(self.path, name) == "webshop" for name in self.path_params
+        )
+
+    def path_param_hints(self) -> list[dict[str, Any]]:
+        """Describe each path parameter and which entity's identifier it wants.
+
+        45 routes take a bare `{uuid}` whose meaning changes per endpoint, and
+        the path segment is sometimes misleading — `/account/v2/settings/{uuid}`
+        wants an *account* UUID. Resolution comes from an explicit map, not from
+        the shape of the path.
+        """
+        from . import params as _params
+
+        hints = []
+        for param in self.params:
+            if param.location != "path":
+                continue
+            info = _params.describe(self.path, param.name)
+            hints.append(
+                {
+                    "name": info["canonical"],
+                    "spec_name": param.name,
+                    "required": param.required,
+                    "identifies": info["entity"],
+                    "id_kind": info["id_kind"],
+                    "means": info["means"] or param.description,
+                }
+            )
+        return hints
+
+    def canonical_path_params(self) -> dict[str, str]:
+        """Canonical name -> the spelling this route actually uses."""
+        from . import params as _params
+
+        return {
+            _params.canonical_name(self.path, name): name for name in self.path_params
+        }
+
+    def brief(self) -> dict[str, Any]:
+        """Compact form for list/search results — keeps agent context small."""
+        from . import params as _params
+
+        out = {
+            "operation_id": self.operation_id,
+            "service": self.service,
+            "method": self.method.upper(),
+            "path": self.path,
+            "risk": self.risk,
+            "verification": _params.verification(self.operation_id),
+            "summary": self.summary,
+        }
+        effects = _params.side_effects(self.operation_id)
+        if effects:
+            out["side_effects"] = effects
+            out["pure_read"] = False
+        gap = _params.audit_gap(self.operation_id)
+        if gap:
+            out["unresolved_because"] = gap
+        note = _params.legacy_note(self.operation_id)
+        if note:
+            out["legacy"] = True
+            out["prefer_instead"] = note["prefer"]
+            out["why"] = note["reason"]
+        stale = _params.deprioritized(self.operation_id)
+        if stale:
+            out["deprioritized"] = True
+            out["why"] = (
+                "No exact call site in the current frontend. "
+                + (f"The app uses {stale['prefer']} instead. " if stale["prefer"] else "")
+                + stale["note"]
+            ).strip()
+            if stale["prefer"]:
+                out["prefer_instead"] = stale["prefer"]
+        return out
+
+    @property
+    def side_effects(self) -> str | None:
+        """Infrastructure state this operation writes despite changing no business data."""
+        from . import params as _params
+
+        return _params.side_effects(self.operation_id)
+
+    @property
+    def is_legacy(self) -> bool:
+        from . import params as _params
+
+        return (
+            _params.legacy_note(self.operation_id) is not None
+            or _params.deprioritized(self.operation_id) is not None
+        )
+
+
+def _words(operation_tail: str) -> list[str]:
+    """Split an operation name into lowercase words on camelCase boundaries."""
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", operation_tail)
+    return [w.lower() for w in re.split(r"[^A-Za-z0-9]+", spaced) if w]
+
+
+def _classify(operation_id: str, method: str, path: str) -> Risk:
+    from . import params as _params
+
+    override = _params.RISK_OVERRIDES.get(operation_id)
+    if override is not None:
+        return override  # type: ignore[return-value]
+
+    words = _words(operation_id.split("_", 1)[-1])
+    first = words[0] if words else ""
+
+    if any(frag in path for frag in _DESTRUCTIVE_PATHS):
+        return "destructive"
+    if method == "delete" or first in _DESTRUCTIVE_VERBS:
+        return "destructive"
+    if method == "get":
+        return "read"
+    if first in _READ_VERBS:
+        return "read"
+    return "write"
+
+
+def _ref_name(node: Any) -> str | None:
+    if isinstance(node, dict) and "$ref" in node:
+        return node["$ref"].rsplit("/", 1)[-1]
+    return None
+
+
+class Spec:
+    """Indexed view over the swagger document."""
+
+    def __init__(self, document: dict[str, Any]) -> None:
+        self.document = document
+        self.definitions: dict[str, Any] = document.get("definitions", {})
+        self.operations: dict[str, Operation] = {}
+        self._by_service: dict[str, list[str]] = {}
+        self._index()
+
+    # ---------- construction ----------
+
+    def _index(self) -> None:
+        for path, methods in self.document.get("paths", {}).items():
+            if path.startswith(GRPC_PATH_PREFIX):
+                continue
+            for method, op in methods.items():
+                if method not in HTTP_METHODS:
+                    continue
+                operation_id = op.get("operationId")
+                if not operation_id:
+                    continue
+                tags = op.get("tags") or ["Untagged"]
+                params = tuple(
+                    Param(
+                        name=p.get("name", ""),
+                        location=p.get("in", ""),
+                        required=bool(p.get("required")),
+                        type=p.get("type"),
+                        description=(p.get("description") or "").strip(),
+                        schema_ref=_ref_name(p.get("schema")),
+                    )
+                    for p in op.get("parameters", [])
+                )
+                ok = (op.get("responses") or {}).get("200") or {}
+                operation = Operation(
+                    operation_id=operation_id,
+                    service=tags[0],
+                    method=method,
+                    path=path,
+                    summary=(op.get("summary") or op.get("description") or "").strip(),
+                    params=params,
+                    response_ref=_ref_name(ok.get("schema")),
+                    risk=_classify(operation_id, method, path),
+                )
+                self.operations[operation_id] = operation
+                self._by_service.setdefault(operation.service, []).append(operation_id)
+
+    # ---------- queries ----------
+
+    def services(self) -> list[dict[str, Any]]:
+        out = []
+        for service, ids in sorted(self._by_service.items()):
+            ops = [self.operations[i] for i in ids]
+            out.append(
+                {
+                    "service": service,
+                    "operations": len(ops),
+                    "reads": sum(1 for o in ops if o.risk == "read"),
+                    "writes": sum(1 for o in ops if o.risk != "read"),
+                }
+            )
+        return out
+
+    def by_service(self, service: str) -> list[Operation]:
+        key = next(
+            (s for s in self._by_service if s.lower() == service.lower()), None
+        )
+        if key is None:
+            key = next(
+                (s for s in self._by_service if service.lower() in s.lower()), None
+            )
+        if key is None:
+            return []
+        return [self.operations[i] for i in self._by_service[key]]
+
+    def get(self, operation_id: str) -> Operation | None:
+        return self.operations.get(operation_id)
+
+    def search(self, query: str, limit: int = 25) -> list[Operation]:
+        """Token-overlap search over operation id, path, service and summary."""
+        terms = [t for t in re.split(r"[^a-z0-9]+", query.lower()) if t]
+        if not terms:
+            return []
+        scored: list[tuple[int, Operation]] = []
+        for op in self.operations.values():
+            haystack = " ".join(
+                (op.operation_id, op.path, op.service, op.summary)
+            ).lower()
+            score = sum(3 if t in op.operation_id.lower() else 1 for t in terms if t in haystack)
+            if score:
+                scored.append((score, op))
+        scored.sort(key=lambda pair: (-pair[0], pair[1].is_legacy, pair[1].operation_id))
+        return [op for _, op in scored[:limit]]
+
+    # ---------- schema resolution ----------
+
+    def resolve(self, name: str | None, depth: int = 2) -> Any:
+        """Expand a definition by name, following $refs to a bounded depth.
+
+        Depth is bounded on purpose: the spec has 627 definitions and some are
+        deeply recursive, so a full expansion would flood an agent's context.
+        """
+        if not name or name not in self.definitions:
+            return None
+        return self._expand(self.definitions[name], depth, set())
+
+    @staticmethod
+    def parse_param_contract(description: str) -> dict[str, Any] | None:
+        """Recover an enum and default from a parameter's description prose.
+
+        The export leaves most query params undocumented, but where the protobuf
+        comment survived it states values in one of two shapes:
+            "Possible values: A, B, C\nDefault: A"
+            "Definition of filter by ['A', 'B']\nDefaults to 'A' if omitted"
+        Parsing beats hand-coding: it keeps working when the spec is regenerated.
+        """
+        if not description:
+            return None
+
+        values: list[str] = []
+        bracketed = re.search(r"\[([^\]]+)\]", description)
+        if bracketed:
+            values = re.findall(r"'([^']+)'|\"([^\"]+)\"", bracketed.group(1))
+            values = [a or b for a, b in values]
+        if not values:
+            listed = re.search(r"Possible values?:\s*([^\n]+)", description, re.I)
+            if listed:
+                values = [v.strip() for v in listed.group(1).split(",") if v.strip()]
+
+        default = None
+        for pattern in (r"Defaults?\s+to\s+'([^']+)'", r"Default:\s*([^\n,]+)"):
+            found = re.search(pattern, description, re.I)
+            if found:
+                default = found.group(1).strip()
+                break
+
+        if not values and default is None:
+            return None
+        contract: dict[str, Any] = {"source": "spec description"}
+        if values:
+            contract["values"] = values
+        if default:
+            contract["default"] = default
+        return contract
+
+    def contract_for(self, operation_id: str, param_name: str) -> dict[str, Any] | None:
+        """Merge the spec-derived contract with any source-verified override."""
+        from . import params as _params
+
+        op = self.operations.get(operation_id)
+        described = None
+        if op:
+            for param in op.params:
+                if param.name == param_name and param.location == "query":
+                    described = self.parse_param_contract(param.description)
+                    break
+        override = _params.param_contract(operation_id, param_name)
+        if _params.deprioritized(operation_id) and param_name in ("filter", "sortBy", "order"):
+            base = described or {}
+            return {**base, "style": _params.LEGACY_LIST_CONTRACT, "source": "frontend catalog review"}
+        if described and override:
+            return {**described, **override}
+        return override or described
+
+    def body_fields(self, name: str | None) -> dict[str, list[dict[str, Any]]]:
+        """Split a request body's top-level fields into required and optional.
+
+        grpc-gateway emits no `required` array, but the protobuf comments survive
+        as field descriptions prefixed ALWAYS / MANDATORY / OPTIONAL. That prose
+        is the only requiredness signal the spec carries, so it is parsed here.
+        """
+        schema = self.definitions.get(name or "")
+        if not schema:
+            return {"required": [], "optional": [], "unknown": []}
+
+        buckets: dict[str, list[dict[str, Any]]] = {"required": [], "optional": [], "unknown": []}
+        for field, meta in (schema.get("properties") or {}).items():
+            text = (meta.get("description") or meta.get("title") or "").strip()
+            marker = re.match(r"\s*(ALWAYS|MANDATORY|REQUIRED|OPTIONAL)\b", text, re.I)
+            bucket = "unknown"
+            if marker:
+                bucket = "optional" if marker.group(1).upper() == "OPTIONAL" else "required"
+            buckets[bucket].append(
+                {
+                    "name": field,
+                    "type": meta.get("type") or _ref_name(meta) or "object",
+                    "description": re.sub(
+                        r"^\s*(ALWAYS|MANDATORY|REQUIRED|OPTIONAL)\.?\s*", "", text, flags=re.I
+                    )[:160],
+                }
+            )
+        return buckets
+
+    def _expand(self, node: Any, depth: int, seen: set[str]) -> Any:
+        if isinstance(node, dict):
+            ref = _ref_name(node)
+            if ref:
+                if depth <= 0 or ref in seen:
+                    return {"$ref": ref}
+                target = self.definitions.get(ref)
+                if target is None:
+                    return {"$ref": ref}
+                return self._expand(target, depth - 1, seen | {ref})
+            return {k: self._expand(v, depth, seen) for k, v in node.items()}
+        if isinstance(node, list):
+            return [self._expand(v, depth, seen) for v in node]
+        return node
+
+    def __iter__(self) -> Iterator[Operation]:
+        return iter(self.operations.values())
+
+    def __len__(self) -> int:
+        return len(self.operations)
+
+
+@lru_cache(maxsize=4)
+def load_spec(path: str | Path) -> Spec:
+    with open(path, "r", encoding="utf-8") as handle:
+        return Spec(json.load(handle))
