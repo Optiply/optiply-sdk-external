@@ -23,13 +23,15 @@ way or the other) were excluded by default.
 2. **Ambiguous, defaulted to excluded** (~44 operations) — some of these are
    very likely real product features that just didn't get a confirmed call
    site from static analysis (the frontend evidence has real gaps — it's
-   source citation, not runtime tracing). The single strongest candidate for
-   re-inclusion: **`SupplierService_create`/`_delete`** — adding/removing a
-   supplier is about as fundamental a customer action as exists in this API,
-   and its absence here is much more likely an evidence gap than a real
-   product limitation. If you confirm customers do this in the app, add both
-   operations back (they're already fully specified and live-tested working
-   in the internal SDK's `params.py`).
+   source citation, not runtime tracing). **`SupplierService_create` is
+   already included** (confirmed present in this SDK's spec and
+   `params.py`) — an earlier version of this note flagged both create and
+   delete as excluded, which was already half wrong. The standing candidate
+   is now just **`SupplierService_delete`**: removing a supplier is about as
+   fundamental a customer action as adding one, and its absence is much more
+   likely an evidence gap than a real product limitation. If you confirm
+   customers do this in the app, add it back (it's already fully specified
+   and live-tested working in the internal SDK's `params.py`).
 
 **When in doubt about re-including something, verify against the
 application's actual behavior, not against this SDK's own confidence level**

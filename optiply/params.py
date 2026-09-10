@@ -509,6 +509,30 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
             "lifecycle itself is a REST call, not line edits."
         ),
     },
+    "AccountPersistenceSettingsService_ReplaceAccountPersistenceSettings": {
+        "caution": (
+            "Confirmed live against a real webshop: both payload shapes tried failed. "
+            '{"key": ...} alone (the only field the export marks required) -> 400. '
+            '{"key": ..., "info": [...]} (matching real existing data from '
+            "FindAccountPersistenceSettings, and matching the frontend's own model shape "
+            "exactly) -> 500. Only two shapes were tried — not confirmed broken for every "
+            "input, but neither of the two most obvious ones works. Root cause unknown; one "
+            "unconfirmed possibility is that `key` must already be registered via "
+            "CreatePersistenceElement before Replace accepts it. No successful call achieved."
+        ),
+    },
+    "WebshopService_create": {
+        "caution": "Creates an entirely new webshop/tenant. Not yet verified working.",
+    },
+    "AccountService_update": {
+        "caution": "Modifies a real account. Not yet verified working.",
+    },
+    "BillingService_GeneratePortalAccessToken": {
+        "caution": (
+            "Generates a real external billing-portal access token. Already classified "
+            "destructive via the portal-session path rule. Not yet verified working."
+        ),
+    },
 }
 
 
