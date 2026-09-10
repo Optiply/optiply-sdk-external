@@ -133,10 +133,13 @@ MCP client config:
 }
 ```
 
-Credentials are read from the environment only. They are never tool
-arguments, so an agent cannot see or echo them. **Use credentials scoped for
-external/agent use, not the internal SDK's credentials** — see "Credentials"
-below.
+Credentials/tokens are read from the environment only, or passed to
+`OptiplyClient(...)` directly in library use. They are never MCP tool
+arguments, so an agent cannot see or echo them. See "Authentication" below —
+the `OPTIPLY_CLIENT_ID`/`SECRET` shown here is the client_credentials mode;
+if the calling agent already has the end user's own token per request,
+library use with `bearer_token=`/`set_bearer_token()` fits a per-request
+token better than env vars set once at process startup.
 
 ## Library use
 
@@ -147,16 +150,59 @@ with OptiplyClient(spec_path="api_swagger.json", default_webshop_uuid="...") as 
     print(c.call("SupplierService_findAll", body={"queryData": {"page": {"size": 5}}}).data)
 ```
 
-## Credentials
+## Authentication
 
-This repository intentionally does not assume which Auth0 client credentials
-it runs with. For a genuine security boundary between this external SDK and
-Optiply's internal API surface, use a distinct Auth0 client provisioned with
-only the permission scopes the 154 operations here actually need — not the
-credentials used by the internal SDK. A code-level split (this repo not
-containing the internal operations' definitions at all) controls
-discoverability; a credential/scope-level split is what stops a direct HTTP
-call to an internal-only endpoint from succeeding even if attempted.
+Two modes, chosen by which argument you pass to `OptiplyClient` (or which
+environment variable is set):
+
+### Recommended for this SDK: the end user's own token
+
+If the calling agent already receives the logged-in user's own
+frontend-issued access token on every request it handles (the same token
+`optiply-frontend-v2` sends to `api.optiply.com` /
+`api-accept.optiply.com` — not an ID token), pass it straight through:
+
+```python
+client = OptiplyClient(bearer_token=the_users_jwt, base_url="https://api.optiply.com")
+```
+
+or set `OPTIPLY_BEARER_TOKEN`. This is the **strongest** tenant boundary
+available: that token can only ever reach the webshops that specific real
+user actually belongs to, enforced by the backend's own authorization for
+their identity — not by this SDK's application-level webshop binding.
+`optiply_bind_webshop` is still useful for scoping *which* of that user's
+webshops the current task is about (one user can belong to more than one),
+just not as the last line of defense against a shared powerful credential
+reaching the wrong tenant, because there is no shared credential in this
+mode. It also naturally keeps the agent within whatever that real user is
+actually permitted to do — an ordinary customer's own token won't carry
+elevated grants an admin-only action needs, the same way it wouldn't in the
+web app itself.
+
+The SDK cannot refresh a token it didn't mint itself — call
+`client.set_bearer_token(fresh_token)` with each new incoming user request
+rather than reconstructing the client (and reparsing the spec) every time. An
+expired/rejected token raises `AuthError` (`{"error": "auth_expired", ...}`
+from the MCP tools) rather than retrying silently.
+
+Make sure `base_url` matches the environment the token was issued for —
+production tokens against `api-accept.optiply.com` (or vice versa) will just
+fail authentication, not error clearly about the mismatch.
+
+### Alternative: a dedicated service credential
+
+`OPTIPLY_CLIENT_ID`/`OPTIPLY_CLIENT_SECRET` (client_credentials) if there's no
+per-user token available — e.g. a background job with no "current user"
+context. This repository intentionally does not assume which Auth0 client
+credentials it runs with in this mode. For a genuine security boundary
+between this external SDK and Optiply's internal API surface, use a distinct
+Auth0 client provisioned with only the permission scopes the 154 operations
+here actually need — not the credentials used by the internal SDK. A
+code-level split (this repo not containing the internal operations'
+definitions at all) controls discoverability; a credential/scope-level split
+is what stops a direct HTTP call to an internal-only endpoint from succeeding
+even if attempted. Passing both `bearer_token` and `credentials` raises —
+pick one identity per client.
 
 ## Pagination
 

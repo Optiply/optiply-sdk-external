@@ -52,6 +52,53 @@ class Credentials:
         return f"Credentials(client_id={self.client_id!r}, audience={self.audience!r})"
 
 
+class BearerToken:
+    """Wraps a token supplied directly by the caller instead of one the SDK
+    mints itself via client_credentials — e.g. the end user's own
+    frontend-issued JWT, when the calling agent already receives it on every
+    request it handles.
+
+    Using the real user's own token means tenant isolation and permission
+    scoping are enforced by the backend's own authorization for that exact
+    user, rather than by this SDK's application-level webshop binding — a
+    stronger boundary than a shared service credential that can see every
+    tenant. `optiply_bind_webshop`/`--strict-tenant` remain useful for task
+    scoping (one user can belong to more than one webshop), just not as the
+    last line of defense against a credential reaching the wrong tenant.
+
+    The SDK cannot refresh this token — it has no client_secret to do so.
+    Whoever supplies it is responsible for keeping it current; call
+    `replace()` with a fresh one (e.g. a newly issued session token) rather
+    than expecting this object to reauthenticate on its own.
+    """
+
+    def __init__(self, token: str) -> None:
+        self._token = token
+        self._invalidated = False
+
+    def token(self, force_refresh: bool = False) -> str:
+        if self._invalidated:
+            raise AuthError(
+                "The supplied bearer token was rejected by the server (likely expired "
+                "or revoked) and this SDK has no way to refresh a token it didn't mint "
+                "itself. Obtain a fresh token from whatever issued this one, then call "
+                "OptiplyClient.set_bearer_token(...) or construct a new client."
+            )
+        return self._token
+
+    def invalidate(self) -> None:
+        """Called on a 401 — marks the token as no longer usable. Does not
+        attempt to refresh it; see `token()`."""
+        self._invalidated = True
+
+    def replace(self, token: str) -> None:
+        """Swap in a fresh token — e.g. for a new incoming user request in a
+        long-lived agent process that doesn't want to reconstruct the whole
+        client (and reparse the spec) on every turn."""
+        self._token = token
+        self._invalidated = False
+
+
 class TokenManager:
     """Fetches and caches a bearer token, refreshing shortly before expiry."""
 

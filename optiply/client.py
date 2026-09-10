@@ -14,7 +14,7 @@ from typing import Any
 
 import httpx
 
-from .auth import Credentials, TokenManager
+from .auth import BearerToken, Credentials, TokenManager
 from . import params as param_map
 from .spec import Operation, Spec, load_spec
 
@@ -93,6 +93,7 @@ class OptiplyClient:
         spec_path: str | Path | None = None,
         base_url: str | None = None,
         credentials: Credentials | None = None,
+        bearer_token: str | None = None,
         default_webshop_uuid: str | None = None,
         allow_writes: bool = True,
         allow_destructive: bool = True,
@@ -122,7 +123,18 @@ class OptiplyClient:
         self.truncate_list_to = truncate_list_to
 
         self._http = httpx.Client(timeout=timeout)
-        self._tokens = TokenManager(credentials or Credentials.from_env(), self._http)
+
+        bearer_token = bearer_token or os.environ.get("OPTIPLY_BEARER_TOKEN")
+        if bearer_token and credentials:
+            raise OptiplyError(
+                "Pass either bearer_token or credentials, not both — ambiguous which "
+                "identity should authenticate this client."
+            )
+        self._tokens: BearerToken | TokenManager
+        if bearer_token:
+            self._tokens = BearerToken(bearer_token)
+        else:
+            self._tokens = TokenManager(credentials or Credentials.from_env(), self._http)
 
     # ---------- permission gate ----------
 
@@ -194,6 +206,22 @@ class OptiplyClient:
                 f"{bound}. Confirm the customer intended a different webshop."
             )
         return requested
+
+    def set_bearer_token(self, token: str) -> None:
+        """Swap in a fresh bearer token — e.g. a new incoming user request's
+        session token in a long-lived agent process that keeps one client
+        instance across turns rather than reconstructing it (and reparsing
+        the spec) every time.
+
+        Only valid on a client constructed with `bearer_token=...`; raises if
+        this client is using client_credentials instead.
+        """
+        if not isinstance(self._tokens, BearerToken):
+            raise OptiplyError(
+                "set_bearer_token() only applies to a client constructed with "
+                "bearer_token=... — this client authenticates via client_credentials."
+            )
+        self._tokens.replace(token)
 
     def bind_webshop(self, webshop_uuid: str, source: str = "user") -> dict[str, Any]:
         """Bind this session to one webshop. `source` records who chose it."""

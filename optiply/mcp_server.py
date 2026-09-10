@@ -25,6 +25,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from . import params as param_map
+from .auth import AuthError
 from .client import ConfirmationRequired, KnownBroken, OptiplyClient, OptiplyError, TenantMismatch
 
 mcp = FastMCP("optiply")
@@ -44,6 +45,8 @@ def _error(exc: Exception) -> dict[str, Any]:
         return {"error": "confirmation_required", "message": str(exc)}
     if isinstance(exc, KnownBroken):
         return {"error": "known_broken", "message": str(exc)}
+    if isinstance(exc, AuthError):
+        return {"error": "auth_expired", "message": str(exc)}
     if isinstance(exc, OptiplyError):
         return {"error": "api_error", "message": str(exc), "status": exc.status, "body": exc.body}
     return {"error": "unexpected", "message": str(exc)}
