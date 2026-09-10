@@ -84,11 +84,21 @@ primary plan.
 
 1. Resolve the ~44 ambiguous exclusions against actual product knowledge —
    see the provenance section above.
-2. Confirm bring-your-own-token is workable end-to-end with a *real* end-user
-   JWT (this session verified the code path using a client_credentials token
-   used as a stand-in bearer token, not an actual frontend-issued one) —
-   audience, claims, and lifetime should all match what the frontend already
-   uses, but that's not independently confirmed here.
+2. ~~Confirm bring-your-own-token works with a real end-user JWT~~ — **DONE**,
+   confirmed with a real production login token: webshop discovery, POST-list
+   reads, and tenant binding all worked identically to client_credentials
+   mode. **But this surfaced an important correction**: the tenant-narrowing
+   benefit claimed in README's "Authentication" section does not hold the way
+   described for every user. The token tested belonged to an Optiply
+   employee, whose own login saw 315 webshops — barely fewer than a shared
+   service credential's 324. The "only reaches webshops that real user
+   belongs to" reasoning holds for an *ordinary customer's* own token; an
+   Optiply staff member's identity apparently carries broad cross-customer
+   visibility too, through employee-level access rather than an API-client
+   grant. Whether this SDK actually receives an ordinary customer's token or
+   an Optiply staff member's token materially changes how much tenant-safety
+   benefit this mode provides — confirm which one before relying on this as
+   the primary safety argument for shipping with bring-your-own-token.
 3. If client_credentials remains needed as a fallback, provision a distinct
    external-scoped Auth0 client rather than reusing the internal SDK's.
 4. `for-atlas/` bug-report-style tracking was deliberately not carried over —

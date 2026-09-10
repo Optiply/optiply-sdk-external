@@ -166,18 +166,28 @@ frontend-issued access token on every request it handles (the same token
 client = OptiplyClient(bearer_token=the_users_jwt, base_url="https://api.optiply.com")
 ```
 
-or set `OPTIPLY_BEARER_TOKEN`. This is the **strongest** tenant boundary
-available: that token can only ever reach the webshops that specific real
-user actually belongs to, enforced by the backend's own authorization for
-their identity — not by this SDK's application-level webshop binding.
-`optiply_bind_webshop` is still useful for scoping *which* of that user's
-webshops the current task is about (one user can belong to more than one),
-just not as the last line of defense against a shared powerful credential
-reaching the wrong tenant, because there is no shared credential in this
-mode. It also naturally keeps the agent within whatever that real user is
-actually permitted to do — an ordinary customer's own token won't carry
-elevated grants an admin-only action needs, the same way it wouldn't in the
-web app itself.
+or set `OPTIPLY_BEARER_TOKEN`. For an **ordinary customer's own token**, this
+is the strongest tenant boundary available: it can only ever reach the
+webshops that specific real user actually belongs to, enforced by the
+backend's own authorization for their identity — not by this SDK's
+application-level webshop binding. It also naturally keeps the agent within
+whatever that real user is permitted to do — an ordinary customer's own token
+won't carry elevated grants an admin-only action needs, the same way it
+wouldn't in the web app itself. `optiply_bind_webshop` is still useful for
+scoping *which* of that user's webshops the current task is about (one user
+can belong to more than one), just not as the last line of defense against a
+shared credential reaching the wrong tenant, because there is no shared
+credential in this mode.
+
+**Confirmed, and worth qualifying**: this narrowing does not hold the same
+way for an *Optiply staff member's* own token — tested with a real employee
+login and it saw 315 webshops, barely fewer than a shared service
+credential's 324. Staff identities apparently carry broad cross-customer
+visibility through employee-level access, separate from the API-client grant
+this SDK otherwise depends on. The tenant-safety argument above is about
+*whose* token gets passed in — confirm this SDK actually receives an
+ordinary customer's token, not an Optiply employee's, before relying on it as
+the primary safety mechanism.
 
 The SDK cannot refresh a token it didn't mint itself — call
 `client.set_bearer_token(fresh_token)` with each new incoming user request
