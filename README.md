@@ -217,6 +217,15 @@ is the host that matches wherever the token's login actually happened, since
 inspecting the `aud` claim yourself won't tell you which environment a token
 is good for.
 
+**`base_url` is a bare host — never the OAuth audience.** The two happen to
+look alike (`https://api.optiply.com` vs. the audience
+`https://api.optiply.com/internal`), which has already caused a downstream
+agent to pass the audience string as `base_url` and get an unexplained 404 on
+every single call (empty body, gateway routing miss — not an application
+error). `OptiplyClient` now raises immediately if `base_url` ends with
+`/internal`, but the rule is worth stating plainly: `/internal` is never part
+of the request path.
+
 An earlier version of this SDK's 401-retry logic masked exactly this
 diagnostic: any first 401 with a `BearerToken` came back as the generic
 "likely expired or revoked" `AuthError`, regardless of the real reason. Fixed

@@ -157,6 +157,23 @@ the internal SDK for the same pattern elsewhere in this API). If this
 recurs: get the exact `webshopUuid` and `base_url` the caller used — that's
 directly checkable against gateway logs.
 
+**Update, same day: got the caller's actual `base_url`, and it was neither
+guess.** The downstream agent had constructed the client with
+`base_url="https://api-accept.optiply.com/internal"` — the OAuth *audience*
+string, not the API host, with `/internal` copied straight over because it
+looks exactly like a host+path. Confirmed with the caller's own token: the
+identical request against `.../internal/api/buy-order/v2/{uuid}/concept/overviews`
+returns a 404 with an empty body (`server: istio-envoy` — a gateway routing
+miss); the same request against `.../api/buy-order/v2/{uuid}/concept/overviews`
+(no `/internal`) returns a clean `200 {"orders": [...], "meta": {...}}`. So
+this specific report was neither an authorization gap nor an endpoint flake —
+every call this agent ever made 404'd, including its `WebshopService_findAll`
+sanity check, which also silently failed the same way. `OptiplyClient.__init__`
+now raises immediately if `base_url` ends with `/internal`, so this fails loud
+at construction instead of as an unexplained 404 on every call. The general
+diagnostic advice above (check `webshopUuid` access) still stands for cases
+where `base_url` checks out.
+
 ## Open items
 
 1. ~~Resolve the ~44 ambiguous exclusions against actual product knowledge~~

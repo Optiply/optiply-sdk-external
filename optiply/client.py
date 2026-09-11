@@ -109,6 +109,30 @@ class OptiplyClient:
 
         self.spec: Spec = load_spec(spec_path)
         self.base_url = (base_url or os.environ.get("OPTIPLY_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
+        if self.base_url.endswith("/internal"):
+            # Confirmed live 2026-09-11: a downstream agent passed
+            # "https://api-accept.optiply.com/internal" as base_url — copied
+            # straight from the OAuth AUDIENCE string
+            # (https://api.optiply.com/internal), which looks exactly like a
+            # host+path. It isn't: '/internal' is never part of the request
+            # path. Every call 404'd at the gateway (empty body, `server:
+            # istio-envoy` — a routing miss, not an application error) for as
+            # long as the agent was deployed, including
+            # BuyOrderConceptServiceV2_findAllBuyOrderConceptOverviews, whose
+            # 404 this repo's own CLAUDE.md investigated and attributed to a
+            # webshopUuid access issue — that conclusion was wrong for this
+            # specific report; the identical request without the suffix
+            # returned a clean 200. Raising here catches the mistake at
+            # construction time with an actionable message instead of a
+            # silent, unexplained 404 on every subsequent call.
+            raise OptiplyError(
+                f"base_url={self.base_url!r} looks like the OAuth audience "
+                "(e.g. https://api.optiply.com/internal), not the API host. "
+                "Pass just the host — base_url=\"https://api.optiply.com\" or "
+                "\"https://api-accept.optiply.com\" — '/internal' is never part "
+                "of the request path; leaving it in makes every call 404 at "
+                "the gateway with an empty body."
+            )
         self.default_webshop_uuid = default_webshop_uuid or os.environ.get("OPTIPLY_WEBSHOP_UUID")
         # Permissive by default: the calling agent owns the customer-approval
         # step. The SDK's job is to disclose what an operation does, not to
