@@ -10,32 +10,49 @@ Derived from the internal Optiply SDK (245 operations) by cross-referencing
 every operation against the Optiply web application's own frontend source —
 not by guessing from operation names. An operation is included here only if
 it has a confirmed call site in the application. 154 of 245 operations
-matched; the rest (internal-only processes, or too ambiguous to confirm one
-way or the other) were excluded by default.
+matched; the rest were excluded.
 
-**Two categories of exclusion, worth telling apart:**
+**Resolved 2026-09-11, definitively — all 91 excluded operations confirmed
+genuinely unused.** The original split (above) was built from a
+static-analysis CSV of frontend call sites with known gaps — source
+citation, not exhaustive tracing. Re-audited directly against a live clone
+of `optiply-frontend-v2` instead. The frontend's entire HTTP layer funnels
+through exactly one mechanism: `ConfigStoreService.getEndpointForResource()`
+looks up every callable URL in `src/assets/configuration-{env}.json`, and
+only `src/app/core/api/**/*.service.ts` files ever call it — confirmed via
+`grep -rl HttpClient src/app` matching nothing else. Because that config
+file is the frontend's *complete* catalog of every URL it can possibly call,
+and the `core/api` services are the complete catalog of which config entries
+are actually wired to an HTTP verb, the two together make this an exhaustive
+check, not a sample: extracted all 168 config entries targeting
+`api.optiply.com`, normalized paths, and diffed against all 245 operations.
+**Zero of the 91 excluded operations have a real, wired-up frontend call
+site.** (20 of the 91 had a coincidental path-shape match that needed manual
+disambiguation — dead config keys never referenced by a `.service.ts` file,
+verb mismatches, or collisions with the legacy `app.optiply.com` monolith,
+which shares path shapes with the gRPC-gateway API by coincidence. All 20
+resolved to false positives on inspection.)
 
-1. **High-confidence internal** (~49 operations) — converging evidence:
-   absent from the application entirely, and either explicitly named for
-   internal use (`Internal*Service`, `Auth*Service`), or part of a clean
-   "trigger/recompute" pattern with zero exceptions across every service that
-   has one, or legacy/broken and already superseded.
-2. **Ambiguous, defaulted to excluded** (~44 operations) — some of these are
-   very likely real product features that just didn't get a confirmed call
-   site from static analysis (the frontend evidence has real gaps — it's
-   source citation, not runtime tracing). **`SupplierService_create` is
-   already included** (confirmed present in this SDK's spec and
-   `params.py`) — an earlier version of this note flagged both create and
-   delete as excluded, which was already half wrong. The standing candidate
-   is now just **`SupplierService_delete`**: removing a supplier is about as
-   fundamental a customer action as adding one, and its absence is much more
-   likely an evidence gap than a real product limitation. If you confirm
-   customers do this in the app, add it back (it's already fully specified
-   and live-tested working in the internal SDK's `params.py`).
+**`SupplierService_delete` specifically, resolved**: independently confirmed
+there is no "delete a supplier" action anywhere in the frontend at all —
+searched for any delete/remove-supplier UI action and found only
+`deleteSupplierProduct` (removing a supplier-*product link*, a different,
+already-included operation: `SupplierProductService_delete`). This reverses
+the earlier hypothesis in this file that treated `_delete` as the standing
+re-inclusion candidate — the evidence now points the other way: **stays
+excluded**, this looks like a real product limitation, not an evidence gap.
 
-**When in doubt about re-including something, verify against the
-application's actual behavior, not against this SDK's own confidence level**
-— the exclusion defaults here are a starting point, not a final audit.
+**Separate finding, not a split issue**: the frontend's `exportsGRPC` config
+(`GET /api/exports/v1/{webshopUUID}/exports`, `PATCH
+/api/exports/v1/{webshopUUID}/export/{fileUUID}/rename`, both genuinely
+called from `exports.service.ts`) targets `api.optiply.com` but matches
+**no operation in the swagger at all — not even in the internal SDK's 245**.
+This is a swagger/spec completeness gap upstream of the internal/external
+split, not something to fix here. See the internal SDK's `CLAUDE.md`.
+
+**When in doubt about re-including something in the future, verify against
+the application's actual behavior** — this file's exclusion list is now a
+verified audit, not a starting point, but the frontend will keep changing.
 
 ## What's genuinely verified vs. carried over
 
@@ -110,8 +127,11 @@ token's first 401.
 
 ## Open items
 
-1. Resolve the ~44 ambiguous exclusions against actual product knowledge —
-   see the provenance section above.
+1. ~~Resolve the ~44 ambiguous exclusions against actual product knowledge~~
+   — **DONE 2026-09-11**, definitively: audited directly against the real
+   frontend source instead of the original static-analysis CSV. All 91
+   excluded operations confirmed to have zero real call sites. See the
+   provenance section above.
 2. ~~Confirm bring-your-own-token works with a real end-user JWT~~ — **DONE**,
    confirmed with a real production login token: webshop discovery, POST-list
    reads, and tenant binding all worked identically to client_credentials
