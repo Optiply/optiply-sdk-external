@@ -50,6 +50,20 @@ called from `exports.service.ts`) targets `api.optiply.com` but matches
 This is a swagger/spec completeness gap upstream of the internal/external
 split, not something to fix here. See the internal SDK's `CLAUDE.md`.
 
+**4 of the 154 included operations have a caveat worth knowing, found
+2026-09-11**: `PromotionService_exportPromotions`,
+`PromotionService_exportProductPromotions`,
+`SupplierProductService_exportSupplierProducts`, and
+`SupplierService_exportSuppliers` are genuinely called by the frontend, but
+against the **legacy `app.optiply.com` host**, not `api.optiply.com` (same
+path shape, different backend — the swagger's matching `api.optiply.com`
+routes exist because the new backend implements equivalent endpoints, but
+whether the frontend has actually cut over to them, or the new host's
+version of these routes is production-ready, is unconfirmed from source
+alone). Included here because the swagger says they're implemented on the
+gRPC-gateway host this SDK targets — just be aware these 4 specifically
+haven't been observed working end-to-end the way the other 150 have.
+
 **When in doubt about re-including something in the future, verify against
 the application's actual behavior** — this file's exclusion list is now a
 verified audit, not a starting point, but the frontend will keep changing.

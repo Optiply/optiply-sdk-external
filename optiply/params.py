@@ -238,6 +238,16 @@ ADMIN_GATED: set[str] = {
 }
 
 
+# Operations requiring a "pAPIv2" token (confirmed by the dev team
+# 2026-09-11) instead of the Auth0 client_credentials/bearer-token auth this
+# SDK uses — every operation prefixed `Internal*` in the full API needs one.
+# Empty here: every `Internal*`-prefixed operation was already excluded from
+# this curated SDK's spec on provenance grounds (see CLAUDE.md) before this
+# was known, so there's nothing in this SDK's 154 operations to gate. Kept
+# for parity with the internal SDK's client.py, which checks this set.
+PAPIV2_REQUIRED: set[str] = set()
+
+
 # Operations with a newer preferred equivalent. Empty in this curated SDK —
 # every legacy/deprioritized operation from the full API was excluded from
 # this external subset entirely rather than kept-but-deprioritized.

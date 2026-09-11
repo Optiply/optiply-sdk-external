@@ -372,6 +372,13 @@ class OptiplyClient:
             )
 
         self._check_permission(op, confirm)
+        if operation_id in param_map.PAPIV2_REQUIRED:
+            raise KnownBroken(
+                f"{operation_id} requires a \"pAPIv2\" token — a different credential type "
+                f"than this SDK obtains (Auth0 client_credentials or an end-user bearer "
+                f"token). Confirmed by the dev team 2026-09-11; no scope or grant on the "
+                f"current token fixes this. See params.PAPIV2_REQUIRED."
+            )
         self._check_body(op, body)
         if param_map.verification(operation_id) == "live-broken":
             raise KnownBroken(
