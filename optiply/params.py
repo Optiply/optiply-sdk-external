@@ -543,6 +543,16 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
             "destructive via the portal-session path rule. Not yet verified working."
         ),
     },
+    "BuyOrderConceptServiceV2_findAllBuyOrderConceptOverviews": {
+        "confirmed": (
+            "Reconfirmed 2026-09-11 after a live 404 report: re-tested against a real webshop "
+            "with the documented minimal body -> clean 200. Checked production gateway logs for "
+            "this path over 7 days: dozens of calls across many distinct real webshops, all 200, "
+            "zero 404s found. Not a flaky operation — a 404 here most likely means the calling "
+            "identity doesn't actually have access to the webshopUuid used (this backend masks "
+            "authorization failures as 404 rather than 403 elsewhere in the API too)."
+        ),
+    },
 }
 
 

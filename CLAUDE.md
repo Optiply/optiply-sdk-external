@@ -139,6 +139,24 @@ actually reusing a token this SDK already had rejected, without calling
 `set_bearer_token()` first — a materially different situation than a fresh
 token's first 401.
 
+## False-alarm investigated 2026-09-11: BuyOrderConceptServiceV2_findAllBuyOrderConceptOverviews
+
+A downstream agent using this SDK reported a live 404, pointing at this
+operation's `read-supported` (not `live-confirmed`) status as if it
+explained a known-flaky endpoint. Investigated and found the opposite:
+re-tested live (clean 200), and checked production gateway logs directly —
+dozens of real calls across many distinct real webshops over 7 days, all
+200, zero 404s anywhere. `read-supported` means "not yet proven against
+arbitrary inputs," not "known unreliable" — that distinction wasn't clear
+enough and caused a downstream team to write off their own bug as an SDK
+limitation. The far more likely cause of a 404 here is the calling
+identity lacking access to the specific `webshopUuid` used, matching this
+backend's established pattern of masking authorization failures as 404
+rather than 403 (see `InternalSupplierService`'s `PAPIV2_REQUIRED` entry in
+the internal SDK for the same pattern elsewhere in this API). If this
+recurs: get the exact `webshopUuid` and `base_url` the caller used — that's
+directly checkable against gateway logs.
+
 ## Open items
 
 1. ~~Resolve the ~44 ambiguous exclusions against actual product knowledge~~
