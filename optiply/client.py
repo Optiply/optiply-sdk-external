@@ -16,7 +16,7 @@ import httpx
 
 from .auth import AuthError, BearerToken, Credentials, TokenManager
 from . import params as param_map
-from .spec import Operation, Spec, load_spec
+from .spec import Operation, Spec, default_spec_path, load_spec
 
 DEFAULT_BASE_URL = "https://api.optiply.com"
 
@@ -103,9 +103,7 @@ class OptiplyClient:
         max_response_chars: int = DEFAULT_MAX_RESPONSE_CHARS,
         truncate_list_to: int = 25,
     ) -> None:
-        spec_path = spec_path or os.environ.get("OPTIPLY_SPEC_PATH")
-        if not spec_path:
-            raise OptiplyError("No spec path given. Set OPTIPLY_SPEC_PATH or pass spec_path.")
+        spec_path = spec_path or os.environ.get("OPTIPLY_SPEC_PATH") or default_spec_path()
 
         self.spec: Spec = load_spec(spec_path)
         self.base_url = (base_url or os.environ.get("OPTIPLY_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
@@ -305,7 +303,7 @@ class OptiplyClient:
 
         Mirrors _build_url's path-parameter treatment. A few operations put the
         webshop identifier in a query parameter the spec marks optional instead
-        of in the path (e.g. SupplierService_delete's `webshopUuid`) — confirmed
+        of in the path (for example an optional `webshopUuid`) — confirmed
         live 2026-09-10 that omitting it does not degrade gracefully: the
         backend throws an unhandled `IllegalArgumentException: Invalid UUID
         string: ` (empty) and returns an opaque 500, not a clean 400. Filling it

@@ -404,7 +404,7 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
     "OrderMomentService_update": {
         "confirmed": (
             "Full round trip (set true, verify, set false, verify) confirmed working for "
-            "`skipped`. Note: OrderMomentService_findAllRelevant only lists non-skipped "
+            "`skipped`. A non-skipped-moments list only contains non-skipped "
             "moments, so a record correctly disappears from that list while skipped=true — "
             "that's expected filtering, not a lost record."
         ),

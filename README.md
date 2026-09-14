@@ -268,3 +268,11 @@ spelling; both resolve to the same slot.
 ```bash
 python -m optiply.identifiers api_swagger.json   # IDENTIFIERS.md
 ```
+
+## Versioned updates
+
+See [UPDATING.md](UPDATING.md) for the pull-only manifest, complete snapshots,
+clean-environment installation and rollback. The 0.1.1 packaging candidate bundles
+its matching API spec; an explicit spec path is optional. No consumer callback to
+Atlas is required. API-surface review and publication readiness are separate from
+successful local packaging checks.

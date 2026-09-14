@@ -1,0 +1,14 @@
+{
+  "api_baseline": {
+    "deployment_verification": "not-established; no API surface changes in this packaging update",
+    "kind": "unchanged-sdk-spec",
+    "observed_at": "2026-09-14",
+    "repository": "Optiply/optiply-sdk-external",
+    "revision": "c0f6a23c33728a9420b93b52100be91f29f55ef1"
+  },
+  "audience": "external-agent-sdk",
+  "compatibility": "SDK packaging and pull-only update protocol; API contracts and security defaults preserved",
+  "duplicate_operation_ids": {},
+  "format_version": 1,
+  "rollback_revision": "c0f6a23c33728a9420b93b52100be91f29f55ef1"
+}

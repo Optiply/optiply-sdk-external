@@ -251,7 +251,7 @@ class Spec:
                 )
                 # Last path wins on a duplicate operationId (the raw export
                 # keeps some operations at both a v1 and v2 path under the
-                # same id — e.g. SupplierService_create). Build the service
+                # same id). Build the service
                 # index from the final, deduplicated self.operations rather
                 # than appending per path seen, or a duplicate id populates
                 # its (possibly stale) service group's list twice — inflating
@@ -432,7 +432,20 @@ class Spec:
         return len(self.operations)
 
 
+def default_spec_path() -> Path:
+    """Use the wheel's bundled spec, or the repository spec for editable installs."""
+    packaged = Path(__file__).with_name("api_swagger.json")
+    return packaged if packaged.is_file() else Path(__file__).resolve().parents[1] / "api_swagger.json"
+
+
 @lru_cache(maxsize=4)
 def load_spec(path: str | Path) -> Spec:
     with open(path, "r", encoding="utf-8") as handle:
-        return Spec(json.load(handle))
+        document = json.load(handle)
+    # Reject arbitrary replacement specs; updating this boundary requires SDK review.
+    import hashlib
+    surface = json.loads(Path(__file__).with_name("external_surface.json").read_text())
+    normalized = (json.dumps(document, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode()
+    if hashlib.sha256(normalized).hexdigest() != surface["spec_sha256"]:
+        raise ValueError("Spec does not match this external SDK revision; install a reviewed SDK update")
+    return Spec(document)

@@ -33,14 +33,6 @@ verb mismatches, or collisions with the legacy `app.optiply.com` monolith,
 which shares path shapes with the gRPC-gateway API by coincidence. All 20
 resolved to false positives on inspection.)
 
-**`SupplierService_delete` specifically, resolved**: independently confirmed
-there is no "delete a supplier" action anywhere in the frontend at all —
-searched for any delete/remove-supplier UI action and found only
-`deleteSupplierProduct` (removing a supplier-*product link*, a different,
-already-included operation: `SupplierProductService_delete`). This reverses
-the earlier hypothesis in this file that treated `_delete` as the standing
-re-inclusion candidate — the evidence now points the other way: **stays
-excluded**, this looks like a real product limitation, not an evidence gap.
 
 **Separate finding, not a split issue**: the frontend's `exportsGRPC` config
 (`GET /api/exports/v1/{webshopUUID}/exports`, `PATCH
@@ -152,8 +144,7 @@ enough and caused a downstream team to write off their own bug as an SDK
 limitation. The far more likely cause of a 404 here is the calling
 identity lacking access to the specific `webshopUuid` used, matching this
 backend's established pattern of masking authorization failures as 404
-rather than 403 (see `InternalSupplierService`'s `PAPIV2_REQUIRED` entry in
-the internal SDK for the same pattern elsewhere in this API). If this
+rather than 403. If this
 recurs: get the exact `webshopUuid` and `base_url` the caller used — that's
 directly checkable against gateway logs.
 
