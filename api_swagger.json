@@ -4046,91 +4046,6 @@
         ]
       }
     },
-    "/api/promotion/v1/{webshopUUID}/export/promotions": {
-      "post": {
-        "operationId": "PromotionService_exportPromotions",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "description": "ALWAYS. Definition of a webshop uuid",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/PromotionServiceexportPromotionsBody"
-            }
-          }
-        ],
-        "tags": [
-          "PromotionService"
-        ]
-      }
-    },
-    "/api/promotion/v1/{webshopUUID}/export/promotions/webshop-product/{webshopProductUUID}": {
-      "post": {
-        "operationId": "PromotionService_exportProductPromotions",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "description": "ALWAYS. Definition of a webshop uuid",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "webshopProductUUID",
-            "description": "ALWAYS. Definition of a webshop product uuid",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/PromotionServiceexportProductPromotionsBody"
-            }
-          }
-        ],
-        "tags": [
-          "PromotionService"
-        ]
-      }
-    },
     "/api/promotion/v1/{webshopUUID}/promotion/webshop-products": {
       "post": {
         "operationId": "PromotionService_createPromotionWebshopProducts",
@@ -5290,91 +5205,6 @@
         ],
         "tags": [
           "SupplierProductService"
-        ]
-      }
-    },
-    "/api/supply/v1/{webshopUUID}/export/supplierProductLinks/{webshopProductUUID}": {
-      "post": {
-        "operationId": "SupplierProductService_exportSupplierProducts",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "description": "ALWAYS. Definition of a webshop uuid",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "webshopProductUUID",
-            "description": "ALWAYS. Definition of a webshop uuid",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/SupplierProductServiceexportSupplierProductsBody"
-            }
-          }
-        ],
-        "tags": [
-          "SupplierProductService"
-        ]
-      }
-    },
-    "/api/supply/v1/{webshopUUID}/export/suppliers": {
-      "post": {
-        "operationId": "SupplierService_exportSuppliers",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "description": "ALWAYS. Definition of a webshop uuid",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/SupplierServiceexportSuppliersBody"
-            }
-          }
-        ],
-        "tags": [
-          "SupplierService"
         ]
       }
     },
@@ -6681,15 +6511,6 @@
         "MANUAL"
       ],
       "default": "CONCEPT"
-    },
-    "servicessupply_serviceapiv1FileType": {
-      "type": "string",
-      "enum": [
-        "CSV",
-        "XLSX"
-      ],
-      "default": "CSV",
-      "title": "Defines all file types that can be exported"
     },
     "sales_graphv3OverviewResponse": {
       "type": "object",
@@ -10204,38 +10025,6 @@
       },
       "description": "Definition of a \"fill my container\" replenishment period estimate response."
     },
-    "PromotionServiceexportProductPromotionsBody": {
-      "type": "object",
-      "properties": {
-        "fileType": {
-          "$ref": "#/definitions/servicespromotionsapiv1FileType",
-          "title": "ALWAYS. The file type (i.e. excel, csv)"
-        },
-        "fileName": {
-          "type": "string",
-          "title": "ALWAYS. The file name"
-        },
-        "visibleColumns": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "title": "ALWAYS. The list of columns shown in the front-end"
-        },
-        "filter": {
-          "type": "string",
-          "description": "OPTIONAL. Definition of filtering settings."
-        },
-        "sortBy": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of a sortable settings"
-        },
-        "order": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of order settings. Available values 'asc' or 'desc'"
-        }
-      }
-    },
     "v2CreateBuyOrderLineRequestBuyOrderLine": {
       "type": "object",
       "properties": {
@@ -10279,38 +10068,6 @@
         "webshop": {
           "$ref": "#/definitions/v1WebshopDetails",
           "title": "ALWAYS. Definition of a webshop details"
-        }
-      }
-    },
-    "SupplierServiceexportSuppliersBody": {
-      "type": "object",
-      "properties": {
-        "fileType": {
-          "$ref": "#/definitions/servicessupply_serviceapiv1FileType",
-          "title": "ALWAYS. The file type (i.e. pdf, excel, csv)"
-        },
-        "fileName": {
-          "type": "string",
-          "title": "ALWAYS. The file name"
-        },
-        "visibleColumns": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "title": "ALWAYS. The list of columns shown in the front-end"
-        },
-        "filter": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of filter settings"
-        },
-        "sortBy": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of a sortable settings"
-        },
-        "order": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of order settings. Available values 'asc' or 'desc'"
         }
       }
     },
@@ -10814,15 +10571,6 @@
           "title": "ALWAYS. Definition of the total value"
         }
       }
-    },
-    "servicespromotionsapiv1FileType": {
-      "type": "string",
-      "enum": [
-        "CSV",
-        "XLSX"
-      ],
-      "default": "CSV",
-      "title": "Defines all file types that can be exported"
     },
     "AgendaReplanDetailsResponseAgendaOrderMomentType": {
       "type": "string",
@@ -12908,38 +12656,6 @@
             "$ref": "#/definitions/v1PostOnboardingAction"
           },
           "title": "SOMETIMES. Definition of the completed post onboarding actions"
-        }
-      }
-    },
-    "PromotionServiceexportPromotionsBody": {
-      "type": "object",
-      "properties": {
-        "fileType": {
-          "$ref": "#/definitions/servicespromotionsapiv1FileType",
-          "title": "ALWAYS. The file type (i.e. pdf, excel, csv)"
-        },
-        "fileName": {
-          "type": "string",
-          "title": "ALWAYS. The file name"
-        },
-        "visibleColumns": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "title": "ALWAYS. The list of columns shown in the front-end"
-        },
-        "filter": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of filter settings"
-        },
-        "sortBy": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of a sortable settings"
-        },
-        "order": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of order settings. Available values 'asc' or 'desc'"
         }
       }
     },
@@ -17069,38 +16785,6 @@
         "queryData": {
           "$ref": "#/definitions/v1QueryData",
           "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
-        }
-      }
-    },
-    "SupplierProductServiceexportSupplierProductsBody": {
-      "type": "object",
-      "properties": {
-        "fileType": {
-          "$ref": "#/definitions/servicessupply_serviceapiv1FileType",
-          "title": "ALWAYS. The file type (i.e. pdf, excel, csv)"
-        },
-        "fileName": {
-          "type": "string",
-          "title": "ALWAYS. The file name"
-        },
-        "visibleColumns": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "title": "ALWAYS. The list of columns shown in the front-end"
-        },
-        "filter": {
-          "type": "string",
-          "title": "OPTIONAL. definition of filter settings"
-        },
-        "sortBy": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of a sortable settings"
-        },
-        "order": {
-          "type": "string",
-          "title": "OPTIONAL. Definition of order settings. Available values 'asc' or 'desc'"
         }
       }
     },

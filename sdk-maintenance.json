@@ -1,0 +1,14 @@
+{
+  "api_baseline": {
+    "deployment_verification": "FE deployment-marker source; backend deployed compatibility not established",
+    "kind": "production-configuration-url-ceiling",
+    "observed_at": "2026-09-17",
+    "repository": "Optiply/optiply-frontend-v2",
+    "revision": "2d879397a485d75ba803530d2b457de144861cb8"
+  },
+  "audience": "external-agent-sdk",
+  "compatibility": "Breaking removal of four export operations not configured on the SDK API host; retained API contracts unchanged; review candidate only",
+  "duplicate_operation_ids": {},
+  "format_version": 1,
+  "rollback_revision": "71b3a254dc24b7c1861578861cb0c06f35cadc1d"
+}

@@ -202,12 +202,6 @@ RISK_OVERRIDES: dict[str, str] = {
     "AccountWebshopService_invite": "destructive",
     "AccountWebshopService_deleteInvite": "destructive",
     "AccountWebshopService_associate": "destructive",
-    # Exports write a generated file to storage and publish export metadata.
-    # @Transactional(readOnly=true) does not prevent file-storage or Kafka
-    # side effects — the file write alone makes these non-read-only.
-    "SupplierProductService_exportSupplierProducts": "write",
-    "SupplierService_exportSuppliers": "write",
-    "PromotionService_exportPromotions": "write",
     # Conservative: persistence is not proven for these exact handlers.
     # Classified write so an agent seeks approval rather than assuming a free read.
     "WebshopSimulatorService_SimulateCategoryClassification": "write",
@@ -330,17 +324,11 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
         ),
     },
     "SupplierProductService_create": {
-        "caution": (
-            "Legacy route (/api/supply/v1/supplier/product) using numeric int64 IDs "
-            "(webshopId, supplierId, webshopProductId) rather than UUIDs, with no "
-            "webshop-scoping path parameter at all. Not yet verified working."
-        ),
+        'caution': 'Uses numeric webshopId, supplierId and webshopProductId, not UUIDs; no webshop path binding. Resolve the correct tenant explicitly.',
+        'response_contract': 'v1CreateSupplierProductResponse contains result (boolean), not an identifier. Reconcile with a scoped queryData.query lookup and verify the exact product/supplier pair. Do not assume recency order or that an absent item in a truncated list proves absence.',
     },
     "SupplierProductService_multipleUpdate": {
-        "caution": (
-            "Batch variant. SupplierProductService_updateUsingUUID (single-record) is "
-            "confirmed working; this batch sibling has not been independently verified."
-        ),
+        'caution': 'Full object batch, not the single-record partial PATCH contract. Schema: webshopId plus products[] of apiv1SupplierProduct. Acceptance retest succeeded with full objects; the exact minimum field set is unverified. Read current objects, preserve unrelated fields, change only intended fields; do not synthesize default-filled objects.',
     },
     "SupplierProductService_batchCreateSupplierProducts": {
         "caution": "Bulk creation of supplier-product links — not yet verified working.",
@@ -364,11 +352,7 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
         ),
     },
     "PromotionService_delete": {
-        "caution": (
-            "Legacy v1 route. Several sibling v1 Promotion operations (reads, create) were "
-            "found broken in testing. This specific operation was not individually tested. "
-            "Prefer PromotionServiceV2 operations where an equivalent exists."
-        ),
+        'caution': 'Acceptance pass reported for this exact legacy v1 operation. That does not certify sibling operations or production behavior.',
     },
     "WebshopProductService_update": {
         "semantics": {
@@ -404,7 +388,7 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
     "OrderMomentService_update": {
         "confirmed": (
             "Full round trip (set true, verify, set false, verify) confirmed working for "
-            "`skipped`. Note: OrderMomentService_findAllRelevant only lists non-skipped "
+            "`skipped`. A non-skipped-moments list only contains non-skipped "
             "moments, so a record correctly disappears from that list while skipped=true — "
             "that's expected filtering, not a lost record."
         ),
@@ -556,6 +540,59 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
 }
 
 
+# Acceptance report received 2026-09-17; not an independent live replay.
+# Reported passes are scoped observations, not production verification. Service
+# outages confound negative observations; do not add KnownBroken verdicts here.
+ACCEPTANCE_WRITE_REPORT = {
+    'SupplierService_update': {"result": "reported-pass", "detail": 'minimumOrderValue round-tripped.'},
+    'SupplierService_updateMultiple': {"result": "reported-pass", "detail": 'minimumOrderValue round-tripped; bulk shape reported confirmed; exact payload not supplied.'},
+    'SupplierProductService_create': {"result": "reported-pass", "detail": 'Create succeeded; response was {"result": true}, without an identifier.'},
+    'SupplierProductService_updateUsingUUID': {"result": "reported-pass", "detail": 'Update succeeded with numeric webshopId in body, despite the UUID path.'},
+    'SupplierProductService_multipleUpdate': {"result": "reported-pass", "detail": 'Passed on retest with full object shape rather than partial patch; exact successful payload not supplied.'},
+    'SupplierProductService_delete': {"result": "reported-pass", "detail": 'Delete succeeded; immediate same-pair recreation observation is inconclusive, not a verified residual constraint.'},
+    'WebshopProductService_update': {"result": "reported-pass", "detail": 'price round-tripped.'},
+    'WebshopProductService_multipleUpdate': {"result": "reported-pass", "detail": 'price round-tripped; bulk shape reported confirmed; exact payload not supplied.'},
+    'PromotionServiceV2_create': {"result": "reported-pass", "detail": 'Create succeeded; notes persistence was not confirmed. One client timeout was followed by a read finding the created promotion.'},
+    'PromotionServiceV2_update': {"result": "reported-pass", "detail": 'Passed on retest with notes wrapped as {"value": "..."}.'},
+    'PromotionService_createPromotionWebshopProducts': {"result": "reported-pass", "detail": 'Passed; exact payload not supplied.'},
+    'PromotionService_updatePromotionWebshopProducts': {"result": "reported-pass", "detail": 'Passed; exact payload not supplied.'},
+    'PromotionService_deletePromotionWebshopProduct': {"result": "reported-pass", "detail": 'Passed.'},
+    'PromotionService_delete': {"result": "reported-pass", "detail": 'Passed; do not infer failure from sibling legacy operations.'},
+    'BuyOrderService_update': {"result": "blocked-not-tested", "detail": "No reachable real placed buy order in this run; no pass/fail verdict. Earlier evidence remains separately scoped."},
+    'BuyOrderService_createBuyOrderLine': {"result": "blocked-not-tested", "detail": "No reachable real placed buy order in this run; no pass/fail verdict. Earlier evidence remains separately scoped."},
+    'BuyOrderService_multipleBuyOrderLinesUpdate': {"result": "blocked-not-tested", "detail": "No reachable real placed buy order in this run; no pass/fail verdict. Earlier evidence remains separately scoped."},
+    'BuyOrderService_deleteBuyOrderLines': {"result": "blocked-not-tested", "detail": "No reachable real placed buy order in this run; no pass/fail verdict. Earlier evidence remains separately scoped."},
+}
+for _operation, _observation in ACCEPTANCE_WRITE_REPORT.items():
+    BODY_CONTRACTS.setdefault(_operation, {})["acceptance_report"] = {
+        "received_at": "2026-09-17",
+        "environment": "acceptance",
+        "source": "Maintainer testing report; see ACCEPTANCE_CONTRACTS.md",
+        "limitation": "Some services were down; negative results are inconclusive. Exact SDK and deployed service revisions were not supplied.",
+        **_observation,
+    }
+
+BODY_CONTRACTS["PromotionServiceV2_create"]["notes_contract"] = (
+    'Create notes is a plain string; update notes uses {"value": "..."}. '
+    'Do not generalize wrapping by field name. A successful HTTP response is not '
+    'proof notes persisted: read back the field. Reported notes:null is an '
+    'inconclusive acceptance observation, not a confirmed drop-on-create defect.'
+)
+BODY_CONTRACTS["PromotionServiceV2_update"]["notes_contract"] = (
+    'notes uses v1NullableStringValue, e.g. {"notes": {"value": "..."}}, '
+    'unlike create. Bare strings may produce an opaque proto syntax error.'
+)
+BODY_CONTRACTS["BuyOrderService_update"]["notes_contract"] = (
+    'notes uses v1NullableStringValue, e.g. {"notes": {"value": "..."}}. '
+    'This acceptance run was blocked; do not treat a shape observation as a round-trip pass.'
+)
+BODY_CONTRACTS["SupplierProductService_delete"]["recreate_caution"] = (
+    'Do not assume immediate delete/recreate safety. A reported same product/supplier '
+    'pair recreation failure is outage-confounded; no residual database constraint '
+    'or soft-delete cause is established. Read and reconcile before another mutation.'
+)
+
+
 def body_contract(operation_id: str) -> dict[str, object] | None:
     return BODY_CONTRACTS.get(operation_id)
 
@@ -574,7 +611,9 @@ QUERY_DATA_CONTRACT: dict[str, object] = {
     "wrong_shape_do_not_use": {"queryData": {"pageable": {"page": "...", "size": "..."}}},
     "note": (
         "page is required, not optional, despite the spec description. "
-        "size must be > 0. from is a string page cursor (0-indexed), defaults to page 0."
+        "size must be > 0. from is a string page cursor (0-indexed), defaults to page 0. "
+        "page.number is not in searchv1Page and must not be used to advance pages. "
+        "Verify meta.page.current and record IDs; stop on repeated pages and respect client truncation."
     ),
     "max_page_size": {
         "SupplierService_findAll": "201 confirmed live (200 OK, 202 fails). Not verified for other operations.",
