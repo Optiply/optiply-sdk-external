@@ -79,7 +79,7 @@ Only URLs in the pinned FE production configuration may enter this external SDK.
 loading the spec checks that ceiling. URL presence does not establish HTTP verbs,
 parameter meaning, authentication compatibility or complete schemas. New entries
 require those checks; missing source reads never authorize removals. Atlas stages
-daily source comparisons and add/remove candidates under the existing PR-only
+a prepared daily source comparison and add/remove candidate stage under the existing PR-only
 policy. This is a review candidate, not an automatic merge or release.
 
 ## Maintainer gate

@@ -25,6 +25,11 @@ class ProductionCeilingTests(unittest.TestCase):
         document = {'swagger': '2.0', 'paths': {'/api/export': {'post': {'operationId': 'Example_export'}}}}
         self.assertFalse(compare([{'url': 'https://app.optiply.com/api/export'}], document)['conforms_to_url_ceiling'])
 
+    def test_identifier_kind_mismatch_is_not_conformity(self):
+        document = {'swagger': '2.0', 'paths': {'/api/product/{productId}': {'patch': {'operationId': 'Example_update'}}}}
+        self.assertFalse(compare([{'url': 'https://api.optiply.com/api/product/{productUUID}'}], document)['conforms_to_url_ceiling'])
+        self.assertEqual(route_key('https://api.optiply.com/{webshopUUID}'), route_key('https://api.optiply.com/{webshopUuid}'))
+
     def test_removed_exports_cannot_be_discovered_or_dispatched(self):
         forbidden_paths = {
             '/api/promotion/v1/{webshopUUID}/export/promotions',

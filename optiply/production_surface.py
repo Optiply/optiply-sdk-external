@@ -2,7 +2,7 @@
 """Production URL ceiling. URL presence is not HTTP-method/schema approval.
 
 No network or SDK imports. Compare host + case-sensitive literal path segments;
-parameter names may differ, but a path-shape hit is only an addition candidate.
+only parameter casing may differ. Broader path-shape hits are review candidates only.
 """
 from __future__ import annotations
 import copy
@@ -23,8 +23,14 @@ def route_key(url):
     path = parts.path
     if not path.startswith('/') or '//' in path or any(x in ('.', '..') for x in path.split('/')):
         raise ValueError('Invalid production route path')
-    path = re.sub(r'\{[A-Za-z][A-Za-z0-9_]*\}', '{}', path)
+    path = re.sub(r'\{([A-Za-z][A-Za-z0-9_]*)\}', lambda match: '{' + match[1].lower() + '}', path)
     return 'https://' + parts.hostname, path  # no lowercasing literals/trailing slash erasure
+
+
+def route_shape_key(url):
+    """Broader diagnostic match only; never used to grant ceiling conformity."""
+    origin, path = route_key(url)
+    return origin, re.sub(r'\{[^}]+\}', '{}', path)
 
 
 def catalog(config):

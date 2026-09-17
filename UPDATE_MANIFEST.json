@@ -27,9 +27,9 @@
       "sha256": "2472b15895bad3c78fdc28d246f9c3c05e0036b8f996e35c65054a6c662db8ca"
     },
     "CLAUDE.md": {
-      "bytes": 11997,
+      "bytes": 11996,
       "executable": false,
-      "sha256": "4f84b9d659e0bfebcf7cec5abf86d2492c32da3d202d9f504cf2cf0fa67fe6c0"
+      "sha256": "4d4b45aef20946f077e8f7c29f9039e2e596dcd7bae2853ecdd0ace1ebb3b3af"
     },
     "IDENTIFIERS.md": {
       "bytes": 17204,
@@ -47,9 +47,9 @@
       "sha256": "7500a17134d7ce8854c06bfe2e19708df181cd7dea375bbce6e56b4858879e68"
     },
     "UPDATING.md": {
-      "bytes": 5302,
+      "bytes": 5317,
       "executable": false,
-      "sha256": "2fc4a79c36e66e37ae38072035e87538198c957b75fe58bb377f8a81344906af"
+      "sha256": "6d111a958f6944940892874dac50fa19b9df552e01747976fca547f3e162261a"
     },
     "api_swagger.json": {
       "bytes": 605754,
@@ -97,14 +97,14 @@
       "sha256": "29d88c363a78bdec0f43eac4ebcf293c5115f5dc99def583f3d12e44f036d125"
     },
     "optiply/production_surface.json": {
-      "bytes": 43451,
+      "bytes": 45824,
       "executable": false,
-      "sha256": "682f87c4967ad21d3985803e3bf20720112747f2e6333988f815cb4c197a045b"
+      "sha256": "4a2056937c4579c88edc1dbb500d221a3ae40eed5f29dfc321652623a3fa2746"
     },
     "optiply/production_surface.py": {
-      "bytes": 5498,
+      "bytes": 5739,
       "executable": false,
-      "sha256": "dd8cad26035d4ed5e121820099b742065123fc9ee72b9db76050d41463f3757d"
+      "sha256": "71416155adc4b58bde874aaf07584f0aedede86a94917fcaf2dd9c033b94337c"
     },
     "optiply/read_audit.py": {
       "bytes": 17961,
@@ -137,9 +137,9 @@
       "sha256": "2ea6ca83be8083e61486dd18d953f8da5b50694270d1da65c34622ad52c7d3d5"
     },
     "tests/test_production_surface.py": {
-      "bytes": 2267,
+      "bytes": 2718,
       "executable": false,
-      "sha256": "6086c54685576ddab419199e90dff82eb3c643182f68fdac5903fde60952166c"
+      "sha256": "d4ea4071a2e444c631dd90fb5a534dd5d0c9d69e55a25738018facc6513d695c"
     },
     "tests/test_sdk_offline.py": {
       "bytes": 3601,
@@ -765,7 +765,7 @@
   "raw_rest_operation_count": 150,
   "rollback_revision": "71b3a254dc24b7c1861578861cb0c06f35cadc1d",
   "sdk_version": "0.2.0",
-  "source_tree_sha256": "6d2e37a65fbddd22998003d31b7f62fe5a86831e345e7f25a42dcc294a256f12",
+  "source_tree_sha256": "879cc11d8506e8a7767e07a81e96b3b5c7db382b7a4ef54d98b64ee7de9a66b9",
   "spec_sha256": "908f1c0ad926d8266fc466910f19bdc0775bd7084b1a59558f90a85bab0f22ce",
   "unique_operation_count": 150
 }

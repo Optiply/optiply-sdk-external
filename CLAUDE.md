@@ -53,7 +53,7 @@ revision. See `UPDATING.md` for the breaking-removal boundary.
 by the retained SDK, pinned to the FE revision. The loader and offline tests check
 host plus path-template coverage. Configuration contains no HTTP methods or request
 schemas: URL presence alone never approves additional verbs or contracts. The
-scheduled Atlas comparison uses a fresh independent source read, not this shipped
+prepared Atlas comparison uses a fresh independent source read, not this shipped
 subset as its source of truth. Review branches remain distinct from releases.
 
 **When in doubt about re-including something in the future, verify against
