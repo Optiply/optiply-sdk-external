@@ -68,6 +68,12 @@ All curated shortcuts are reads. Writes go through `optiply_call` +
 `optiply_describe_effect` — there is no shortcut around the
 approval-disclosure flow for anything that mutates data.
 
+## Acceptance contract guidance
+
+See [ACCEPTANCE_CONTRACTS.md](ACCEPTANCE_CONTRACTS.md) for operation-specific
+notes wrappers, supplier-product full-object updates, pagination and unknown-write
+reconciliation. Acceptance report outcomes are scoped, not production certification.
+
 ## Approval model
 
 The calling agent owns customer approval, so the SDK **discloses rather than

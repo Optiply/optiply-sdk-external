@@ -458,6 +458,14 @@ class OptiplyClient:
         try:
             return self._http.request(op.method.upper(), url, **kwargs)
         except httpx.HTTPError as exc:
+            if op.risk != "read":
+                # A transport failure cannot establish whether the server committed.
+                # Never retry here: reconcile the intended record with a scoped read.
+                raise OptiplyError(
+                    f"{op.operation_id}: transport failed; write outcome unknown. "
+                    "The server may have applied it. Do not blindly retry; read and reconcile first.",
+                    body={"operation_id": op.operation_id, "outcome": "unknown", "retry_safe": False},
+                ) from exc
             raise OptiplyError(f"Request to {url} failed: {exc}") from exc
 
     def _shape(self, op: Operation, response: httpx.Response) -> CallResult:

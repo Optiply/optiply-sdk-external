@@ -55,6 +55,14 @@ The manifest retains the original SDK source revision and says when deployed API
 compatibility has not been established. Do not treat an available packaging update
 as a new claim that every API operation was retested against production.
 
+## Acceptance-report follow-up (2026-09-17)
+
+Adds scoped contract guidance and offline regressions; specs and API surface stay
+unchanged. Transport failures for mutations now carry an explicit unknown-outcome
+warning and structured `retry_safe: false` in the existing error body. No retry,
+authentication, approval or tenant policy is relaxed. See ACCEPTANCE_CONTRACTS.md.
+This remains a review candidate, not deployed-compatibility or release approval.
+
 ## Maintainer gate
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`
