@@ -199,8 +199,6 @@ These routes name the parameter in a way that does not match what it wants:
 | `PromotionService_delete` | DELETE | `promotion_uuid` |
 | `PromotionService_deletePromotionWebshopProduct` | DELETE | `webshop_uuid`, `promotion_uuid`, `webshop_product_uuid` |
 | `PromotionService_deletePromotions` | POST | — |
-| `PromotionService_exportProductPromotions` | POST | `webshop_uuid`, `webshop_product_uuid` |
-| `PromotionService_exportPromotions` | POST | `webshop_uuid` |
 | `PromotionService_updatePromotionWebshopProducts` | PATCH | `webshop_uuid` |
 | `PromotionService_updateWebshopProducts` | POST | `uuid` |
 
@@ -275,7 +273,6 @@ These routes name the parameter in a way that does not match what it wants:
 | `SupplierProductService_batchUpdateSupplierProducts` | PATCH | `webshop_uuid` |
 | `SupplierProductService_create` | POST | — |
 | `SupplierProductService_delete` | DELETE | `supplier_product_uuid` |
-| `SupplierProductService_exportSupplierProducts` | POST | `webshop_uuid`, `webshop_product_uuid` |
 | `SupplierProductService_findAllSupplierProducts` | POST | `webshop_uuid` |
 | `SupplierProductService_findLinkedSupplierProducts` | POST | `webshop_uuid`, `webshop_product_uuid` |
 | `SupplierProductService_findOneSupplierProduct` | GET | `webshop_uuid`, `supplier_product_uuid` |
@@ -288,7 +285,6 @@ These routes name the parameter in a way that does not match what it wants:
 |---|---|---|
 | `SupplierService_associateAccounts` | PUT | `webshop_uuid`, `supplier_uuid` |
 | `SupplierService_create` | POST | `webshop_uuid` |
-| `SupplierService_exportSuppliers` | POST | `webshop_uuid` |
 | `SupplierService_findAll` | POST | `webshop_uuid` |
 | `SupplierService_findAllSupplierNames` | POST | `webshop_uuid` |
 | `SupplierService_findAssociatedAccounts` | POST | `webshop_uuid`, `supplier_uuid` |

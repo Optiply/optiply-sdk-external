@@ -48,16 +48,16 @@ MCP client config:
 |---|---|
 | `optiply/` | The SDK — spec registry, auth, transport, MCP server |
 | `smoke_test.py` | Read-only first contact with the live API. Start here. |
-| `api_swagger.json` | The curated spec — 154 customer/agent-safe operations |
+| `api_swagger.json` | The curated spec — 150 customer/agent-safe operations |
 | `README.md` | Architecture, safety model, verification status |
 | `IDENTIFIERS.md` | Which identifier every operation needs |
 | `CLAUDE.md` | How this SDK was derived, and what's still open |
 
 ## Known limits
 
-- 62 of 154 reads are source-supported; 15 more are live-verified (14 working,
-  1 confirmed broken and pre-flight-blocked); 4 remain genuinely unresolved.
-- 154 of the full internal API's 245 operations are present here by design —
+- Verification is operation-specific; inspect the current operation description.
+  Production-configuration coverage is not live verification.
+- 150 of the full internal API's 245 operations are present here by design —
   see `CLAUDE.md` for what was excluded and why.
 - Writes/destructive operations vary in verification status — check
   `optiply_describe_effect` before calling one your agent hasn't used before.

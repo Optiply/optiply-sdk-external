@@ -202,12 +202,6 @@ RISK_OVERRIDES: dict[str, str] = {
     "AccountWebshopService_invite": "destructive",
     "AccountWebshopService_deleteInvite": "destructive",
     "AccountWebshopService_associate": "destructive",
-    # Exports write a generated file to storage and publish export metadata.
-    # @Transactional(readOnly=true) does not prevent file-storage or Kafka
-    # side effects — the file write alone makes these non-read-only.
-    "SupplierProductService_exportSupplierProducts": "write",
-    "SupplierService_exportSuppliers": "write",
-    "PromotionService_exportPromotions": "write",
     # Conservative: persistence is not proven for these exact handlers.
     # Classified write so an agent seeks approval rather than assuming a free read.
     "WebshopSimulatorService_SimulateCategoryClassification": "write",

@@ -1,13 +1,13 @@
 {
   "api_baseline": {
-    "deployment_verification": "not-established; no API surface changes in this packaging update",
-    "kind": "unchanged-sdk-spec",
-    "observed_at": "2026-09-14",
-    "repository": "Optiply/optiply-sdk-external",
-    "revision": "c0f6a23c33728a9420b93b52100be91f29f55ef1"
+    "deployment_verification": "FE deployment-marker source; backend deployed compatibility not established",
+    "kind": "production-configuration-url-ceiling",
+    "observed_at": "2026-09-17",
+    "repository": "Optiply/optiply-frontend-v2",
+    "revision": "2d879397a485d75ba803530d2b457de144861cb8"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "SDK packaging and pull-only update protocol; API contracts and security defaults preserved",
+  "compatibility": "Breaking removal of four export operations not configured on the SDK API host; retained API contracts unchanged; review candidate only",
   "consumer_acknowledgement_required": false,
   "customer_safe": false,
   "files": {
@@ -27,34 +27,34 @@
       "sha256": "2472b15895bad3c78fdc28d246f9c3c05e0036b8f996e35c65054a6c662db8ca"
     },
     "CLAUDE.md": {
-      "bytes": 11917,
+      "bytes": 11997,
       "executable": false,
-      "sha256": "c6c72ad09d9c1f76d5bd77e2d1bb7a1b84caf8a23ae6f7adb8ddc7d0c97a0517"
+      "sha256": "4f84b9d659e0bfebcf7cec5abf86d2492c32da3d202d9f504cf2cf0fa67fe6c0"
     },
     "IDENTIFIERS.md": {
-      "bytes": 17525,
+      "bytes": 17204,
       "executable": false,
-      "sha256": "4da3f362382f6b7787257cdd7209e05319ca6096b737e30f7d7d579fb517d80b"
+      "sha256": "bb2535f217dba0d27315b2fa5b3c0c96d29ccecf7f9b0e8a30563d93ebbc88d4"
     },
     "QUICKSTART.md": {
-      "bytes": 1888,
+      "bytes": 1875,
       "executable": false,
-      "sha256": "ef4a1b5d2f353acb3307ecf63c290c059a2c8002a2a44ce2e61dc22ebe4bf777"
+      "sha256": "92ada9c4c783e075f02e0150542913f567417b68750c9a04ff517d5295f7fafb"
     },
     "README.md": {
-      "bytes": 13658,
+      "bytes": 13791,
       "executable": false,
-      "sha256": "5ad26c172eedfe3caed4da5f155e0887208ed2df31adca2f53304d207d109f6d"
+      "sha256": "7500a17134d7ce8854c06bfe2e19708df181cd7dea375bbce6e56b4858879e68"
     },
     "UPDATING.md": {
-      "bytes": 4048,
+      "bytes": 5302,
       "executable": false,
-      "sha256": "815363bff00d19db57940166b6876525cd0014055022944c4e08fafd757007de"
+      "sha256": "2fc4a79c36e66e37ae38072035e87538198c957b75fe58bb377f8a81344906af"
     },
     "api_swagger.json": {
-      "bytes": 614941,
+      "bytes": 605754,
       "executable": false,
-      "sha256": "08ee07b698fd848ae3971ea98f776e99f41daeb5bd0c7c19387f0800d34e2ccc"
+      "sha256": "d8ab79675ab63d373e05e0c9a4087eb87c922e0a48e84a6e84d641f3e392fec2"
     },
     "optiply/__init__.py": {
       "bytes": 330,
@@ -72,9 +72,9 @@
       "sha256": "64030ff84bd70d7501448e5fa9262a505f9dc0f203a50a9ba685be628df981af"
     },
     "optiply/external_surface.json": {
-      "bytes": 11207,
+      "bytes": 10898,
       "executable": false,
-      "sha256": "b3b2e782ee848942e1827e497ec49aa162a40e3a9590fe54c1e2769a6e08d189"
+      "sha256": "618c3fc1653d975431e755fefa4c9460aad6c6dfb97cb1420acd64bdb118c298"
     },
     "optiply/identifiers.py": {
       "bytes": 3276,
@@ -92,9 +92,19 @@
       "sha256": "f3fe3a554fbb503fea4d015ffa006b1acfa566d68e0a882c36bea43463b8fff7"
     },
     "optiply/params.py": {
-      "bytes": 41034,
+      "bytes": 40651,
       "executable": false,
-      "sha256": "0f8e393cc7801e2112109f03527dafb00620406b8333bb64d1eed80acac26c49"
+      "sha256": "29d88c363a78bdec0f43eac4ebcf293c5115f5dc99def583f3d12e44f036d125"
+    },
+    "optiply/production_surface.json": {
+      "bytes": 43451,
+      "executable": false,
+      "sha256": "682f87c4967ad21d3985803e3bf20720112747f2e6333988f815cb4c197a045b"
+    },
+    "optiply/production_surface.py": {
+      "bytes": 5498,
+      "executable": false,
+      "sha256": "dd8cad26035d4ed5e121820099b742065123fc9ee72b9db76050d41463f3757d"
     },
     "optiply/read_audit.py": {
       "bytes": 17961,
@@ -102,19 +112,19 @@
       "sha256": "87df52f73be72f34678979286107f01e862989aa31a25b7835ab27294fb6b72d"
     },
     "optiply/spec.py": {
-      "bytes": 17529,
+      "bytes": 17834,
       "executable": false,
-      "sha256": "e4fbd7323e522feff42b9ba551903ad7028045d4124664362df2181258798790"
+      "sha256": "f124f4a203f31bbc44fd6ba709f95f2a5046ba63d57eaa86cb0928a08f3ae789"
     },
     "pyproject.toml": {
       "bytes": 535,
       "executable": false,
-      "sha256": "b517e9f39626aa8bdea721e7cb200cbc206859d0aa2274bbbb94cb646dff58aa"
+      "sha256": "ba76287fff7e9f37f552ecb02f9e64b206e62673725c6fe6c17ecf6d3d0d9b59"
     },
     "sdk-maintenance.json": {
-      "bytes": 575,
+      "bytes": 647,
       "executable": false,
-      "sha256": "a37b030dfa5bf8dd2cb671f30309d26edc900dedc3e4f6637c6a00858a446993"
+      "sha256": "60e582b36fe4b441ad7396041f8c7ac05efa76c7db44edbf5787e8633dd5c805"
     },
     "smoke_test.py": {
       "bytes": 6869,
@@ -125,6 +135,11 @@
       "bytes": 7813,
       "executable": false,
       "sha256": "2ea6ca83be8083e61486dd18d953f8da5b50694270d1da65c34622ad52c7d3d5"
+    },
+    "tests/test_production_surface.py": {
+      "bytes": 2267,
+      "executable": false,
+      "sha256": "6086c54685576ddab419199e90dff82eb3c643182f68fdac5903fde60952166c"
     },
     "tests/test_sdk_offline.py": {
       "bytes": 3601,
@@ -629,14 +644,6 @@
       "contract_sha256": "d4b3bba311822ffd92fe194e21d697cc8dd89431dae4b768c631a8ac5097651b",
       "operation_id": "PromotionService_deletePromotions"
     },
-    "POST /api/promotion/v1/{webshopUUID}/export/promotions": {
-      "contract_sha256": "2b013ec54da993dd169462663fe3657477c4a3d6b40eb2875662effc17bfe0d4",
-      "operation_id": "PromotionService_exportPromotions"
-    },
-    "POST /api/promotion/v1/{webshopUUID}/export/promotions/webshop-product/{webshopProductUUID}": {
-      "contract_sha256": "cd29bc35f3a1250cef72b469bac848e6b7ffb8a60fb0d161c239334d1e26b0cc",
-      "operation_id": "PromotionService_exportProductPromotions"
-    },
     "POST /api/promotion/v1/{webshopUUID}/promotion/webshop-products": {
       "contract_sha256": "bbcfef0b53c064ff27b456b3a4f01b325520f0b2379682a8def1c8055a604046",
       "operation_id": "PromotionService_createPromotionWebshopProducts"
@@ -676,14 +683,6 @@
     "POST /api/supply/v1/supplier/products": {
       "contract_sha256": "2ba29623c687786de7b8861a9059adba78e43a6524e527260543ed3f03a862fb",
       "operation_id": "SupplierProductService_multipleUpdate"
-    },
-    "POST /api/supply/v1/{webshopUUID}/export/supplierProductLinks/{webshopProductUUID}": {
-      "contract_sha256": "ac914e06797157896cdeb2c4113c3a32dcbd010913b3a40f659fb4f7b72fc0a1",
-      "operation_id": "SupplierProductService_exportSupplierProducts"
-    },
-    "POST /api/supply/v1/{webshopUUID}/export/suppliers": {
-      "contract_sha256": "ea23f69b934fbebb96695574c2989d74b6eb11f172b09ab6d7ff2c213bafc0e5",
-      "operation_id": "SupplierService_exportSuppliers"
     },
     "POST /api/supply/v2/{webshopUuid}/product/{webshopProductUuid}/supplier-products/links": {
       "contract_sha256": "35e19e9c9bbb8bdb3a2e933c5501d95bf43b5e3ccaff29910d8a65fbebfbba8b",
@@ -763,10 +762,10 @@
     }
   },
   "owner": "Atlas",
-  "raw_rest_operation_count": 154,
-  "rollback_revision": "c0f6a23c33728a9420b93b52100be91f29f55ef1",
-  "sdk_version": "0.1.1",
-  "source_tree_sha256": "f7c10922a519b947bd75cef9cc0e9b8875ce2e725b62c61a7d95540cec8ef0d6",
-  "spec_sha256": "b4df64e21bc30521df3a3e65052661b261d4680125cba172d4d59064a7293e93",
-  "unique_operation_count": 154
+  "raw_rest_operation_count": 150,
+  "rollback_revision": "71b3a254dc24b7c1861578861cb0c06f35cadc1d",
+  "sdk_version": "0.2.0",
+  "source_tree_sha256": "6d2e37a65fbddd22998003d31b7f62fe5a86831e345e7f25a42dcc294a256f12",
+  "spec_sha256": "908f1c0ad926d8266fc466910f19bdc0775bd7084b1a59558f90a85bab0f22ce",
+  "unique_operation_count": 150
 }

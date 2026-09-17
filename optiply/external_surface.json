@@ -122,8 +122,6 @@
     "POST /api/products/v3/{webshopUuid}/promotion/{promotionUuid}/products/disconnected",
     "POST /api/promotion/v1/promotion/{uuid}/webshop-products",
     "POST /api/promotion/v1/promotions/delete",
-    "POST /api/promotion/v1/{webshopUUID}/export/promotions",
-    "POST /api/promotion/v1/{webshopUUID}/export/promotions/webshop-product/{webshopProductUUID}",
     "POST /api/promotion/v1/{webshopUUID}/promotion/webshop-products",
     "POST /api/promotion/v2/promotion",
     "POST /api/promotion/v2/{webshopUuid}/promotions",
@@ -134,8 +132,6 @@
     "POST /api/simulator/v1/{webshopUuid}/simulator/{type}/bootstrap",
     "POST /api/supply/v1/supplier/product",
     "POST /api/supply/v1/supplier/products",
-    "POST /api/supply/v1/{webshopUUID}/export/supplierProductLinks/{webshopProductUUID}",
-    "POST /api/supply/v1/{webshopUUID}/export/suppliers",
     "POST /api/supply/v2/{webshopUuid}/product/{webshopProductUuid}/supplier-products/links",
     "POST /api/supply/v2/{webshopUuid}/supplier",
     "POST /api/supply/v2/{webshopUuid}/supplier-products",
@@ -156,5 +152,5 @@
     "PUT /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/invoice-match",
     "PUT /api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/associate/accounts"
   ],
-  "spec_sha256": "b4df64e21bc30521df3a3e65052661b261d4680125cba172d4d59064a7293e93"
+  "spec_sha256": "908f1c0ad926d8266fc466910f19bdc0775bd7084b1a59558f90a85bab0f22ce"
 }

@@ -448,4 +448,8 @@ def load_spec(path: str | Path) -> Spec:
     normalized = (json.dumps(document, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode()
     if hashlib.sha256(normalized).hexdigest() != surface["spec_sha256"]:
         raise ValueError("Spec does not match this external SDK revision; install a reviewed SDK update")
+    from .production_surface import compare
+    production = json.loads(Path(__file__).with_name("production_surface.json").read_text())
+    if not compare(production["routes"], document)["conforms_to_url_ceiling"]:
+        raise ValueError("Spec exceeds the pinned production configuration URL ceiling")
     return Spec(document)

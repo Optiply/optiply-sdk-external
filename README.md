@@ -1,9 +1,11 @@
 # Optiply SDK (external)
 
 A Python SDK and MCP server over a curated, customer/agent-safe subset of the
-Optiply API — 154 operations confirmed to correspond to real actions in the
-Optiply application, cross-referenced directly against the application's own
-frontend source rather than inferred from operation names.
+Optiply API — 150 operations whose API-host URL templates appear in the pinned
+production configuration. This is URL coverage, not a claim that every operation
+has been live-tested. This 0.2.0 candidate
+removes four legacy-host export routes and enforces the pinned production URL
+ceiling. It is not a merged or released SDK; see `UPDATING.md`.
 
 This is deliberately **not** the complete Optiply API. Operations that exist
 only to support Optiply's own internal processes — authentication/credential
@@ -14,7 +16,7 @@ complete operation set for Optiply's own use.
 
 ## Why it's built this way
 
-Generating one MCP tool per operation would give an agent 154 tools to choose
+Generating one MCP tool per operation would give an agent 150 tools to choose
 between, which degrades tool selection and floods context with schemas.
 Instead the server exposes a small, fixed set of discovery/dispatch tools
 plus a handful of curated shortcuts for the operations agents reach for most.
@@ -244,7 +246,7 @@ per-user token available — e.g. a background job with no "current user"
 context. This repository intentionally does not assume which Auth0 client
 credentials it runs with in this mode. For a genuine security boundary
 between this external SDK and Optiply's internal API surface, use a distinct
-Auth0 client provisioned with only the permission scopes the 154 operations
+Auth0 client provisioned with only the permission scopes the 150 operations
 here actually need — not the credentials used by the internal SDK. A
 code-level split (this repo not containing the internal operations'
 definitions at all) controls discoverability; a credential/scope-level split

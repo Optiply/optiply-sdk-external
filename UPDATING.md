@@ -63,6 +63,25 @@ warning and structured `retry_safe: false` in the existing error body. No retry,
 authentication, approval or tenant policy is relaxed. See ACCEPTANCE_CONTRACTS.md.
 This remains a review candidate, not deployed-compatibility or release approval.
 
+## Version 0.2.0 candidate — production configuration ceiling
+
+Breaking change: removed four promotion/supplier export operations whose paths
+are configured only on the legacy application host, not the SDK API host. This
+candidate exposes 150 operations; it does not redirect credentials or requests to
+a different host. Existing retained request/response contracts are unchanged.
+Consumers using those export operations must stay on their previous environment
+until a reviewed replacement exists; there is no automatic fallback. The manifest
+records the previous candidate revision for rollback. Rollback also restores the
+old, nonconforming surface and is not approval to keep distributing it.
+
+Only URLs in the pinned FE production configuration may enter this external SDK.
+`optiply/production_surface.json` holds the relevant sanitized references, and
+loading the spec checks that ceiling. URL presence does not establish HTTP verbs,
+parameter meaning, authentication compatibility or complete schemas. New entries
+require those checks; missing source reads never authorize removals. Atlas stages
+daily source comparisons and add/remove candidates under the existing PR-only
+policy. This is a review candidate, not an automatic merge or release.
+
 ## Maintainer gate
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`
