@@ -1,14 +1,14 @@
 {
   "api_baseline": {
-    "deployment_verification": "FE deployment-marker source; backend deployed compatibility not established",
-    "kind": "production-configuration-url-ceiling",
-    "observed_at": "2026-09-17",
+    "deployment_verification": "Pinned FE configuration and reviewed source contracts; no live-service or deployed-backend compatibility certification",
+    "kind": "reviewed-whole-production-configuration",
+    "observed_at": "2026-09-18",
     "repository": "Optiply/optiply-frontend-v2",
-    "revision": "2d879397a485d75ba803530d2b457de144861cb8"
+    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Breaking removal of four export operations not configured on the SDK API host; retained API contracts unchanged; review candidate only",
+  "compatibility": "Reviewed source update: all production configuration resources except explicitly excluded legacy authentication. Owner-confirmed HubSpot/webshop continuity and enabled delivery issues; no new live verification. Credential/configuration/identity-token operations may be library-only. Production-only origins and strict tenant binding are enforced. See OPERATOR_SCOPE.md and UPDATING.md; no package-registry publication or consumer rollout is implied.",
   "duplicate_operation_ids": {},
   "format_version": 1,
-  "rollback_revision": "71b3a254dc24b7c1861578861cb0c06f35cadc1d"
+  "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e"
 }

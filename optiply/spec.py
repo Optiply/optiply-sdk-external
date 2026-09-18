@@ -13,6 +13,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterator, Literal
 
+from .production_surface import path_items, EXCLUDED_RESOURCES
+
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 
 # Raw gRPC routes that duplicate the REST gateway. Excluded from the registry.
@@ -58,6 +60,14 @@ class Operation:
     params: tuple[Param, ...]
     response_ref: str | None
     risk: Risk
+    origin: str = "https://api.optiply.com"
+    consumes: tuple[str, ...] = ()
+    produces: tuple[str, ...] = ()
+    resources: tuple[str, ...] = ()
+    fixed_query: tuple[tuple[str, str], ...] = ()
+    response_mode: str = "json"
+    transport_blocker: str | None = None
+    mcp_blocker: str | None = None
 
     @property
     def path_params(self) -> tuple[str, ...]:
@@ -126,6 +136,13 @@ class Operation:
             "service": self.service,
             "method": self.method.upper(),
             "path": self.path,
+            "origin": self.origin,
+            "resources": list(self.resources),
+            "consumes": list(self.consumes),
+            "produces": list(self.produces),
+            "response_mode": self.response_mode,
+            "transport_blocker": self.transport_blocker,
+            "mcp_blocker": self.mcp_blocker,
             "risk": self.risk,
             "verification": _params.verification(self.operation_id),
             "summary": self.summary,
@@ -211,13 +228,15 @@ class Spec:
         self.document = document
         self.definitions: dict[str, Any] = document.get("definitions", {})
         self.operations: dict[str, Operation] = {}
+        self._raw_operations: dict[str, dict[str, Any]] = {}
+        self.configured_resources: dict[str, dict[str, Any]] = {}
         self._by_service: dict[str, list[str]] = {}
         self._index()
 
     # ---------- construction ----------
 
     def _index(self) -> None:
-        for path, methods in self.document.get("paths", {}).items():
+        for path, methods in path_items(self.document):
             if path.startswith(GRPC_PATH_PREFIX):
                 continue
             for method, op in methods.items():
@@ -234,7 +253,7 @@ class Spec:
                         required=bool(p.get("required")),
                         type=p.get("type"),
                         description=(p.get("description") or "").strip(),
-                        schema_ref=_ref_name(p.get("schema")),
+                        schema_ref=_ref_name(p.get("schema")) or _ref_name(p.get("x-optiply-part-schema")),
                     )
                     for p in op.get("parameters", [])
                 )
@@ -248,6 +267,14 @@ class Spec:
                     params=params,
                     response_ref=_ref_name(ok.get("schema")),
                     risk=_classify(operation_id, method, path),
+                    origin=op.get("x-optiply-origin", "https://api.optiply.com"),
+                    consumes=tuple(op.get("consumes", ())),
+                    produces=tuple(op.get("produces", ())),
+                    resources=tuple(op.get("x-fe-resources", ())),
+                    fixed_query=tuple(op.get("x-optiply-fixed-query", {}).items()),
+                    response_mode=op.get("x-optiply-response-mode", "json"),
+                    transport_blocker=op.get("x-optiply-transport-blocker"),
+                    mcp_blocker=op.get("x-optiply-mcp-blocker"),
                 )
                 # Last path wins on a duplicate operationId (the raw export
                 # keeps some operations at both a v1 and v2 path under the
@@ -259,6 +286,7 @@ class Spec:
                 # optiply_list_operations even though self.operations itself
                 # was never wrong.
                 self.operations[operation_id] = operation
+                self._raw_operations[operation_id] = op
 
         self._by_service = {}
         for operation_id, operation in self.operations.items():
@@ -294,6 +322,19 @@ class Spec:
 
     def get(self, operation_id: str) -> Operation | None:
         return self.operations.get(operation_id)
+
+    def raw_operation(self, op: Operation) -> dict[str, Any]:
+        return self._raw_operations[op.operation_id]
+
+    def resource(self, name: str) -> dict[str, Any]:
+        """Account for configured-but-unresolved resources instead of hiding them."""
+        if name not in self.configured_resources:
+            raise KeyError(name)
+        ops = [op for op in self if name in op.resources]
+        return {**self.configured_resources[name], "excluded": name in EXCLUDED_RESOURCES,
+                "operations": [op.brief() for op in ops],
+                "contract_resolved": bool(ops),
+                "transport_ready": bool(ops) and not any(op.transport_blocker for op in ops)}
 
     def search(self, query: str, limit: int = 25) -> list[Operation]:
         """Token-overlap search over operation id, path, service and summary."""
@@ -397,7 +438,9 @@ class Spec:
             text = (meta.get("description") or meta.get("title") or "").strip()
             marker = re.match(r"\s*(ALWAYS|MANDATORY|REQUIRED|OPTIONAL)\b", text, re.I)
             bucket = "unknown"
-            if marker:
+            if field in schema.get("required", []):
+                bucket = "required"
+            elif marker:
                 bucket = "optional" if marker.group(1).upper() == "OPTIONAL" else "required"
             buckets[bucket].append(
                 {
@@ -452,4 +495,6 @@ def load_spec(path: str | Path) -> Spec:
     production = json.loads(Path(__file__).with_name("production_surface.json").read_text())
     if not compare(production["routes"], document)["conforms_to_url_ceiling"]:
         raise ValueError("Spec exceeds the pinned production configuration URL ceiling")
-    return Spec(document)
+    result = Spec(document)
+    result.configured_resources = {row["resource"]: row for row in production["routes"]}
+    return result

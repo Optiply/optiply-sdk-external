@@ -82,6 +82,54 @@ require those checks; missing source reads never authorize removals. Atlas stage
 a prepared daily source comparison and add/remove candidate stage under the existing PR-only
 policy. This is a review candidate, not an automatic merge or release.
 
+## Version 0.3.0 — owner-directed production scope
+
+This source update is delivered through an explicitly reviewed merge, not an
+automatic release or proof of deployed availability. Install only its immutable
+merged revision and validate the complete manifest. No package-registry publication
+or consumer rollout is implied. The complete raw FE catalog is retained: 251 resources / 233 distinct
+origin-path templates. The owner explicitly excluded only legacy authentication
+`auth.v2.token`; the effective target is 250 resources / 232 templates. It now
+contains 249 operations. Scope exclusions are reported separately, never erased
+from source accounting. See `OPERATOR_SCOPE.md` for evidence and exact decisions.
+
+HubSpot identification and the app-host webshop GETs use the recorded request
+contracts plus owner-confirmed continuity, not a newly observed live call.
+Webshop single lookup requires the numeric id explicitly, never the bound UUID.
+API and app collection GETs coexist through `x-optiply-origins`; the loader,
+manifest, coverage and fingerprint checks preserve both instead of shadowing one.
+DeliveryServiceV2_findIssues is callable per owner direction; the historical
+501/UNIMPLEMENTED audit is preserved as advisory, not a dispatch prohibition.
+Legacy password authentication is absent from operation discovery and dispatch.
+Existing normal authentication support remains; no password-in-URL flow is added.
+
+App calls require explicit `app_bearer_token`; API credentials are not silently
+forwarded. Declared X-User-UUID headers require `user_uuid`; webshop headers follow
+the actual route. Verified UUID binding is strict by default. Unmapped numeric-ID
+ownership is not inferred. Config/identity-token operations remain library-only
+where generic MCP output could expose credential material; safe application code
+can consume native data. API destinations are production-only and credential-bearing
+redirects are refused. Write-approval and unknown-write/no-blind-retry behavior remain.
+
+Multipart uploads use explicit file bytes, not implicit filesystem reads. HotGlue
+uses `files={"data": ("example.csv", csv_bytes, "text/csv")}`. MCP upload objects
+use field/filename/content_base64/content_type; previews hide bytes. Invoice PDF
+and JSON can coexist; the ingested-invoice branch is exclusive. SSE uses stream(),
+not buffered call(); binary .data stays bytes and non-sensitive to_dict() encodes
+base64. API resource aliases require an explicit method.
+
+Validate with the clean installed SDK and independently acquired source catalog:
+
+```text
+python tools/check_production_parity.py --expected-catalog /outside-sdk/full-production-catalog.json --expected-contracts /outside-sdk/source-reviewed-contracts.json --report /outside-sdk/parity.json
+```
+
+The checker accounts for the exact approved exclusion and both origin-specific GETs.
+Zero URL gaps is not standalone request-contract review, live compatibility or
+publication approval. Do not manufacture an expected baseline from an unreviewed
+candidate. Keep complete rollback revision
+`e3b22087365a8e0e839939a96d3bf5eefab41e5e`; never mix individual SDK files.
+
 ## Maintainer gate
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

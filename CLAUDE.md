@@ -4,7 +4,25 @@ Curated, customer/agent-safe subset of the full Optiply internal API SDK.
 Read `README.md` first for architecture and the approval/verification model.
 This file covers provenance, what to watch for, and what's still open.
 
-## Provenance
+## Current scope and completion rule (2026-09-18)
+
+The **entire** pinned FE production configuration is the external inventory,
+including API and app hosts. Missing call sites are not exclusion evidence.
+Every resource stays accounted for; methods, identifiers and transport come from
+reviewed contracts. The owner explicitly excludes legacy authentication only and
+confirms continuity for the HubSpot/webshop entries plus inclusion of delivery
+issues. See `OPERATOR_SCOPE.md` for the current decisions and evidence boundary;
+older gap dispositions below are historical. Version 0.3.0 is the reviewed source
+update; merged-source availability does not prove live API availability or consumer
+installation. Consume the complete immutable merged revision with its manifest.
+Use an independent full catalog against installed runtime discovery and request
+regressions. Changes use reviewed PRs and explicitly authorized merges; never
+substitute one host for another.
+
+The provenance and live observations below describe historical revisions. Their
+counts and exclusion decisions do not define today's admission or completion rule.
+
+## Historical provenance
 
 Derived from the internal Optiply SDK (245 operations) by cross-referencing
 every operation against the Optiply web application's own frontend source —

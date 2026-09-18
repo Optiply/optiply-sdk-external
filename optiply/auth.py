@@ -28,6 +28,13 @@ class Credentials:
     audience: str = DEFAULT_AUDIENCE
     token_url: str = DEFAULT_TOKEN_URL
 
+    def __post_init__(self):
+        self.validate_endpoint()
+
+    def validate_endpoint(self):
+        if self.token_url != DEFAULT_TOKEN_URL:
+            raise AuthError("Token endpoint must be the reviewed HTTPS login endpoint")
+
     @classmethod
     def from_env(cls) -> "Credentials":
         """Read credentials from the environment.
@@ -123,6 +130,7 @@ class TokenManager:
             self._expires_at = 0.0
 
     def _fetch(self) -> None:
+        self._credentials.validate_endpoint()
         payload = {
             "client_id": self._credentials.client_id,
             "client_secret": self._credentials.client_secret,
@@ -134,14 +142,15 @@ class TokenManager:
                 self._credentials.token_url,
                 json=payload,
                 headers={"Content-Type": "application/json"},
+                follow_redirects=False,
             )
         except httpx.HTTPError as exc:
-            raise AuthError(f"Token request failed: {exc}") from exc
+            raise AuthError("Token request failed; credential details suppressed") from None
 
         if response.status_code != 200:
             # Auth0 error bodies are small and non-sensitive; surface them.
             raise AuthError(
-                f"Token request returned {response.status_code}: {response.text[:300]}"
+                f"Token request returned {response.status_code}; response body suppressed"
             )
 
         data = response.json()
