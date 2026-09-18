@@ -1,0 +1,1522 @@
+{
+  "format_version": 1,
+  "routes": [
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{webshopuuid}/account/{uuid}/roles/assign",
+      "resource": "account.v2.assignAccountRoles",
+      "url": "https://api-accept.optiply.com/api/account/v2/{webshopUuid}/account/{uuid}/roles/assign"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{webshopuuid}/account/{uuid}/access",
+      "resource": "account.v2.fetchAccountAccess",
+      "url": "https://api-accept.optiply.com/api/account/v2/{webshopUuid}/account/{uuid}/access"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/intercom/identity/{accountuuid}",
+      "resource": "account.v2.fetchIntercomData",
+      "url": "https://api-accept.optiply.com/api/account/v2/intercom/identity/{accountUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{webshopuuid}/accounts",
+      "resource": "account.v2.findAllWebshopAccounts",
+      "url": "https://api-accept.optiply.com/api/account/v2/{webshopUuid}/accounts"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/settings/{uuid}",
+      "resource": "account.v2.findOne",
+      "url": "https://api-accept.optiply.com/api/account/v2/settings/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/account/{uuid}",
+      "resource": "account.v2.findOneAccount",
+      "url": "https://api-accept.optiply.com/api/account/v2/account/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/account/search",
+      "resource": "account.v2.findOneByEmail",
+      "url": "https://api-accept.optiply.com/api/account/v2/account/search"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{webshopuuid}/owner",
+      "resource": "account.v2.findWebshopOwner",
+      "url": "https://api-accept.optiply.com/api/account/v2/{webshopUuid}/owner"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{accountuuid}/intercom/messenger/token",
+      "resource": "account.v2.generateIntercomToken",
+      "url": "https://api-accept.optiply.com/api/account/v2/{accountUuid}/intercom/messenger/token"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/hubspot/identification-token",
+      "resource": "account.v2.getHubspotIdToken",
+      "url": "https://api-accept.optiply.com/api/account/v2/hubspot/identification-token"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/hubspot/visitor-token",
+      "resource": "account.v2.getHubspotVisitorToken",
+      "url": "https://api-accept.optiply.com/api/account/v2/hubspot/visitor-token"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{webshopuuid}/account/{uuid}/roles/revoke",
+      "resource": "account.v2.revokeAccountRoles",
+      "url": "https://api-accept.optiply.com/api/account/v2/{webshopUuid}/account/{uuid}/roles/revoke"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/settings/{uuid}",
+      "resource": "account.v2.update",
+      "url": "https://api-accept.optiply.com/api/account/v2/settings/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/account/{uuid}",
+      "resource": "account.v2.updateAccount",
+      "url": "https://api-accept.optiply.com/api/account/v2/account/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{webshopuuid}/persistence/settings",
+      "resource": "accountPersistence.v2.findAccountPersistenceSettings",
+      "url": "https://api-accept.optiply.com/api/account/v2/{webshopUuid}/persistence/settings"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/account/v2/{webshopuuid}/persistence/settings",
+      "resource": "accountPersistence.v2.replaceAccountPersistenceSettings",
+      "url": "https://api-accept.optiply.com/api/account/v2/{webshopUuid}/persistence/settings"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/account/{accountuuid}",
+      "resource": "accountWebshop.v1.delete",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/account/{accountUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/accounts/invite/delete",
+      "resource": "accountWebshop.v1.deleteInvite",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/accounts/invite/delete"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/access-request/{accountuuid}",
+      "resource": "accountWebshop.v1.deleteRequestWebshopAccess",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/access-request/{accountUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/accounts",
+      "resource": "accountWebshop.v1.findAll",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/accounts"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/access-status",
+      "resource": "accountWebshop.v1.findAllInvitesAndRequests",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/access-status"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/accounts/invite",
+      "resource": "accountWebshop.v1.inviteUser",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/accounts/invite"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/access-request",
+      "resource": "accountWebshop.v1.requestWebshopAccess",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/access-request"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/account/{accountuuid}",
+      "resource": "accountWebshop.v1.update",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/account/{accountUuid}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/plans/{planid}/steps",
+      "resource": "agents.v1.addStep",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/plans/{planId}/steps"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/chat/stream",
+      "resource": "agents.v1.chatStream",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/chat/stream"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/conversations/{threadid}",
+      "resource": "agents.v1.conversation",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/conversations/{threadId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/conversations",
+      "resource": "agents.v1.conversations",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/conversations"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/plans/{planid}/steps/{stepid}",
+      "resource": "agents.v1.deleteStep",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/plans/{planId}/steps/{stepId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/feedback",
+      "resource": "agents.v1.feedback",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/feedback"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/jobs/{jobid}",
+      "resource": "agents.v1.job",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/jobs/{jobId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/jobs/{jobid}/runs",
+      "resource": "agents.v1.jobRuns",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/jobs/{jobId}/runs"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/jobs",
+      "resource": "agents.v1.jobs",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/jobs"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/notes/{noteid}",
+      "resource": "agents.v1.note",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/notes/{noteId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/notes",
+      "resource": "agents.v1.notes",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/notes"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/plans/{planid}",
+      "resource": "agents.v1.plan",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/plans/{planId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/plans",
+      "resource": "agents.v1.plans",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/plans"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/plans/{planid}/steps/reorder",
+      "resource": "agents.v1.reorderSteps",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/plans/{planId}/steps/reorder"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/plans/{planid}/steps/{stepid}",
+      "resource": "agents.v1.updateStep",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/plans/{planId}/steps/{stepId}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/assembly-order/v1/{webshopuuid}/assembly-product/{uuid}/units",
+      "resource": "assemblyOrder.v1.findAssemblyProductUnits",
+      "url": "https://api-accept.optiply.com/api/assembly-order/v1/{webshopUuid}/assembly-product/{uuid}/units"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/auth/oauth/token",
+      "resource": "auth.v2.token",
+      "url": "https://dashboard.acceptance.optiply.com/api/auth/oauth/token"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/billing/v2/{webshopuuid}/tenant",
+      "resource": "billing.v2.findOneTenant",
+      "url": "https://api-accept.optiply.com/api/billing/v2/{webshopUuid}/tenant"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/billing/v2/{webshopuuid}/portal-session",
+      "resource": "billing.v2.portalSession",
+      "url": "https://api-accept.optiply.com/api/billing/v2/{webshopUuid}/portal-session"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v1/order-moment/{webshopuuid}/update/{ordermomentuuid}",
+      "resource": "buyOrderConcepts.v1.patchOrderMoment",
+      "url": "https://api-accept.optiply.com/api/buy-order/v1/order-moment/{webshopUUID}/update/{orderMomentUUID}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v1/{webshopuuid}/order-moment/{supplieruuid}/re-plan",
+      "resource": "buyOrderConcepts.v1.saveReplanFromDate",
+      "url": "https://api-accept.optiply.com/api/buy-order/v1/{webshopUUID}/order-moment/{supplierUUID}/re-plan"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept",
+      "resource": "buyOrderConcepts.v2.create",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept/{uuid}",
+      "resource": "buyOrderConcepts.v2.delete",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/webshop-product/{webshopproductuuid}/time-dependent/incoming-stock/details",
+      "resource": "buyOrderConcepts.v2.fetchIncomingStockDetails",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/webshop-product/{webshopProductUuid}/time-dependent/incoming-stock/details"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/supplier/{supplieruuid}/order-moment/re-plan",
+      "resource": "buyOrderConcepts.v2.fetchReplanDetails",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUUID}/supplier/{supplierUUID}/order-moment/re-plan"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept/overviews",
+      "resource": "buyOrderConcepts.v2.findAllBuyOrdersConceptOverviews",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept/overviews"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept/{uuid}/overview",
+      "resource": "buyOrderConcepts.v2.findBuyOrderConceptOverview",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept/{uuid}/overview"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept/{uuid}/available/products",
+      "resource": "buyOrderConcepts.v2.findConceptOrderAvailableProducts",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept/{uuid}/available/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept/{uuid}/lines",
+      "resource": "buyOrderConcepts.v2.findConceptOrderLines",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept/{uuid}/lines"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept/overviews/compact",
+      "resource": "buyOrderConcepts.v2.findConceptOrdersCompact",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept/overviews/compact"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/concept/{uuid}",
+      "resource": "buyOrderConcepts.v2.update",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/concept/{uuid}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/buy-order/edge/{webshopuuid}/export/{buyorderuuid}",
+      "resource": "buyOrderConceptsRest.v1.exportOrder",
+      "url": "https://dashboard.acceptance.optiply.com/api/buy-order/edge/{webshopUUID}/export/{buyOrderUUID}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/buy-order/edge/{webshopuuid}/export/{buyorderuuid}/undelivered",
+      "resource": "buyOrderConceptsRest.v1.exportOrderUndelivered",
+      "url": "https://dashboard.acceptance.optiply.com/api/buy-order/edge/{webshopUUID}/export/{buyOrderUUID}/undelivered"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/{buyorderuuid}/buy-order-line",
+      "resource": "buyOrderGRPC.v2.createBuyOrderLine",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/buy-order-line"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/{buyorderuuid}/buy-order-lines/delete",
+      "resource": "buyOrderGRPC.v2.deleteBuyOrderLines",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/buy-order-lines/delete"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/export-settings",
+      "resource": "buyOrderGRPC.v2.fetchExportSettings",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/export-settings"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/{buyorderuuid}/webshop-products/unassociated",
+      "resource": "buyOrderGRPC.v2.findProductsNotInOrder",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/webshop-products/unassociated"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/{buyorderuuid}/lines",
+      "resource": "buyOrderGRPC.v2.multipleBuyOrderLinesUpdate",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/lines"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/{buyorderuuid}/invoice-match",
+      "resource": "buyOrderGRPC.v2.replaceBuyOrderInvoiceMatch",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/invoice-match"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/export-settings",
+      "resource": "buyOrderGRPC.v2.saveExportSettings",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/export-settings"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/{buyorderuuid}/email/send",
+      "resource": "buyOrderGRPC.v2.sendBuyOrderEmail",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/email/send"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/{buyorderuuid}",
+      "resource": "buyOrderGRPC.v2.update",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/concept/{uuid}/available/products",
+      "resource": "composedAssemblyOrder.v1.findConceptAssemblyAvailableProducts",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/concept/{uuid}/available/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/concept/{uuid}/lines",
+      "resource": "composedAssemblyOrder.v1.findConceptAssemblyOrderLines",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/concept/{uuid}/lines"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/delivery/buy-order/{buyorderuuid}/delivered",
+      "resource": "composedAssemblyOrder.v1.findDeliveryAssemblyOrderLines",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/delivered"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/supplier/{supplieruuid}/products/available",
+      "resource": "composedAssemblyOrder.v1.findManualAssemblyAvailableProducts",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/supplier/{supplierUuid}/products/available"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/supplier/{supplieruuid}/products/session/{sessionuuid}",
+      "resource": "composedAssemblyOrder.v1.findManualAssemblyOrderSessionProducts",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/supplier/{supplierUuid}/products/session/{sessionUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/proposed/{supplieruuid}/available/products",
+      "resource": "composedAssemblyOrder.v1.findProposedAssemblyAvailableProducts",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/proposed/{supplierUuid}/available/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/proposed/{supplieruuid}/lines",
+      "resource": "composedAssemblyOrder.v1.findProposedAssemblyOrderlines",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/proposed/{supplierUuid}/lines"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/composed-assembly-order/v1/{webshopuuid}/delivery/buy-order/{buyorderuuid}/undelivered",
+      "resource": "composedAssemblyOrder.v1.findUndeliveredAssemblyOrderLines",
+      "url": "https://api-accept.optiply.com/api/composed-assembly-order/v1/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/undelivered"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/delivery/overviews/compact",
+      "resource": "deliveriesGRPC.v2.fetchDeliveriesCompact",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/delivery/overviews/compact"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/issues",
+      "resource": "deliveriesGRPC.v2.findAllIssues",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/issues"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/buy-order/{buyorderuuid}/delivered",
+      "resource": "deliveriesGRPC.v2.findDeliveredBuyOrderLines",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/delivered"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/overviews/summary",
+      "resource": "deliveriesGRPC.v2.findDeliveriesOverviewSummary",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/overviews/summary"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/webshop-product/{webshopproductuuid}/overviews",
+      "resource": "deliveriesGRPC.v2.findProductDeliveryOverviews",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/webshop-product/{webshopProductUuid}/overviews"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/buy-order/{buyorderuuid}/undelivered",
+      "resource": "deliveriesGRPC.v2.findUndeliveredBuyOrderLines",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/undelivered"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/{buyorderuuid}/overview",
+      "resource": "deliveriesGRPC.v2.getOrderDeliveryDetails",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/{buyOrderUuid}/overview"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/buy-order/delivery/overviews",
+      "resource": "deliveriesGRPC.v2.openBuyOrders",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/buy-order/delivery/overviews"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/buy-order/{buyorderuuid}/complete",
+      "resource": "deliveriesGRPC.v2.saveAndCompleteOrder",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/complete"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/delivery/buy-order/{buyorderuuid}",
+      "resource": "deliveriesGRPC.v2.saveDeliveries",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/account/template",
+      "resource": "emails.v1.createOrReplaceAccountTemplate",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/account/template"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/supplier/{supplieruuid}/template",
+      "resource": "emails.v1.createOrReplaceSupplierTemplate",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/supplier/{supplierUuid}/template"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/account/templates",
+      "resource": "emails.v1.findAccountTemplates",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/account/templates"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/buy-order/{buyorderuuid}/status",
+      "resource": "emails.v1.findBuyOrderEmailStatus",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/buy-order/{buyOrderUuid}/status"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/supplier/{supplieruuid}/templates",
+      "resource": "emails.v1.findSupplierTemplates",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/supplier/{supplierUuid}/templates"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/templates",
+      "resource": "emails.v1.findWebshopTemplates",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/templates"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/template",
+      "resource": "emails.v1.replaceAccountTemplate",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/template"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/email/send",
+      "resource": "emails.v1.sendEmail",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/email/send"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/email/edge/{webshopuuid}/email/template/admin",
+      "resource": "emails.v1.updateDefaultTemplate",
+      "url": "https://dashboard.acceptance.optiply.com/api/email/edge/{webshopUuid}/email/template/admin"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/embeddable/v1/{webshopuuid}/embeddable/{embeddableid}/security-token",
+      "resource": "embeddable.v1.embeddableToken",
+      "url": "https://api-accept.optiply.com/api/embeddable/v1/{webshopUuid}/embeddable/{embeddableId}/security-token"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/embeddable/v1/{webshopuuid}/embeddables",
+      "resource": "embeddable.v1.findAllEmbeddables",
+      "url": "https://api-accept.optiply.com/api/embeddable/v1/{webshopUuid}/embeddables"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/exports/v1/{webshopuuid}/exports",
+      "resource": "exportsGRPC.v1.findAll",
+      "url": "https://api-accept.optiply.com/api/exports/v1/{webshopUUID}/exports"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/exports/v1/{webshopuuid}/export/{fileuuid}/rename",
+      "resource": "exportsGRPC.v1.renameExport",
+      "url": "https://api-accept.optiply.com/api/exports/v1/{webshopUUID}/export/{fileUUID}/rename"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/export/edge/{webshopuuid}/exports/download/{fileuuid}",
+      "resource": "exportsREST.v1.downloadExport",
+      "url": "https://dashboard.acceptance.optiply.com/api/export/edge/{webshopUUID}/exports/download/{fileUUID}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/import/edge/{webshopuuid}/import/use-csv/webshop-product",
+      "resource": "imports.v1.upload",
+      "url": "https://dashboard.acceptance.optiply.com/api/import/edge/{webshopUUID}/import/use-csv/webshop-product?operation=UPDATE&identifier={identifier}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/import/edge/{webshopuuid}/import/use-csv/supplier",
+      "resource": "imports.v1.uploadSuppliers",
+      "url": "https://dashboard.acceptance.optiply.com/api/import/edge/{webshopUUID}/import/use-csv/supplier?operation={operation}&identifier={identifier}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/imports",
+      "resource": "importsGRPC.v1.findAll",
+      "url": "https://api-accept.optiply.com/api/import/v1/{webshopUuid}/imports"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/import/{uuid}",
+      "resource": "importsGRPC.v1.findOne",
+      "url": "https://api-accept.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/import/{uuid}/retry",
+      "resource": "importsGRPC.v1.retry",
+      "url": "https://api-accept.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}/retry"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/atlassian/edge/pages/{page}/incidents",
+      "resource": "incidents.v1.findStatusIncidents",
+      "url": "https://dashboard.acceptance.optiply.com/api/atlassian/edge/pages/{page}/incidents"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources",
+      "resource": "integrations.v1.createLinkedSource",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/tenants/{tenant}/{webshopuuid}/config/api",
+      "resource": "integrations.v1.createOptiplyAPIAccess",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/tenants/{tenant}/{webshopUuid}/config/api"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/tenants/{tenant}/{webshopuuid}/config/imports",
+      "resource": "integrations.v1.createOptiplyImportsAccess",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/tenants/{tenant}/{webshopUuid}/config/imports"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/files/{flowid}/{tenant}/delete/{taps}",
+      "resource": "integrations.v1.deleteFile",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUuid}/files/{flowId}/{tenant}/delete/{taps}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources/{tapname}",
+      "resource": "integrations.v1.deleteLinkedSource",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources/{tapName}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/jobs/{flowid}/{tenant}/retrieveImportJobs",
+      "resource": "integrations.v1.retrieveImportsJobs",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/retrieveImportJobs"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/jobs/retrieve",
+      "resource": "integrations.v1.retrieveJobsPerTap",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/jobs/retrieve"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources",
+      "resource": "integrations.v1.retrieveLinkedSources",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/targets/{flowid}/{webshopid}/linkedTargets",
+      "resource": "integrations.v1.retrieveLinkedTargets",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/targets/{flowID}/{webshopID}/linkedTargets"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/sources/{flowid}/supportedSources",
+      "resource": "integrations.v1.retrieveSupportedSources",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/sources/{flowID}/supportedSources"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/jobs/{flowid}/{tenant}/trigger",
+      "resource": "integrations.v1.triggerJobs",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/trigger"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources",
+      "resource": "integrations.v1.updateLinkedSource",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/files/{flowid}/{tenant}/upload/{taps}",
+      "resource": "integrations.v1.uploadFile",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUuid}/files/{flowId}/{tenant}/upload/{taps}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/audit-discrepancies",
+      "resource": "invoiceMatching.v1.auditDiscrepancies",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/audit-discrepancies"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/results/{match_id}/discrepancies",
+      "resource": "invoiceMatching.v1.discrepancies",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/results/{match_id}/discrepancies"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/results/{match_id}/discrepancy-types",
+      "resource": "invoiceMatching.v1.discrepancyTypes",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/results/{match_id}/discrepancy-types"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/draft-email",
+      "resource": "invoiceMatching.v1.draftEmail",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/draft-email"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/filter-options",
+      "resource": "invoiceMatching.v1.filterOptions",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/filter-options"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/buy-order",
+      "resource": "invoiceMatching.v1.findBuyOrder",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/buy-order"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/find-buy-orders",
+      "resource": "invoiceMatching.v1.findBuyOrders",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/find-buy-orders"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/webshops/{webshop_uuid}/ingested-invoices",
+      "resource": "invoiceMatching.v1.ingestedInvoices",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/webshops/{webshop_uuid}/ingested-invoices"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/results/{match_id}/invoice-pdf",
+      "resource": "invoiceMatching.v1.invoicePdf",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/results/{match_id}/invoice-pdf"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/match",
+      "resource": "invoiceMatching.v1.match",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/match"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/match-async",
+      "resource": "invoiceMatching.v1.matchAsync",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/match-async"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/parse-invoice",
+      "resource": "invoiceMatching.v1.parseInvoice",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/parse-invoice"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/parse-invoice-header",
+      "resource": "invoiceMatching.v1.parseInvoiceHeader",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/parse-invoice-header"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/results",
+      "resource": "invoiceMatching.v1.results",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/results"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/results/{match_id}",
+      "resource": "invoiceMatching.v1.resultsMatch",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/results/{match_id}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/results/{match_id}/review",
+      "resource": "invoiceMatching.v1.review",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/results/{match_id}/review"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/suppliers/{supplier_uuid}/profile",
+      "resource": "invoiceMatching.v1.supplierProfile",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/suppliers/{supplier_uuid}/profile"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/waymatch/edge/{webshopuuid}/api/v1/webshops/{webshop_uuid}/suppliers",
+      "resource": "invoiceMatching.v1.suppliers",
+      "url": "https://dashboard.acceptance.optiply.com/api/waymatch/edge/{webshopUuid}/api/v1/webshops/{webshop_uuid}/suppliers"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/metrics-webshop/v1/{webshopuuid}/webshop-metrics/baseline",
+      "resource": "metrics-webshop.v1.findWebshopBaselines",
+      "url": "https://api-accept.optiply.com/api/metrics-webshop/v1/{webshopUuid}/webshop-metrics/baseline"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/dashboard/v1/{webshopuuid}/graph/categories",
+      "resource": "metrics.v1.timeSeries",
+      "url": "https://api-accept.optiply.com/api/dashboard/v1/{webshopUuid}/graph/categories"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/dashboard/v1/{webshopuuid}/metrics/latest",
+      "resource": "metrics.v1.webshopMetrics",
+      "url": "https://api-accept.optiply.com/api/dashboard/v1/{webshopUuid}/metrics/latest"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/create/{coupling}",
+      "resource": "optiplyIntegrations.v1.createLinkedSource",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/create/{coupling}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/integrationjobs",
+      "resource": "optiplyIntegrations.v1.retrieveJobs",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/integrationjobs"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/existingintegrations",
+      "resource": "optiplyIntegrations.v1.retrieveLinkedSources",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/existingintegrations"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/supportedsources",
+      "resource": "optiplyIntegrations.v1.retrieveSupportedSources",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/supportedsources"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/product-import/v1/{webshopuuid}/import/{uuid}/errors",
+      "resource": "productImport.v1.fetchErrorLines",
+      "url": "https://api-accept.optiply.com/api/product-import/v1/{webshopUuid}/import/{uuid}/errors"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/product/v3-edge/{webshopuuid}/export/products",
+      "resource": "products.v3-exports.export",
+      "url": "https://dashboard.acceptance.optiply.com/api/product/v3-edge/{webshopUuid}/export/products"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/product/v3-edge/{webshopuuid}/export/promotions/{promotionuuid}/products",
+      "resource": "products.v3-exports.exportPromotionProducts",
+      "url": "https://dashboard.acceptance.optiply.com/api/product/v3-edge/{webshopUuid}/export/promotions/{promotionUuid}/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/products",
+      "resource": "products.v3.findAll",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/product/{uuid}/compositions/composed",
+      "resource": "products.v3.findAllComposedProducts",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/product/{uuid}/compositions/composed"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/products/count",
+      "resource": "products.v3.findAllCount",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/products/count"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/products/issues",
+      "resource": "products.v3.findAllIssues",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/products/issues"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/product/{uuid}/compositions/parts",
+      "resource": "products.v3.findAllPartProducts",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/product/{uuid}/compositions/parts"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/promotion/{promotionuuid}/products",
+      "resource": "products.v3.findAllPromotionProducts",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/promotion/{promotionUuid}/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/promotion/{promotionuuid}/products/disconnected",
+      "resource": "products.v3.findDisconnectedProductsInPromotion",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/promotion/{promotionUuid}/products/disconnected"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/product/{uuid}",
+      "resource": "products.v3.findOne",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/product/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/product/{uuid}/available/predecessors",
+      "resource": "products.v3.findProductAvailablePredecessors",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/product/{uuid}/available/predecessors"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/products",
+      "resource": "products.v3.multipleUpdate",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/products/v3/{webshopuuid}/product/{uuid}",
+      "resource": "products.v3.update",
+      "url": "https://api-accept.optiply.com/api/products/v3/{webshopUuid}/product/{uuid}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/promotion/edge/{webshopuuid}/export/promotions/webshop-product/{webshopproductuuid}",
+      "resource": "promotions.v1.exportProductPromotions",
+      "url": "https://dashboard.acceptance.optiply.com/api/promotion/edge/{webshopUUID}/export/promotions/webshop-product/{webshopProductUUID}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/promotion/edge/{webshopuuid}/export/promotions",
+      "resource": "promotions.v1.exportPromotions",
+      "url": "https://dashboard.acceptance.optiply.com/api/promotion/edge/{webshopUUID}/export/promotions"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v1/{webshopuuid}/promotion/webshop-products",
+      "resource": "promotionsGRPC.v1.createPromotionWebshopProducts",
+      "url": "https://api-accept.optiply.com/api/promotion/v1/{webshopUUID}/promotion/webshop-products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v1/promotion/{uuid}",
+      "resource": "promotionsGRPC.v1.delete",
+      "url": "https://api-accept.optiply.com/api/promotion/v1/promotion/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v1/{webshopuuid}/promotion/{promotionuuid}/webshop-product/{webshopproductuuid}",
+      "resource": "promotionsGRPC.v1.deletePromotionWebshopProduct",
+      "url": "https://api-accept.optiply.com/api/promotion/v1/{webshopUUID}/promotion/{promotionUUID}/webshop-product/{webshopProductUUID}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v1/promotions/delete",
+      "resource": "promotionsGRPC.v1.deletePromotions",
+      "url": "https://api-accept.optiply.com/api/promotion/v1/promotions/delete"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v1/{webshopuuid}/promotion/webshop-products",
+      "resource": "promotionsGRPC.v1.updatePromotionWebshopProducts",
+      "url": "https://api-accept.optiply.com/api/promotion/v1/{webshopUUID}/promotion/webshop-products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v1/promotion/{uuid}/webshop-products",
+      "resource": "promotionsGRPC.v1.updateWebshopProducts",
+      "url": "https://api-accept.optiply.com/api/promotion/v1/promotion/{uuid}/webshop-products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v2/promotion",
+      "resource": "promotionsGRPC.v2.create",
+      "url": "https://api-accept.optiply.com/api/promotion/v2/promotion"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v2/{webshopuuid}/promotions",
+      "resource": "promotionsGRPC.v2.findAll",
+      "url": "https://api-accept.optiply.com/api/promotion/v2/{webshopUuid}/promotions"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v2/{webshopuuid}/promotions/webshop-product/{uuid}",
+      "resource": "promotionsGRPC.v2.findAllWebshopProductPromotions",
+      "url": "https://api-accept.optiply.com/api/promotion/v2/{webshopUuid}/promotions/webshop-product/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v2/{webshopuuid}/webshop-product/{uuid}/promotions/unassociated",
+      "resource": "promotionsGRPC.v2.findAllWebshopProductUnassociatedPromotions",
+      "url": "https://api-accept.optiply.com/api/promotion/v2/{webshopUuid}/webshop-product/{uuid}/promotions/unassociated"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v2/promotion/{uuid}",
+      "resource": "promotionsGRPC.v2.findOne",
+      "url": "https://api-accept.optiply.com/api/promotion/v2/promotion/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v2/promotion/{uuid}",
+      "resource": "promotionsGRPC.v2.update",
+      "url": "https://api-accept.optiply.com/api/promotion/v2/promotion/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/promotion/v2/promotions",
+      "resource": "promotionsGRPC.v2.updatePromotions",
+      "url": "https://api-accept.optiply.com/api/promotion/v2/promotions"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/issues",
+      "resource": "proposedBuyOrdersGRPC.v2.findAllIssues",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/issues"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/overviews",
+      "resource": "proposedBuyOrdersGRPC.v2.findAllProposedBuyOrdersOverviews",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/overviews"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/{supplieruuid}/container/replenishment-period",
+      "resource": "proposedBuyOrdersGRPC.v2.findContainerReplenishmentPeriod",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/container/replenishment-period"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/supplier/{supplieruuid}/products/available",
+      "resource": "proposedBuyOrdersGRPC.v2.findManualAvailableProducts",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/supplier/{supplierUuid}/products/available"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/supplier/{supplieruuid}/session/{sessionuuid}/overview",
+      "resource": "proposedBuyOrdersGRPC.v2.findManualOrderOverview",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/supplier/{supplierUuid}/session/{sessionUuid}/overview"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/supplier/{supplieruuid}/products/session/{sessionuuid}",
+      "resource": "proposedBuyOrdersGRPC.v2.findManualOrderSessionProducts",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/supplier/{supplierUuid}/products/session/{sessionUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/lines/overviews/summary",
+      "resource": "proposedBuyOrdersGRPC.v2.findOrdersLinesSummary",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/lines/overviews/summary"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/overviews/metrics",
+      "resource": "proposedBuyOrdersGRPC.v2.findOrdersMetrics",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/overviews/metrics"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/overviews/summary",
+      "resource": "proposedBuyOrdersGRPC.v2.findOrdersOverviewSummary",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/overviews/summary"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/{supplieruuid}/available/products",
+      "resource": "proposedBuyOrdersGRPC.v2.findProposedBuyOrderAvailableProducts",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/available/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/{supplieruuid}/lines",
+      "resource": "proposedBuyOrdersGRPC.v2.findProposedBuyOrderLines",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/lines"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/{supplieruuid}/overview",
+      "resource": "proposedBuyOrdersGRPC.v2.findProposedBuyOrderOverview",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/overview"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/overviews/compact",
+      "resource": "proposedBuyOrdersGRPC.v2.findProposedOrdersCompact",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/overviews/compact"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/webshop-product/{webshopproductuuid}/advice",
+      "resource": "proposedBuyOrdersGRPC.v2.findPurchaseAdvice",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/webshop-product/{webshopProductUuid}/advice"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/session/generate",
+      "resource": "proposedBuyOrdersGRPC.v2.generateSession",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/session/generate"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/purchase/{buyorderconceptuuid}/plan",
+      "resource": "proposedBuyOrdersGRPC.v2.placeAndPlanOrder",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/purchase/{buyOrderConceptUuid}/plan"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/purchase/{buyorderconceptuuid}/manual",
+      "resource": "proposedBuyOrdersGRPC.v2.placeManualOrder",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/purchase/{buyOrderConceptUuid}/manual"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/purchase/{buyorderconceptuuid}/order/{ordermomentuuid}",
+      "resource": "proposedBuyOrdersGRPC.v2.placeOrder",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/purchase/{buyOrderConceptUuid}/order/{orderMomentUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/session/{uuid}",
+      "resource": "proposedBuyOrdersGRPC.v2.updateSession",
+      "url": "https://api-accept.optiply.com/api/buy-order/v2/{webshopUuid}/session/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/retool/v1/{webshopuuid}/workflows",
+      "resource": "retool.v1.findAllWorkflows",
+      "url": "https://api-accept.optiply.com/api/retool/v1/{webshopUuid}/workflows"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/retool/v1/workflows",
+      "resource": "retool.v1.findAvailableWorkflows",
+      "url": "https://api-accept.optiply.com/api/retool/v1/workflows"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/sales-graph/v3/{webshopuuid}/webshop-product/{webshopproductuuid}/timeseries/sales",
+      "resource": "salesGraph.v1.fetchGraphData",
+      "url": "https://api-accept.optiply.com/api/sales-graph/v3/{webshopUuid}/webshop-product/{webshopProductUuid}/timeseries/sales"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/sales-graph/v3/{webshopuuid}/webshop-product/{webshopproductuuid}/overview",
+      "resource": "salesGraph.v1.overview",
+      "url": "https://api-accept.optiply.com/api/sales-graph/v3/{webshopUuid}/webshop-product/{webshopProductUuid}/overview"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/{type}/bootstrap",
+      "resource": "simulator.v1.bootstrap",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/{type}/bootstrap"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/category-classification/simulation/{uuid}",
+      "resource": "simulator.v1.delete",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/category-classification/simulation/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/category-classification/simulations",
+      "resource": "simulator.v1.deleteAll",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/category-classification/simulations"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/desired-service-level/simulations",
+      "resource": "simulator.v1.deleteAllServiceLevel",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulations"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/desired-service-level/simulation/{uuid}",
+      "resource": "simulator.v1.deleteServiceLevel",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulation/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/category-classification/simulations/active",
+      "resource": "simulator.v1.findAll",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/category-classification/simulations/active"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/desired-service-level/simulations/active",
+      "resource": "simulator.v1.findAllServiceLevel",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulations/active"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/category-classification/simulate",
+      "resource": "simulator.v1.simulate",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/category-classification/simulate"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/simulator/v1/{webshopuuid}/simulator/desired-service-level/simulate",
+      "resource": "simulator.v1.simulateServiceLevel",
+      "url": "https://api-accept.optiply.com/api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulate"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/forecast/v1/{webshopuuid}/webshop-product/{uuid}/stock",
+      "resource": "stockForecast.v1.getProductStockForecastTimeSeries",
+      "url": "https://api-accept.optiply.com/api/forecast/v1/{webshopUuid}/webshop-product/{uuid}/stock"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/stock/v1/{webshopuuid}/webshop-product/{productuuid}/timeseries/history",
+      "resource": "stockGraph.v1.getProductStockHistoryGraph",
+      "url": "https://api-accept.optiply.com/api/stock/v1/{webshopUuid}/webshop-product/{productUuid}/timeseries/history"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/stock/v1/{webshopuuid}/webshop-product/{productuuid}/timeseries/stock-out",
+      "resource": "stockGraph.v1.stockOutGraph",
+      "url": "https://api-accept.optiply.com/api/stock/v1/{webshopUuid}/webshop-product/{productUuid}/timeseries/stock-out"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/supply/edge/{webshopuuid}/export/supplierProductLinks/{webshopproductuuid}",
+      "resource": "supply.v1.exportProductSuppliers",
+      "url": "https://dashboard.acceptance.optiply.com/api/supply/edge/{webshopUUID}/export/supplierProductLinks/{webshopProductUUID}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/supply/edge/{webshopuuid}/export/supplier/{supplieruuid}/supplier-products/links",
+      "resource": "supply.v1.exportSupplierProducts",
+      "url": "https://dashboard.acceptance.optiply.com/api/supply/edge/{webshopUUID}/export/supplier/{supplierUuid}/supplier-products/links"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/supply/edge/{webshopuuid}/export/supplierProducts",
+      "resource": "supply.v1.exportSupplierProductsV2",
+      "url": "https://dashboard.acceptance.optiply.com/api/supply/edge/{webshopUuid}/export/supplierProducts"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/supply/edge/{webshopuuid}/export/suppliers",
+      "resource": "supply.v1.exportSuppliers",
+      "url": "https://dashboard.acceptance.optiply.com/api/supply/edge/{webshopUUID}/export/suppliers"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/supplier",
+      "resource": "supplyGRPC.v1.createSupplier",
+      "url": "https://api-accept.optiply.com/api/supply/v1/{webshopUUID}/supplier"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/supplier/product",
+      "resource": "supplyGRPC.v1.createSupplierProduct",
+      "url": "https://api-accept.optiply.com/api/supply/v1/supplier/product"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/supplier/product/{supplierproductuuid}",
+      "resource": "supplyGRPC.v1.deleteSupplierProduct",
+      "url": "https://api-accept.optiply.com/api/supply/v1/supplier/product/{supplierProductUUID}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/supplier/{supplieruuid}/webshop-products/disconnected",
+      "resource": "supplyGRPC.v1.disconnectedWebshopProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v1/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/supplier/{uuid}",
+      "resource": "supplyGRPC.v1.fetchSupplier",
+      "url": "https://api-accept.optiply.com/api/supply/v1/{webshopUuid}/supplier/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/suppliers/name",
+      "resource": "supplyGRPC.v1.fetchSuppliers",
+      "url": "https://api-accept.optiply.com/api/supply/v1/{webshopUUID}/suppliers/name"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/supplier/products/links",
+      "resource": "supplyGRPC.v1.links",
+      "url": "https://api-accept.optiply.com/api/supply/v1/supplier/products/links"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/supplier/{uuid}",
+      "resource": "supplyGRPC.v1.update",
+      "url": "https://api-accept.optiply.com/api/supply/v1/{webshopUuid}/supplier/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/supplier/products",
+      "resource": "supplyGRPC.v1.updateMultiple",
+      "url": "https://api-accept.optiply.com/api/supply/v1/supplier/products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/suppliers",
+      "resource": "supplyGRPC.v1.updateMultipleSuppliers",
+      "url": "https://api-accept.optiply.com/api/supply/v1/{webshopUuid}/suppliers"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v1/supplier/product/uuid/{supplierproductuuid}",
+      "resource": "supplyGRPC.v1.updateSupplierProduct",
+      "url": "https://api-accept.optiply.com/api/supply/v1/supplier/product/uuid/{supplierProductUUID}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier-products/create",
+      "resource": "supplyGRPC.v2.batchCreateSupplierProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier-products/create"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier-products/update",
+      "resource": "supplyGRPC.v2.batchUpdateSupplierProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier-products/update"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier",
+      "resource": "supplyGRPC.v2.createSupplier",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier/{supplieruuid}/webshop-products/disconnected",
+      "resource": "supplyGRPC.v2.disconnectedWebshopProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier/{supplieruuid}",
+      "resource": "supplyGRPC.v2.fetchSupplier",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier/{supplierUuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/webshop-product/{webshopproductuuid}/supplier/details",
+      "resource": "supplyGRPC.v2.fetchSupplierDetails",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/webshop-product/{webshopProductUuid}/supplier/details"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier/{supplieruuid}/associate/accounts",
+      "resource": "supplyGRPC.v2.fetchSupplierManager",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/associate/accounts"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier/{supplieruuid}/supplier-products/links",
+      "resource": "supplyGRPC.v2.fetchSupplierProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/supplier-products/links"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/suppliers",
+      "resource": "supplyGRPC.v2.findAll",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/suppliers"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/suppliers/issues",
+      "resource": "supplyGRPC.v2.findAllIssues",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/suppliers/issues"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/suppliers/name",
+      "resource": "supplyGRPC.v2.findAllSupplierNames",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/suppliers/name"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier-products",
+      "resource": "supplyGRPC.v2.findAllSupplierProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier-products"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/product/{webshopproductuuid}/supplier-products/links",
+      "resource": "supplyGRPC.v2.findLinkedSupplierProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/product/{webshopProductUuid}/supplier-products/links"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier-product/{uuid}",
+      "resource": "supplyGRPC.v2.findOneSupplierProducts",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier-product/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply/v2/{webshopuuid}/supplier/{supplieruuid}/associate/accounts",
+      "resource": "supplyGRPC.v2.updateSupplierManager",
+      "url": "https://api-accept.optiply.com/api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/associate/accounts"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/supply-import/v1/{webshopuuid}/import/{uuid}/errors",
+      "resource": "supplyImport.v1.fetchErrorLines",
+      "url": "https://api-accept.optiply.com/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/webshop/edge/webshops",
+      "resource": "webshop.v1.fetchAll",
+      "url": "https://dashboard.acceptance.optiply.com/api/webshop/edge/webshops"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/webshop/edge/webshop/{id}",
+      "resource": "webshop.v1.fetchOne",
+      "url": "https://dashboard.acceptance.optiply.com/api/webshop/edge/webshop/{id}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/webshop/edge/webshop/{webshopuuid}",
+      "resource": "webshop.v1.update",
+      "url": "https://dashboard.acceptance.optiply.com/api/webshop/edge/webshop/{webshopUUID}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/webshop/edge/webshop/{webshopid}/settings",
+      "resource": "webshop.v1.updateSettings",
+      "url": "https://dashboard.acceptance.optiply.com/api/webshop/edge/webshop/{webshopId}/settings"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/{webshopuuid}/accounts",
+      "resource": "webshopGRPC.v1.associate",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/{webshopUuid}/accounts"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/webshops",
+      "resource": "webshopGRPC.v1.create",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/webshops"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/webshops",
+      "resource": "webshopGRPC.v1.findAll",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/webshops"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/webshop/{uuid}",
+      "resource": "webshopGRPC.v1.findOne",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/webshop/{uuid}"
+    },
+    {
+      "origin": "https://api-accept.optiply.com",
+      "path_template": "/api/webshop/v1/webshop/{webshopuuid}/advanced-categorization",
+      "resource": "webshopGRPC.v1.updateAdvancedCategorization",
+      "url": "https://api-accept.optiply.com/api/webshop/v1/webshop/{webshopUuid}/advanced-categorization"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{id}/dashboardcache",
+      "resource": "webshopLegacy.v1.dashboardCache",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{id}/dashboardcache"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/emailtemplates",
+      "resource": "webshopLegacy.v1.fetchEmailTemplates",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{id}/servicelevelparameters",
+      "resource": "webshopLegacy.v1.parameters",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{id}/servicelevelparameters"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/emailtemplates",
+      "resource": "webshopLegacy.v1.saveEmailTemplates",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/emailtemplates/{emailtemplateid}",
+      "resource": "webshopLegacy.v1.updateEmailTemplates",
+      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates/{emailTemplateId}"
+    }
+  ],
+  "scope_exclusions": {
+    "auth.v2.token": "Legacy password authentication remains excluded from SDK discovery and dispatch"
+  },
+  "source": {
+    "blob_sha": "46959da7ec40f85b9356f207b5a3190ce9bee1a3",
+    "observed_at": "2026-09-18T21:44:06.095401+00:00",
+    "path": "src/assets/configuration-acceptance.json",
+    "repository": "Optiply/optiply-frontend-v2",
+    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823",
+    "sha256": "89db55067e4293c0a5f3689582625fd41ca8513c2c90fff0575be933fdb951a4"
+  }
+}

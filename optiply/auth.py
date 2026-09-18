@@ -10,6 +10,12 @@ from dataclasses import dataclass
 import httpx
 
 DEFAULT_TOKEN_URL = "https://login.optiply.com/oauth/token"
+# Exact endpoints, not an auth0.com suffix match or caller-supplied allowlist.
+ALLOWED_TOKEN_URLS = frozenset({
+    DEFAULT_TOKEN_URL,
+    "https://optiply.eu.auth0.com/oauth/token",
+    "https://optiply-staging.eu.auth0.com/oauth/token",
+})
 DEFAULT_AUDIENCE = "https://api.optiply.com/internal"
 
 # Refresh this many seconds before nominal expiry, to absorb clock skew and
@@ -32,8 +38,8 @@ class Credentials:
         self.validate_endpoint()
 
     def validate_endpoint(self):
-        if self.token_url != DEFAULT_TOKEN_URL:
-            raise AuthError("Token endpoint must be the reviewed HTTPS login endpoint")
+        if self.token_url not in ALLOWED_TOKEN_URLS:
+            raise AuthError("Token endpoint must be a reviewed HTTPS Optiply Auth0 endpoint")
 
     @classmethod
     def from_env(cls) -> "Credentials":

@@ -7,8 +7,8 @@
     "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Reviewed source update: all production configuration resources except explicitly excluded legacy authentication. Owner-confirmed HubSpot/webshop continuity and enabled delivery issues; no new live verification. Credential/configuration/identity-token operations may be library-only. Production-only origins and strict tenant binding are enforced. See OPERATOR_SCOPE.md and UPDATING.md; no package-registry publication or consumer rollout is implied.",
+  "compatibility": "0.3.1 review candidate: production and acceptance selected by exact API base_url; paired FE configuration catalogs map API and app paths, including acceptance edge routes. Explicit matching M2M tenant endpoints and separate app tokens; no arbitrary destinations or credential fallback. Canonical 249 operation contracts, tenant/write and no-redirect guards retained. Offline validation only; no live deployment, registry release or consumer rollout claim. See UPDATING.md.",
   "duplicate_operation_ids": {},
   "format_version": 1,
-  "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e"
+  "rollback_revision": "93313f84fda3e1dfcbe931c3fe81cda94757ad41"
 }
