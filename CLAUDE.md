@@ -9,9 +9,11 @@ This file covers provenance, what to watch for, and what's still open.
 The **entire** pinned FE production configuration is the external inventory,
 including API and app hosts. Missing call sites are not exclusion evidence.
 Every resource stays accounted for; methods, identifiers and transport come from
-reviewed source contracts. Current source is an incomplete 0.3.0.dev0 candidate;
-see `UPDATING.md` for the three contract gaps and legacy auth transport blocker.
-Passing unit tests or a co-shipped ceiling check is not full parity or delivery.
+reviewed contracts. The owner explicitly excludes legacy authentication only and
+confirms continuity for the HubSpot/webshop entries plus inclusion of delivery
+issues. See `OPERATOR_SCOPE.md` for the current decisions and evidence boundary;
+older gap dispositions below are historical. This remains a review candidate,
+not proof of live availability, release or consumer installation.
 Use an independent full catalog against installed runtime discovery and request
 regressions. Preserve PR-only delivery and never substitute one host for another.
 

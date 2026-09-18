@@ -27,9 +27,9 @@
       "sha256": "2472b15895bad3c78fdc28d246f9c3c05e0036b8f996e35c65054a6c662db8ca"
     },
     "CLAUDE.md": {
-      "bytes": 12862,
+      "bytes": 13004,
       "executable": false,
-      "sha256": "688ce97b69f7dcc2cb81aa1aacdb3dd27dd731c3e3d94fde3a1d9672eabce97a"
+      "sha256": "09c5da678a00a060fae0441964228f714e346401f7da7c66322c73464bf06717"
     },
     "IDENTIFIERS.md": {
       "bytes": 17204,
@@ -1186,7 +1186,7 @@
   "raw_rest_operation_count": 249,
   "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e",
   "sdk_version": "0.3.0.dev0",
-  "source_tree_sha256": "cc0796837665a47209b6c244da49e0e24c1031297452c8f0e8b99f89b107cef3",
+  "source_tree_sha256": "94ce292531e5899e7f2367bcb8e305bd6f4ded44dac73bc61e1f20d2f860acb5",
   "spec_sha256": "1172b819cf88900d7711bf1b82540d9ad1f7e3df46d1e2555bb9c5feb5df3905",
   "unique_operation_count": 249
 }
