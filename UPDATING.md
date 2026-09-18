@@ -130,7 +130,7 @@ publication approval. Do not manufacture an expected baseline from an unreviewed
 candidate. Keep complete rollback revision
 `e3b22087365a8e0e839939a96d3bf5eefab41e5e`; never mix individual SDK files.
 
-## Version 0.3.1 candidate — explicit Auth0 tenant endpoints
+## Version 0.3.1 candidate — production and acceptance routing
 
 Fixes the 0.3.0 restriction that rejected legitimate alternate Optiply Auth0
 tenants during `Credentials` construction. The default remains unchanged.
@@ -146,11 +146,33 @@ domain matching or configurable trust-list bypass is added. Exact HTTPS endpoint
 are checked at construction and before credential transport. Redirects remain
 disabled and transport/response error details remain suppressed.
 
-This is a token-acquisition fix, **not acceptance API support**: `OptiplyClient`
-still restricts API destinations to `https://api.optiply.com`. Do not point it at
-production merely to work around an acceptance-origin rejection. API-environment
-routing requires a separate reviewed change. Offline tests use synthetic credentials
-and mocked responses; they do not prove a live grant or successful scheduled job.
+The candidate now also removes the production-only API restriction. Select
+`base_url="https://api.optiply.com"` (default) or
+`base_url="https://api-accept.optiply.com"`; `OPTIPLY_BASE_URL` is equivalent.
+The selected environment maps every operation through the paired FE catalogs,
+including acceptance app routes on `https://dashboard.acceptance.optiply.com`.
+Both files at FE `a8ed3114e91a88158cf67a651afa4a28607af823` contain 251 resource
+keys: 168 API and 83 app entries. All API paths match; 73 app paths differ, so
+changing only the app hostname is insufficient. The bundled `acceptance_surface.json`
+retains exact configured paths alongside the existing production catalog.
+
+The 249 reviewed operations and their canonical IDs/request contracts stay the
+same. Configuration paths change by environment; no URL-only configuration
+invents a new method or schema. `effect()` and dry-run show the selected route;
+raw spec discovery retains canonical production contract identities.
+
+Use the matching tenant credentials and set `token_url` / `OPTIPLY_TOKEN_URL`
+explicitly for acceptance M2M. The SDK rejects a known M2M endpoint/environment
+mismatch before transport and requires a new client to switch environments. It
+does not silently select a tenant for existing secrets. Caller-supplied API/app
+bearer tokens must belong to the selected environment; the SDK does not verify
+JWT signatures or infer token permissions. App operations still require explicit
+`app_bearer_token` and never fall back to API credentials. Arbitrary destinations,
+HTTP and redirects remain blocked; tenant/write/unknown-outcome controls remain.
+
+Offline tests use synthetic credentials and mocked responses. They prove routing
+and guard behavior, not live grant success, backend deployment/schema parity or
+scheduled-job recovery.
 
 This candidate requires review/merge before consumption. Keep complete rollback
 revision `93313f84fda3e1dfcbe931c3fe81cda94757ad41` (which retains the original

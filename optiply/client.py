@@ -18,6 +18,7 @@ from urllib.parse import quote, unquote, urlsplit
 import httpx
 
 from .auth import AuthError, BearerToken, Credentials, TokenManager
+from .environments import API_BASE_URLS, environment_for, operation_route, validate_token_environment
 from . import params as param_map
 from .spec import Operation, Spec, default_spec_path, load_spec
 
@@ -139,12 +140,14 @@ class OptiplyClient:
             raise OptiplyError(
                 "base_url looks like the OAuth audience "
                 "(e.g. https://api.optiply.com/internal), not the API host. "
-                "Pass the configured production host https://api.optiply.com; '/internal' is never part "
+                "Pass https://api.optiply.com or https://api-accept.optiply.com; '/internal' is never part "
                 "of the request path; leaving it in makes every call 404 at "
                 "the gateway with an empty body."
             )
-        if self.base_url != DEFAULT_BASE_URL:
-            raise OptiplyError("base_url must be a reviewed HTTPS API origin without credentials, path, query or fragment")
+        try:
+            self._environment = environment_for(self.base_url)
+        except ValueError as exc:
+            raise OptiplyError(str(exc)) from None
         self.default_webshop_uuid = default_webshop_uuid or os.environ.get("OPTIPLY_WEBSHOP_UUID")
         # Permissive by default: the calling agent owns the customer-approval
         # step. The SDK's job is to disclose what an operation does, not to
@@ -158,8 +161,6 @@ class OptiplyClient:
         self.max_response_chars = max_response_chars
         self.truncate_list_to = truncate_list_to
 
-        self._http = httpx.Client(timeout=timeout)
-
         bearer_token = bearer_token or os.environ.get("OPTIPLY_BEARER_TOKEN")
         if bearer_token and credentials:
             raise OptiplyError(
@@ -172,10 +173,31 @@ class OptiplyClient:
         self._app_tokens = BearerToken(app_bearer_token) if app_bearer_token else None
         self.user_uuid = user_uuid or os.environ.get("OPTIPLY_USER_UUID")
         self._tokens: BearerToken | TokenManager
+        self._m2m_credentials = None
         if bearer_token:
             self._tokens = BearerToken(bearer_token)
         else:
-            self._tokens = TokenManager(credentials or Credentials.from_env(), self._http)
+            self._m2m_credentials = credentials or Credentials.from_env()
+            self._validate_environment()
+        self._http = httpx.Client(timeout=timeout)
+        if self._m2m_credentials is not None:
+            self._tokens = TokenManager(self._m2m_credentials, self._http)
+
+    def _validate_environment(self):
+        if self.base_url != API_BASE_URLS[self._environment]:
+            raise OptiplyError("Create a new client with matching credentials to switch environments")
+        if self._m2m_credentials is not None:
+            try:
+                validate_token_environment(self._environment, self._m2m_credentials.token_url)
+            except ValueError as exc:
+                raise OptiplyError(str(exc)) from None
+
+    def _route(self, op):
+        self._validate_environment()
+        try:
+            return operation_route(op, self._environment)
+        except ValueError as exc:
+            raise OptiplyError(str(exc)) from None
 
     # ---------- permission gate ----------
 
@@ -320,15 +342,9 @@ class OptiplyClient:
             )
             raise OptiplyError(f"{op.operation_id} requires: {detail}")
 
-        path = op.path
+        origin, path = self._route(op)
         for name, value in params.items():
             path = path.replace("{" + name + "}", quote(str(value), safe=""))
-        if op.origin == DEFAULT_BASE_URL:
-            origin = self.base_url
-        elif op.origin == "https://app.optiply.com":
-            origin = op.origin
-        else:
-            raise OptiplyError("Unreviewed operation origin")
         url = f"{origin}{path}"
         if httpx.URL(url).raw_path.split(b"?",1)[0] != path.encode("ascii"):
             raise OptiplyError("Path normalization would change the configured endpoint")
@@ -389,6 +405,7 @@ class OptiplyClient:
         if op is None:
             return {"error": "unknown_operation", "operation_id": operation_id}
         fields = self.spec.body_fields(op.body_ref)
+        origin, path = self._route(op)
         return {
             "operation_id": op.operation_id,
             "risk": op.risk,
@@ -397,8 +414,9 @@ class OptiplyClient:
             "side_effects": op.side_effects,
             "unresolved_because": param_map.audit_gap(operation_id),
             "method": op.method.upper(),
-            "path": op.path,
-            "origin": op.origin,
+            "path": path,
+            "origin": origin,
+            "environment": self._environment,
             "response_mode": op.response_mode,
             "transport_blocker": op.transport_blocker,
             "mcp_blocker": op.mcp_blocker,
@@ -566,6 +584,8 @@ class OptiplyClient:
         kwargs = self._request_kwargs(op, url, self._build_query(op, query), body, files)
         try:
             with self._http.stream(op.method.upper(), url, **kwargs) as response:
+                if 300 <= response.status_code < 400:
+                    raise OptiplyError("Redirect refused; credentials are bound to the reviewed origin", status=response.status_code)
                 if response.status_code >= 400:
                     raise OptiplyError('Event-stream request failed', status=response.status_code)
                 if not response.headers.get('content-type','').lower().startswith('text/event-stream'):
@@ -598,10 +618,10 @@ class OptiplyClient:
             return self._app_tokens
         raise OptiplyError("App-host operations require an explicit app_bearer_token; API credentials are never forwarded")
 
-    @staticmethod
-    def _path_values(op, url):
-        names = re.findall(r'\{([^}]+)\}', op.path)
-        pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(op.path))
+    def _path_values(self, op, url):
+        _, path = self._route(op)
+        names = re.findall(r'\{([^}]+)\}', path)
+        pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(path))
         match = re.fullmatch(pattern, urlsplit(url).path)
         return {name:unquote(value) for name,value in zip(names,match.groups())} if match else {}
 
@@ -618,8 +638,10 @@ class OptiplyClient:
     def _request_kwargs(self, op, url, query, body, files=None):
         destination = urlsplit(url)
         origin = destination.scheme + '://' + destination.netloc
-        allowed = (DEFAULT_BASE_URL,) if op.origin==DEFAULT_BASE_URL else ('https://app.optiply.com',)
-        if origin not in allowed or op.origin not in (DEFAULT_BASE_URL,'https://app.optiply.com'):
+        expected_origin, expected_path = self._route(op)
+        pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(expected_path))
+        if (origin != expected_origin or destination.query or destination.fragment or
+                not re.fullmatch(pattern, destination.path)):
             raise OptiplyError('Request origin is not approved for this credential')
         self._check_tenant_consistency(op,url,query,body)
         headers = {
@@ -632,11 +654,8 @@ class OptiplyClient:
                 raise OptiplyError('This operation requires an explicit user_uuid')
             headers['X-User-UUID'] = self.user_uuid
         if 'X-Webshop-UUID' in declared_headers:
-            names = re.findall(r'\{([^}]+)\}', op.path)
-            pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(op.path))
-            match = re.fullmatch(pattern, urlsplit(url).path)
-            values = dict(zip(names, match.groups())) if match else {}
-            tenants = [unquote(value) for name,value in values.items() if name.lower().replace('_','') == 'webshopuuid']
+            values = self._path_values(op, url)
+            tenants = [value for name,value in values.items() if name.lower().replace('_','') == 'webshopuuid']
             if not tenants or len(set(tenants)) != 1:
                 raise OptiplyError('Cannot bind tenant header to the request path')
             headers['X-Webshop-UUID'] = tenants[0]

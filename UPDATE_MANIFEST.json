@@ -7,7 +7,7 @@
     "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "0.3.1 review candidate: exact production and acceptance Auth0 token endpoints are allowed; the default token URL and audience are unchanged. API destinations remain production-only, so this does not enable acceptance API routing. Reviewed production operation contracts, library-only credential operations and strict tenant binding are unchanged. No live grant, package-registry publication or consumer rollout is implied. See UPDATING.md.",
+  "compatibility": "0.3.1 review candidate: production and acceptance selected by exact API base_url; paired FE configuration catalogs map API and app paths, including acceptance edge routes. Explicit matching M2M tenant endpoints and separate app tokens; no arbitrary destinations or credential fallback. Canonical 249 operation contracts, tenant/write and no-redirect guards retained. Offline validation only; no live deployment, registry release or consumer rollout claim. See UPDATING.md.",
   "consumer_acknowledgement_required": false,
   "customer_safe": false,
   "files": {
@@ -47,14 +47,14 @@
       "sha256": "92ada9c4c783e075f02e0150542913f567417b68750c9a04ff517d5295f7fafb"
     },
     "README.md": {
-      "bytes": 14553,
+      "bytes": 16277,
       "executable": false,
-      "sha256": "27765a29ce48db50330bf84a89ff09e5a39ace76460672e70612b80cf9699461"
+      "sha256": "d897b83994bdce01332749e1aefcebf05b5659fa898ba6c45ee099ec492a01bd"
     },
     "UPDATING.md": {
-      "bytes": 10011,
+      "bytes": 11415,
       "executable": false,
-      "sha256": "bc9e5d8fa0055c2629503b7af484a440f2d4c3446a78c20353f663c743eedb93"
+      "sha256": "d74c5a022859a0923b0fe741d1539dbc779ebcf1b37934e0c0057cf2aa048009"
     },
     "api_swagger.json": {
       "bytes": 818828,
@@ -66,15 +66,25 @@
       "executable": false,
       "sha256": "cd422dce57f8af4de75cf9574c30b538eb7621ca35228dbd51ebd01b7d126067"
     },
+    "optiply/acceptance_surface.json": {
+      "bytes": 79231,
+      "executable": false,
+      "sha256": "421787e74a561b2a9df4dbb2597d20e34b864c7232b7cb118f59ba91e364cf22"
+    },
     "optiply/auth.py": {
       "bytes": 6451,
       "executable": false,
       "sha256": "5121a0380997a3896df819b8efab6fd7e2c2ac76ad54a3bdfde56734ffa13ac6"
     },
     "optiply/client.py": {
-      "bytes": 38225,
+      "bytes": 39093,
       "executable": false,
-      "sha256": "ac9f26a212612704b4502970bc5c0ba4e7006e46730cb0274ea265a0f65673bd"
+      "sha256": "17f15c2ca8174c02daeca5692eb0be6bc2e7000cb9cadcf77ea1e64e31f6794c"
+    },
+    "optiply/environments.py": {
+      "bytes": 4132,
+      "executable": false,
+      "sha256": "09e969cc33168896e996e1392a5c10ed13bc685d8690db768791d92ce068d22a"
     },
     "optiply/external_surface.json": {
       "bytes": 23563,
@@ -127,9 +137,9 @@
       "sha256": "48c35708ee145856b8c9633e5aa338109d0fde93c7985bd1343c60a2f44b1437"
     },
     "sdk-maintenance.json": {
-      "bytes": 998,
+      "bytes": 1031,
       "executable": false,
-      "sha256": "65d3e3d307a9b2201cf48a7707de0845781c1ada0316cce67c1ee8c8c48ff267"
+      "sha256": "0c719c047ca5c1bd894f1e9ab5d03731eaad73182e5bfe9e68bdbfdae69e68b2"
     },
     "smoke_test.py": {
       "bytes": 6869,
@@ -151,10 +161,15 @@
       "executable": false,
       "sha256": "dd47320933276f3c38fcf722c41c26f925ac3d9d9b963c9eb98eba3660060239"
     },
-    "tests/test_independent_review.py": {
-      "bytes": 9468,
+    "tests/test_environment_routing.py": {
+      "bytes": 8706,
       "executable": false,
-      "sha256": "ecedb93fb97b4513d76109d09881caac81140f6c0ef264dd3acd44c4b0181cb1"
+      "sha256": "6169402133bd7871518195bf3e9b4b9907cd543fecdc01a5acdc9186eaa65313"
+    },
+    "tests/test_independent_review.py": {
+      "bytes": 9530,
+      "executable": false,
+      "sha256": "38e6b33b42cec62d717e10c00dd7530bdc8fc2c8c616fa7383b3698693563f81"
     },
     "tests/test_operator_scope.py": {
       "bytes": 5736,
@@ -1191,7 +1206,7 @@
   "raw_rest_operation_count": 249,
   "rollback_revision": "93313f84fda3e1dfcbe931c3fe81cda94757ad41",
   "sdk_version": "0.3.1",
-  "source_tree_sha256": "8e2e1b4fedb459405837fd5ed9a998b7622c53c5311efa74b17e3c7bb8a0bbe4",
+  "source_tree_sha256": "42fe3826ee009e13909329eacd30f0f2125edded73151bbc21f9fad58c50dd99",
   "spec_sha256": "1172b819cf88900d7711bf1b82540d9ad1f7e3df46d1e2555bb9c5feb5df3905",
   "unique_operation_count": 249
 }

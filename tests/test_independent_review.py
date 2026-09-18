@@ -17,9 +17,10 @@ class IndependentReviewRegression(unittest.TestCase):
         return c
 
     def test_api_origin_is_restricted_at_construction_and_send(self):
-        for origin in ('https://api-accept.optiply.com','http://api.optiply.com','https://untrusted.example','https://api.optiply.com?x=1','https://user@api.optiply.com'):
+        for origin in ('http://api-accept.optiply.com','http://api.optiply.com','https://untrusted.example','https://api.optiply.com?x=1','https://user@api.optiply.com'):
             with self.subTest(origin=origin), self.assertRaises(OptiplyError): self.client(base_url=origin)
         self.client(base_url='https://api.optiply.com')
+        self.client(base_url='https://api-accept.optiply.com')
         c=self.client(); c.base_url='https://untrusted.example'
         c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(lambda r:self.fail('unapproved request escaped')))
         with self.assertRaises(OptiplyError): c.call('WebshopService_findAll')

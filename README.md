@@ -1,7 +1,9 @@
 # Optiply SDK (external)
 
-A Python SDK and MCP server targeting **all and only the endpoint inventory in
-the pinned FE production configuration**, including its API and application hosts.
+A Python SDK and MCP server targeting **all and only the reviewed FE endpoint
+inventory**, with paired production/acceptance routing in the 0.3.1 candidate.
+The production configuration remains the canonical operation-contract catalog;
+acceptance uses the corresponding configured API and application routes.
 The full sanitized inventory is bundled; a missing method contract stays visible
 instead of silently removing the resource.
 
@@ -167,6 +169,37 @@ from optiply import OptiplyClient
 with OptiplyClient(spec_path="api_swagger.json", default_webshop_uuid="...") as c:
     print(c.call("SupplierService_findAll", body={"queryData": {"page": {"size": 5}}}).data)
 ```
+
+## Production and acceptance routing (0.3.1 candidate)
+
+Select the environment once when constructing the client:
+
+```python
+client = OptiplyClient(
+    base_url="https://api-accept.optiply.com",
+    bearer_token=acceptance_api_token,
+    app_bearer_token=acceptance_app_token,  # needed only for app-host operations
+)
+```
+
+`https://api.optiply.com` remains the default; `OPTIPLY_BASE_URL` is the environment
+variable equivalent. For M2M, pass credentials registered in the selected tenant,
+with `token_url="https://optiply-staging.eu.auth0.com/oauth/token"` for acceptance
+(or set `OPTIPLY_TOKEN_URL`). The shared default audience is unchanged.
+No credentials are automatically reused across environments. Create a new client
+to switch; opaque bearer tokens remain the caller's responsibility.
+
+Routing follows the pinned production/acceptance FE catalogs, not a global string
+replacement. API paths match, but acceptance app calls use
+`https://dashboard.acceptance.optiply.com` and 73 app resource paths differ
+(including `edge`/`v3-edge` paths). App tokens stay separate from API tokens.
+`effect()` and dry-run show the selected origin/path; raw spec discovery is the
+canonical production contract catalog. Both environments expose the same reviewed
+249 operations; legacy password authentication remains excluded. Arbitrary hosts,
+HTTP, redirects and cross-environment M2M endpoint mismatches are rejected.
+
+This review candidate has offline routing evidence, not a fresh live-service test
+or consumer installation receipt. See `UPDATING.md` for source pins and rollback.
 
 ## Authentication
 
