@@ -1,13 +1,13 @@
 {
   "api_baseline": {
-    "deployment_verification": "FE deployment-marker source; backend deployed compatibility not established",
-    "kind": "production-configuration-url-ceiling",
-    "observed_at": "2026-09-17",
+    "deployment_verification": "Pinned FE configuration and reviewed source contracts; no live-service or deployed-backend compatibility certification",
+    "kind": "whole-production-configuration-candidate",
+    "observed_at": "2026-09-18",
     "repository": "Optiply/optiply-frontend-v2",
-    "revision": "2d879397a485d75ba803530d2b457de144861cb8"
+    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Breaking removal of four export operations not configured on the SDK API host; retained API contracts unchanged; review candidate only",
+  "compatibility": "Incomplete review candidate: 251-resource catalog, three unresolved method contracts, blocked legacy authentication and retained known runtime failure. Credential/configuration-bearing operations are library-only, not generic MCP calls. Full source-reviewed contract certification and live compatibility are not established; not a 100% parity release.",
   "consumer_acknowledgement_required": false,
   "customer_safe": false,
   "files": {
@@ -27,9 +27,9 @@
       "sha256": "2472b15895bad3c78fdc28d246f9c3c05e0036b8f996e35c65054a6c662db8ca"
     },
     "CLAUDE.md": {
-      "bytes": 11996,
+      "bytes": 12862,
       "executable": false,
-      "sha256": "4d4b45aef20946f077e8f7c29f9039e2e596dcd7bae2853ecdd0ace1ebb3b3af"
+      "sha256": "688ce97b69f7dcc2cb81aa1aacdb3dd27dd731c3e3d94fde3a1d9672eabce97a"
     },
     "IDENTIFIERS.md": {
       "bytes": 17204,
@@ -42,19 +42,19 @@
       "sha256": "92ada9c4c783e075f02e0150542913f567417b68750c9a04ff517d5295f7fafb"
     },
     "README.md": {
-      "bytes": 13791,
+      "bytes": 14325,
       "executable": false,
-      "sha256": "7500a17134d7ce8854c06bfe2e19708df181cd7dea375bbce6e56b4858879e68"
+      "sha256": "a801b3ca6f8033ad4d287df6fa517cc003dfef9460a7c1b00b538765a308f2b6"
     },
     "UPDATING.md": {
-      "bytes": 5317,
+      "bytes": 10204,
       "executable": false,
-      "sha256": "6d111a958f6944940892874dac50fa19b9df552e01747976fca547f3e162261a"
+      "sha256": "de92b939d31cbe782c2e57246d16d97530bae1cf49e8e42d09efaa993f0458e0"
     },
     "api_swagger.json": {
-      "bytes": 605754,
+      "bytes": 809188,
       "executable": false,
-      "sha256": "d8ab79675ab63d373e05e0c9a4087eb87c922e0a48e84a6e84d641f3e392fec2"
+      "sha256": "c98c29d12521b8815014d1eddeef7944b65eb031baa143d1c5f191b185be56ae"
     },
     "optiply/__init__.py": {
       "bytes": 330,
@@ -62,19 +62,19 @@
       "sha256": "cd422dce57f8af4de75cf9574c30b538eb7621ca35228dbd51ebd01b7d126067"
     },
     "optiply/auth.py": {
-      "bytes": 5852,
+      "bytes": 6198,
       "executable": false,
-      "sha256": "794c0eb0d18384a2e252d85f87cec7ff4209a4d371c5e273eb84845c22b4f251"
+      "sha256": "8ea611eafeb58f092389a91ee8dfd6588be84ff1e4a14535dbc7981e0950f63b"
     },
     "optiply/client.py": {
-      "bytes": 24545,
+      "bytes": 38285,
       "executable": false,
-      "sha256": "64030ff84bd70d7501448e5fa9262a505f9dc0f203a50a9ba685be628df981af"
+      "sha256": "6307be9275be875a3a4085c25ee42408f96c0b47d37a5fd8682675703a00f86b"
     },
     "optiply/external_surface.json": {
-      "bytes": 10898,
+      "bytes": 17487,
       "executable": false,
-      "sha256": "618c3fc1653d975431e755fefa4c9460aad6c6dfb97cb1420acd64bdb118c298"
+      "sha256": "27b2d075a0c4ac856a7f7e63b59d0ec5e56409e0c5e3e827d1fff233e352e6cc"
     },
     "optiply/identifiers.py": {
       "bytes": 3276,
@@ -87,24 +87,24 @@
       "sha256": "1ab6c2a6ca3f215ac6d559232bb3db0b4d282c8e867523377fd2eb973358f31c"
     },
     "optiply/mcp_server.py": {
-      "bytes": 18112,
+      "bytes": 18894,
       "executable": false,
-      "sha256": "f3fe3a554fbb503fea4d015ffa006b1acfa566d68e0a882c36bea43463b8fff7"
+      "sha256": "bed32f5235f3bbb1eba09b5a03929f9d96b4c8290902b4df78920cc967f1047e"
     },
     "optiply/params.py": {
-      "bytes": 40651,
+      "bytes": 41141,
       "executable": false,
-      "sha256": "29d88c363a78bdec0f43eac4ebcf293c5115f5dc99def583f3d12e44f036d125"
+      "sha256": "54c4dd1faaa3b5b303371702c31af939d457acac1156507d3ce17b9ed1c73141"
     },
     "optiply/production_surface.json": {
-      "bytes": 45824,
+      "bytes": 73595,
       "executable": false,
-      "sha256": "4a2056937c4579c88edc1dbb500d221a3ae40eed5f29dfc321652623a3fa2746"
+      "sha256": "eb5982becbab461ba0b65b8b67c2e43e09835698090e18eba3a9c4d25b23ea90"
     },
     "optiply/production_surface.py": {
-      "bytes": 5739,
+      "bytes": 7422,
       "executable": false,
-      "sha256": "71416155adc4b58bde874aaf07584f0aedede86a94917fcaf2dd9c033b94337c"
+      "sha256": "66a17a37cd7563cfcb36679e278fc99e8b4f0f9b53eb481780b9615473c12789"
     },
     "optiply/read_audit.py": {
       "bytes": 17961,
@@ -112,19 +112,19 @@
       "sha256": "87df52f73be72f34678979286107f01e862989aa31a25b7835ab27294fb6b72d"
     },
     "optiply/spec.py": {
-      "bytes": 17834,
+      "bytes": 19863,
       "executable": false,
-      "sha256": "f124f4a203f31bbc44fd6ba709f95f2a5046ba63d57eaa86cb0928a08f3ae789"
+      "sha256": "cb006c3bf45733ff6eccfde9f4d452f1e39851e0fff600eab53a7b03b2dd5cc8"
     },
     "pyproject.toml": {
-      "bytes": 535,
+      "bytes": 540,
       "executable": false,
-      "sha256": "ba76287fff7e9f37f552ecb02f9e64b206e62673725c6fe6c17ecf6d3d0d9b59"
+      "sha256": "49e3d4da1c047c6bcb274b52169682d5cf5715db9b8556235d9c5095ed22df1a"
     },
     "sdk-maintenance.json": {
-      "bytes": 647,
+      "bytes": 911,
       "executable": false,
-      "sha256": "60e582b36fe4b441ad7396041f8c7ac05efa76c7db44edbf5787e8633dd5c805"
+      "sha256": "d919c4ec67f5951438c0dea311115db8e384444717e6e1f9d0dd2639c3f4e40a"
     },
     "smoke_test.py": {
       "bytes": 6869,
@@ -136,10 +136,20 @@
       "executable": false,
       "sha256": "2ea6ca83be8083e61486dd18d953f8da5b50694270d1da65c34622ad52c7d3d5"
     },
-    "tests/test_production_surface.py": {
-      "bytes": 2718,
+    "tests/test_configured_additions.py": {
+      "bytes": 10134,
       "executable": false,
-      "sha256": "d4ea4071a2e444c631dd90fb5a534dd5d0c9d69e55a25738018facc6513d695c"
+      "sha256": "d65eef92cd752864da2ab8b26b145424d8664f3bbf7617c22c13f8a71cb246b3"
+    },
+    "tests/test_independent_review.py": {
+      "bytes": 9435,
+      "executable": false,
+      "sha256": "a488f01aac415e7e35a842377a486b5a49808c94945b11085fb761c1f9adca87"
+    },
+    "tests/test_production_surface.py": {
+      "bytes": 3119,
+      "executable": false,
+      "sha256": "b76b89bde27e1fb2a4c6487d127e06f22d5b9b279ebf36bd0f2355c733bb1a32"
     },
     "tests/test_sdk_offline.py": {
       "bytes": 3601,
@@ -151,6 +161,11 @@
       "executable": false,
       "sha256": "424f34d6347574530e67b5483c4fbd03f030ca94c14d7ab50b8bb6da86eb5c55"
     },
+    "tools/check_production_parity.py": {
+      "bytes": 6036,
+      "executable": false,
+      "sha256": "27cb1c26ce2d3729a9b56ce4d997ad492d36fb82882ca8fc37a51c640ac22cef"
+    },
     "tools/sdk_update.py": {
       "bytes": 12020,
       "executable": false,
@@ -160,612 +175,1000 @@
   "format_version": 1,
   "migration_guide": "UPDATING.md",
   "operations": {
+    "DELETE /api/agents/v1/{webshopUuid}/jobs/{jobId}": {
+      "contract_sha256": "232d0fc57527a973ab4e12af897ef63784a1e5be8e6024cc2107693bbd5505e0",
+      "operation_id": "Frontend_agents_v1_job_delete"
+    },
+    "DELETE /api/agents/v1/{webshopUuid}/notes/{noteId}": {
+      "contract_sha256": "1d3a466b171c2df45e99fa7d047b6c3ac05f4779387d1ba6d738a9e214b51b91",
+      "operation_id": "Frontend_agents_v1_note_delete"
+    },
+    "DELETE /api/agents/v1/{webshopUuid}/plans/{planId}/steps/{stepId}": {
+      "contract_sha256": "2cbb6d50f95086e04b5beec052523a152994ed3b9822da6a94487d1c77149d85",
+      "operation_id": "Frontend_agents_v1_deleteStep_delete"
+    },
     "DELETE /api/buy-order/v2/{webshopUuid}/concept/{uuid}": {
-      "contract_sha256": "c977060bb80cdb274b68dd2b86fcb4cb7b31df14681a9a0b90fc89b030f4cee3",
+      "contract_sha256": "03abbfc92728ff01fbeaeb81d2c38547ea48bf7101549a49a102ff9c2d41dd5e",
       "operation_id": "BuyOrderConceptServiceV2_delete"
     },
+    "DELETE /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources/{tapName}": {
+      "contract_sha256": "d58c0166e6d1f0c1e60a1078844b8ac52fea468deb83e90efe14408b99a21103",
+      "operation_id": "Frontend_integrations_v1_deleteLinkedSource_delete"
+    },
+    "DELETE /api/hotglue/v1/hotglue/{webshopUuid}/files/{flowId}/{tenant}/delete/{taps}": {
+      "contract_sha256": "46b4ff5704f5597eabc487d1532701882730be2e2f0e4357131e726226b2d31f",
+      "operation_id": "Frontend_integrations_v1_deleteFile_delete"
+    },
     "DELETE /api/promotion/v1/promotion/{uuid}": {
-      "contract_sha256": "2a0be6735288c6f95196c26b23643444cd6f951855779dd0da91521a2f76d8a8",
+      "contract_sha256": "d7210600aeb1b026aaf9d090b0fa58a9fbfaf953da26265fe380cfdaf26b9bad",
       "operation_id": "PromotionService_delete"
     },
     "DELETE /api/promotion/v1/{webshopUUID}/promotion/{promotionUUID}/webshop-product/{webshopProductUUID}": {
-      "contract_sha256": "228a117b4925a10112d98925ab92904f4c2ae90f895ad5fdde18e55075a909fb",
+      "contract_sha256": "f5907e72d974f028f3aa4f555dff85dd0b2f6274e66b1a1449b91a67da03646c",
       "operation_id": "PromotionService_deletePromotionWebshopProduct"
     },
     "DELETE /api/simulator/v1/{webshopUuid}/simulator/category-classification/simulation/{uuid}": {
-      "contract_sha256": "7de82e74b1641e7e74e97fc3a314fda52938e24dc90456b5783dc26641336f1d",
+      "contract_sha256": "2944b1f6c5e057d8eb30d9f5d0afa66545b17df1af1c27ef642c71b577fcdc92",
       "operation_id": "WebshopSimulatorService_DeleteCategoryClassificationSimulation"
     },
     "DELETE /api/simulator/v1/{webshopUuid}/simulator/category-classification/simulations": {
-      "contract_sha256": "24b73c095204b80fbca611d12f44ede1cefd4cef4e0de92b8ff049c5879b95b1",
+      "contract_sha256": "4aa7333f4e51278ca350c0672ed5ea61b7f8a8f4c6fc3bdd719f9859653fcc31",
       "operation_id": "WebshopSimulatorService_DeleteAllCategoryClassificationSimulations"
     },
     "DELETE /api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulation/{uuid}": {
-      "contract_sha256": "223e74ba5e3f6555087ee502dce405c1a351861889bd8f656109571ad87ab6c7",
+      "contract_sha256": "e8d8131afbae7c1b79eef764c0b1ee00fd8ea79f6e2861282393aa782195be70",
       "operation_id": "WebshopSimulatorService_DeleteDesiredServiceLevelSimulation"
     },
     "DELETE /api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulations": {
-      "contract_sha256": "d20c6aff46e55ffbae3d9abe7085df1f70c4d80f2ca33d8596974a25d6506a34",
+      "contract_sha256": "a7248489c37c58b671fcc29f6a7c00b61c87e1a59a916ac0bed59c98d0648346",
       "operation_id": "WebshopSimulatorService_DeleteAllDesiredServiceLevelSimulations"
     },
     "DELETE /api/supply/v1/supplier/product/{supplierProductUUID}": {
-      "contract_sha256": "11e971c20c2372fc833e6c42b29a74cbb30824e62c61cd2386ee2b4d5343947e",
+      "contract_sha256": "b28d2c88880b8c413ad3783a1852b2521ce85528599faddfa57fcf126469945d",
       "operation_id": "SupplierProductService_delete"
     },
     "DELETE /api/webshop/v1/{webshopUuid}/access-request/{accountUuid}": {
-      "contract_sha256": "700b71ed2adfe78514e06a6a5234c912081ae8e57ff4f550d0d0678f028d6a8b",
+      "contract_sha256": "9d328bdbaf22b6f7a00b25889422b840612cf9a2592d4d678730ab54d2fab02c",
       "operation_id": "AccountWebshopService_deleteRequestWebshopAccess"
     },
     "DELETE /api/webshop/v1/{webshopUuid}/account/{accountUuid}": {
-      "contract_sha256": "a69c329c8b5584a2d13fd8e40680226a03d7fc43dd443a86a4d40782ab2f5285",
+      "contract_sha256": "0ef6431493ebac6441d95be2cad5fe8c8144b3bc37ebc5163cd970ad0d57e3aa",
       "operation_id": "AccountWebshopService_delete"
     },
+    "GET /api/account/v2/intercom/identity/{accountUuid}": {
+      "contract_sha256": "6cc8b36e214156801f4582647c62d650367b73c372daa8b44f32466e302eb347",
+      "operation_id": "IntercomService_getIdentity"
+    },
     "GET /api/account/v2/settings/{uuid}": {
-      "contract_sha256": "564bee0f8b3643f4a7b68157eb0acb86276cdd97eedc6a4d74ee5bd22549a915",
+      "contract_sha256": "93022a68e79ca4b369a68c21489e00ecc7aaaf944c3d7c8304456b0b2be71551",
       "operation_id": "AccountSettingsService_find"
     },
     "GET /api/account/v2/{webshopUuid}/account/{uuid}/access": {
-      "contract_sha256": "0a5f13cb0e5be956c762d98a421b9f6631f5b40f5f8b5960f5f8a2d537c27270",
+      "contract_sha256": "616678da1f001ee3adc22cf67275a729ba5286c33c257aa65c5aa9ae79c67f75",
       "operation_id": "AccountService_fetchAccountAccess"
     },
     "GET /api/account/v2/{webshopUuid}/owner": {
-      "contract_sha256": "3b7fc71ff91833b074a11494a02acb41b89887b49156bb864d1ee9616e9bdb07",
+      "contract_sha256": "6e2e53bafa254888bc190734a0a76908f09d70f83c67d194ed6481fc748db08c",
       "operation_id": "AccountService_findWebshopOwner"
     },
     "GET /api/account/v2/{webshopUuid}/persistence/settings": {
-      "contract_sha256": "b17ecb8e8e1881dfe70853776f9defe1636272bf0f70bafbd960324899e6f9a7",
+      "contract_sha256": "355d20c436d25625fca1b6af97a6517c84fb216e7dedce165cd118aade7fda89",
       "operation_id": "AccountPersistenceSettingsService_FindAccountPersistenceSettings"
     },
+    "GET /api/agents/v1/{webshopUuid}/conversations": {
+      "contract_sha256": "c485f7beb2786b0de029a8bfcc8df52dad40f100118853dd9b46772170f2cd0c",
+      "operation_id": "Frontend_agents_v1_conversations_get"
+    },
+    "GET /api/agents/v1/{webshopUuid}/conversations/{threadId}": {
+      "contract_sha256": "f1477e90b7b16654d1b5aea63df413202f63d0fd12b422b17b43b48ab6acb02c",
+      "operation_id": "Frontend_agents_v1_conversation_get"
+    },
+    "GET /api/agents/v1/{webshopUuid}/jobs": {
+      "contract_sha256": "9a6efa7e35debd6dc481640489f959a11fb2d140d572727eb5b0e418451ca6e9",
+      "operation_id": "Frontend_agents_v1_jobs_get"
+    },
+    "GET /api/agents/v1/{webshopUuid}/jobs/{jobId}/runs": {
+      "contract_sha256": "4a68bf7adb5d55ae8d21fab74738f36430e3caa62cb3221409328ff8ad099daf",
+      "operation_id": "Frontend_agents_v1_jobRuns_get"
+    },
+    "GET /api/agents/v1/{webshopUuid}/notes": {
+      "contract_sha256": "69cc55fede95c960dbb9418b53f319d1371b4bdb36b9b8f457f8ea26ed0abb20",
+      "operation_id": "Frontend_agents_v1_notes_get"
+    },
+    "GET /api/agents/v1/{webshopUuid}/plans": {
+      "contract_sha256": "244d7febe871ef3474df5f68f2e942070eaa474df0c5ca21e8cd757603b33f3a",
+      "operation_id": "Frontend_agents_v1_plans_get"
+    },
+    "GET /api/agents/v1/{webshopUuid}/plans/{planId}": {
+      "contract_sha256": "07e327a5316b8f81cb42874fd561560e0293fdefd0637289417effe05b967739",
+      "operation_id": "Frontend_agents_v1_plan_get"
+    },
+    "GET /api/atlassian/v1/pages/{page}/incidents": {
+      "contract_sha256": "9c0abe7c66cd6aeea8bb7f2bdae25847eef7736e3e41b8645e5ff9142102ddf0",
+      "operation_id": "Frontend_incidents_v1_findStatusIncidents_get"
+    },
+    "GET /api/auth/oauth/token": {
+      "contract_sha256": "01a117dd3650d90a66a7198707751747f3351cb048a8d57a3d21f2396837e1ab",
+      "operation_id": "Frontend_auth_v2_token_get"
+    },
     "GET /api/billing/v2/{webshopUuid}/tenant": {
-      "contract_sha256": "033a3353c348782116d6fd0d430c1a003d29dcb2967105324436afb710bc71be",
+      "contract_sha256": "eb7cceba2d795c6a60314183489c2fb1d57801d60c96d33298283d8fa54cfd33",
       "operation_id": "BillingService_FindOneTenant"
     },
     "GET /api/buy-order/v2/{webshopUuid}/buy-order/export-settings": {
-      "contract_sha256": "15615e76ee28b6eebd4fc486dd5ae602bb999f303fbaf5f70468458ba432af8a",
+      "contract_sha256": "b623b043cdf78b685caa95e9c657ff78f8ebab77e151208a1a5e44c0eaeabcdb",
       "operation_id": "BuyOrderService_fetchExportSettings"
     },
     "GET /api/buy-order/v2/{webshopUuid}/concept/{uuid}/overview": {
-      "contract_sha256": "0bbe302def4105c878e70ce4abe29cdb17ef4829e4455a629c348b2d8a491da4",
+      "contract_sha256": "10fdcdb756cd83394598b88e8ea5abd6667845459ce0491410c1abc495c2d834",
       "operation_id": "BuyOrderConceptServiceV2_findBuyOrderConceptOverview"
     },
     "GET /api/buy-order/v2/{webshopUuid}/delivery/issues": {
-      "contract_sha256": "720cf53183129949e8e0db87ff4d57b39345426f8da35901cc1f0f2861c3afda",
+      "contract_sha256": "944a2cb76916cf336c51cf16917a767fc875f2b5a92f96abb6efd70b4ddbf4e6",
       "operation_id": "DeliveryServiceV2_findIssues"
     },
     "GET /api/buy-order/v2/{webshopUuid}/delivery/overviews/summary": {
-      "contract_sha256": "4927ba49cf3b179c7525982b414c317fa2446e2a069cf701e841451f4693a713",
+      "contract_sha256": "23ba0d9385ad9288b82c69fa82fa42c1c6b591cbfb17b9a08beccb3466ebe3ff",
       "operation_id": "DeliveryServiceV2_findDeliveriesOverviewSummary"
     },
     "GET /api/buy-order/v2/{webshopUuid}/delivery/{buyOrderUuid}/overview": {
-      "contract_sha256": "330f5ac5e179b7c1812b543dc026a867dbc5fa3488ef1fe8fa41b3cf4bfc897e",
+      "contract_sha256": "71b1b8a824ed776c304350f7be52907b6898e1f975296e3f3351e05c0249f534",
       "operation_id": "DeliveryServiceV2_getOrderDeliveryDetails"
     },
+    "GET /api/buy-order/v2/{webshopUuid}/proposed/issues": {
+      "contract_sha256": "7a9dc633da3afbf7e953f08d0ac60a986122378c591134d601f434dd46d4ac58",
+      "operation_id": "ProposedBuyOrderServiceV2_findProposedOrdersIssues"
+    },
     "GET /api/buy-order/v2/{webshopUuid}/proposed/lines/overviews/summary": {
-      "contract_sha256": "266b44080e7658fc0c6f0d845e8e6f171fec753d2d33d4ce70558d9dc7e1bbb1",
+      "contract_sha256": "78fbd6dc127d4fe8b8b43ef44b20035809aa02727ce682253493346c13a814e1",
       "operation_id": "ProposedBuyOrderServiceV2_findOrdersLinesOverviewSummary"
     },
     "GET /api/buy-order/v2/{webshopUuid}/proposed/overviews/metrics": {
-      "contract_sha256": "1fb98934bf57ec00d5479728f83f59b39e494750f532a0739197e02e38aacc34",
+      "contract_sha256": "8c1dcf25d5139b22fdf157fa41fba721e61f0c3982be292709371619774230c9",
       "operation_id": "ProposedBuyOrderServiceV2_findProposedOverviewsMetrics"
     },
     "GET /api/buy-order/v2/{webshopUuid}/proposed/overviews/summary": {
-      "contract_sha256": "77fbed7403483098f2e50a415cc7a053a493d0be0656beb40eb3aa7b9bb8fa8a",
+      "contract_sha256": "8d6f20701815f51611afd0c7ae4ca059b5a847f0860176867674756bf1b59a83",
       "operation_id": "ProposedBuyOrderServiceV2_findOrdersOverviewSummary"
     },
     "GET /api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/container/replenishment-period": {
-      "contract_sha256": "5c6cb328eb80061d68951630f30bb9bbb09faa87aee4412d213d2cc4426617ed",
+      "contract_sha256": "c2c849ceb48ab97fd2e5f7a69d17f7893fdb1ff32523f755771e5d8b5640b6e6",
       "operation_id": "ProposedBuyOrderServiceV2_estimateFillMyContainerReplenishmentPeriod"
     },
     "GET /api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/overview": {
-      "contract_sha256": "acc1869d76c1e88a61cb26965a28ae4b39199d700aeaab1d322ad437a77fa86a",
+      "contract_sha256": "86bfa1a87d90bc4fc3848d08d20eb57a865c3fd6fb93c93353c0bbfcb6bf0ba2",
       "operation_id": "ProposedBuyOrderServiceV2_findProposedBuyOrderOverview"
     },
     "GET /api/buy-order/v2/{webshopUuid}/supplier/{supplierUuid}/order-moment/re-plan": {
-      "contract_sha256": "b92e8ec22141a40a4124e7d36d3b6e2b42423eaaeb46a560be397c394edaddb4",
+      "contract_sha256": "1d91c7272bf99c601b1511c4d4b458cd906dd8d311097bbe369d83ffb4901947",
       "operation_id": "OrderMomentService_findAgendaReplanDetails"
     },
     "GET /api/buy-order/v2/{webshopUuid}/supplier/{supplierUuid}/session/{sessionUuid}/overview": {
-      "contract_sha256": "7776684bf476ed5430dad1528c160e241254a4eb8f2df6aea22110b9a3cf94cf",
+      "contract_sha256": "bcfd498aa801b18aa1642680851806885bc4309219603f3a7fb1e2da750f65ac",
       "operation_id": "ManualOrderServiceV2_findManualOrderOverview"
     },
     "GET /api/buy-order/v2/{webshopUuid}/webshop-product/{webshopProductUuid}/advice": {
-      "contract_sha256": "3bca83ca725c3258e64561204715c5dd8df0ec058297ca778860b5480b491d5c",
+      "contract_sha256": "112eddfe8b3f0f1a2efd40066a3d3dc0393c114c4fbcc1e62abad8b72392ba7f",
       "operation_id": "ProposedBuyOrderServiceV2_findPurchaseAdvice"
     },
     "GET /api/dashboard/v1/{webshopUuid}/graph/categories": {
-      "contract_sha256": "e0db220f3df3f899d1ffef7dd9882ccb48366dd5c5c1f40b63875e12d88a81d7",
+      "contract_sha256": "209c2ae97e2e5e5d4a9439ee3cc764860b9e5a67963dec900d3b680136a15ec3",
       "operation_id": "DashboardService_getWebshopCategoriesTimeseries"
     },
     "GET /api/dashboard/v1/{webshopUuid}/metrics/latest": {
-      "contract_sha256": "9386cc1871131e9e9e47d4d14c571b9d21ff5bbc96dbb50daab1ba1361a8e905",
+      "contract_sha256": "3b05cad5d4ae5be9a4b4eeef5c1dab3f2612a721f7aa7974d5fd4e02f89a80a4",
       "operation_id": "DashboardService_getLatestWebshopMetrics"
     },
+    "GET /api/email/v1/{webshopUuid}/email/account/templates": {
+      "contract_sha256": "955902c62ea368f0a06ba378d72f02e838c94ae810ea848ed75828c0a9b33f92",
+      "operation_id": "Frontend_emails_v1_findAccountTemplates_get"
+    },
+    "GET /api/email/v1/{webshopUuid}/email/buy-order/{buyOrderUuid}/status": {
+      "contract_sha256": "b46061821a08f72e684ec69db8f9de26702c9194821618a004118283a41dde82",
+      "operation_id": "Frontend_emails_v1_findBuyOrderEmailStatus_get"
+    },
+    "GET /api/email/v1/{webshopUuid}/email/supplier/{supplierUuid}/templates": {
+      "contract_sha256": "432b4acf4620bbfa289e33a01e513e99331af1cd34bcb88b24624ae205353251",
+      "operation_id": "Frontend_emails_v1_findSupplierTemplates_get"
+    },
+    "GET /api/email/v1/{webshopUuid}/email/templates": {
+      "contract_sha256": "84b2d645daa13c8c408767e8b112e6163a67cd604b236fbcee74be7cc80db2b1",
+      "operation_id": "Frontend_emails_v1_findWebshopTemplates_get"
+    },
     "GET /api/embeddable/v1/{webshopUuid}/embeddables": {
-      "contract_sha256": "a42bb7f35628f340cb0db50979ad5942a7498608cbb2fc54dffd85add95a1ad7",
+      "contract_sha256": "a80a1f81c0c62f60fad7810852fe20f727ba20d1865f4ac3f0049a10a241bb4f",
       "operation_id": "EmbeddableService_findAll"
     },
+    "GET /api/export/v1/{webshopUUID}/exports/download/{fileUUID}": {
+      "contract_sha256": "c5ad98c3e12372f2aef2e9f335a6e4b01f1864fadba31d3a0714bd3ae985ae39",
+      "operation_id": "Frontend_exportsREST_v1_downloadExport_get"
+    },
+    "GET /api/exports/v1/{webshopUUID}/exports": {
+      "contract_sha256": "34c49cd92a94b312405b48e5e34d8888d3716ed3de0270c77a46f1627f5da83a",
+      "operation_id": "Frontend_exportsGRPC_v1_findAll_get"
+    },
     "GET /api/forecast/v1/{webshopUuid}/webshop-product/{uuid}/stock": {
-      "contract_sha256": "bb5c75faa84d321c6fdf3c8071f6d5ba07d2886a0b6c17adb53eab6076e5d12a",
+      "contract_sha256": "d5f7836d41032640d77d0c6cc9c099fe87a68ca6aad5e30819baafe0de164b3b",
       "operation_id": "StockForecastService_GetProductStockForecastTimeSeries"
     },
+    "GET /api/hotglue/v1/hotglue/{webshopUUID}/jobs/retrieve": {
+      "contract_sha256": "1240fa6566c92684f945eddb5b793fe8fed0dfcb670b3b6df06111ef75286213",
+      "operation_id": "Frontend_integrations_v1_retrieveJobsPerTap_get"
+    },
+    "GET /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/supportedSources": {
+      "contract_sha256": "af48bf0f5136978dc0fa5192b7546975f4f059305abf1671040cc93dd508332c",
+      "operation_id": "Frontend_integrations_v1_retrieveSupportedSources_get"
+    },
+    "GET /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources": {
+      "contract_sha256": "3f2cb006c6eebe84ceffc4687686177069193f8c7976ba010fe07a3e9453295f",
+      "operation_id": "Frontend_integrations_v1_retrieveLinkedSources_get"
+    },
+    "GET /api/hotglue/v1/hotglue/{webshopUUID}/targets/{flowID}/{webshopID}/linkedTargets": {
+      "contract_sha256": "4505acb2360e8303186761be11e5455ac893459597d155b7566b6a0c3515dcb2",
+      "operation_id": "Frontend_integrations_v1_retrieveLinkedTargets_get"
+    },
+    "GET /api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/retrieveImportJobs": {
+      "contract_sha256": "6bc215abf242d33c0e3fb360497444ffe504b3be3c33f94afb6127be60241066",
+      "operation_id": "Frontend_integrations_v1_retrieveImportsJobs_get"
+    },
+    "GET /api/import/v1/{webshopUuid}/import/{uuid}": {
+      "contract_sha256": "bab8e07f97a7e2ff1bc938ddae77d82511bf72da6b59bd7516c236d130fa4519",
+      "operation_id": "ImportService_findOne"
+    },
+    "GET /api/legacy/webshops/{id}/dashboardcache": {
+      "contract_sha256": "51da9aa6b5e52028870baf5d97e85e70c82083a8a724622f9a94bfa503031096",
+      "operation_id": "Frontend_webshopLegacy_v1_dashboardCache_get"
+    },
+    "GET /api/legacy/webshops/{id}/servicelevelparameters": {
+      "contract_sha256": "376143b2e6216cf14059d0f552923a90d8e088b50231ee9bb2418289e4cdc5d9",
+      "operation_id": "Frontend_webshopLegacy_v1_parameters_get"
+    },
+    "GET /api/legacy/webshops/{webshopUUID}/emailtemplates": {
+      "contract_sha256": "d6b902955070d1bccbca85538f71fea5847b3cc585e4d96d7a670ef1896668fb",
+      "operation_id": "Frontend_webshopLegacy_v1_fetchEmailTemplates_get"
+    },
+    "GET /api/legacy/webshops/{webshopUUID}/integrations/existingintegrations": {
+      "contract_sha256": "74d6f8410a213387baa82a25cc176529eb62fc54478ca653b4053ab2ed1e192a",
+      "operation_id": "Frontend_optiplyIntegrations_v1_retrieveLinkedSources_get"
+    },
+    "GET /api/legacy/webshops/{webshopUUID}/integrations/integrationjobs": {
+      "contract_sha256": "759cf4eb67466da14e8806a799a08f437ccf2de900cf1e33573d25a4ce61a327",
+      "operation_id": "Frontend_optiplyIntegrations_v1_retrieveJobs_get"
+    },
+    "GET /api/legacy/webshops/{webshopUUID}/integrations/supportedsources": {
+      "contract_sha256": "8d3551ca8f69c45399cd293ba5d333a0ebc396400c2e93004be7fc81b981cacf",
+      "operation_id": "Frontend_optiplyIntegrations_v1_retrieveSupportedSources_get"
+    },
     "GET /api/metrics-webshop/v1/{webshopUuid}/webshop-metrics/baseline": {
-      "contract_sha256": "d3e2e2534132724a5ff690b693115c424de0ff435fc09ff5bd7f0e391bac6979",
+      "contract_sha256": "d61ecf1740f7a832461d6a2a15bcf9e65f83d9dc3c293a539ddd3a716eea4b88",
       "operation_id": "WebshopMetricsService_GetWebshopMetricsBaseLine"
     },
     "GET /api/products/v3/{webshopUuid}/product/{uuid}": {
-      "contract_sha256": "894c86d896e7589eada6b3e4e164dd9f49a640252300096bd46d32c5d10f16e7",
+      "contract_sha256": "c1428ce5958273d448f0c7b0030172a9cf3639f62ef78e4ee2234015e0d1ef30",
       "operation_id": "WebshopProductService_findOne"
     },
     "GET /api/products/v3/{webshopUuid}/products/issues": {
-      "contract_sha256": "e2ffc5a6f09069aec75deb3ce0668b95f954d517c9f80ac42739e808393265db",
+      "contract_sha256": "2c9c4aa23fd77fc92f180a541749c0927e2143f994e790db8e2f1e0baf6d046d",
       "operation_id": "WebshopProductService_findProductsIssues"
     },
     "GET /api/promotion/v2/promotion/{uuid}": {
-      "contract_sha256": "0d87b5e38e9870d49feddf1334bf114d66ce269583fcd46c74d4cd4f5d83d9e4",
+      "contract_sha256": "45b8a6d2fd36f06f169df7b68663e722574cf3cb45a3856a89c4581782c18ee1",
       "operation_id": "PromotionServiceV2_findOne"
     },
     "GET /api/retool/v1/workflows": {
-      "contract_sha256": "56996113b4170990b4dbc1ecf61f485d97f94b62da95eddc7e92f00c8613b371",
+      "contract_sha256": "a46dc05059754fdb8f2f715cc4ee4df9a9c96140f10f4218af1e72edb95af6be",
       "operation_id": "RetoolService_findAvailableWorkflows"
     },
     "GET /api/retool/v1/{webshopUuid}/workflows": {
-      "contract_sha256": "e3d588640bbc457bd6aa074e282b3aa09a99922b7df0c95218b949a2c85ee05d",
+      "contract_sha256": "9850aa136294ed1105dd2f9b821d1e2f11d27508ad85854417b5a950e30190bf",
       "operation_id": "RetoolService_findAllWorkflows"
     },
     "GET /api/sales-graph/v3/{webshopUuid}/webshop-product/{webshopProductUuid}/overview": {
-      "contract_sha256": "e1920220adf460ac73f47a4e92b576ec5c819bb9dda8b476a9274334d9e9ee53",
+      "contract_sha256": "8e5f930c09004c07c65230d3d5f1f025654fd83917150febc067b11d58c69b1a",
       "operation_id": "SalesGraphService_Overview"
     },
     "GET /api/sales-graph/v3/{webshopUuid}/webshop-product/{webshopProductUuid}/timeseries/sales": {
-      "contract_sha256": "f4d432c2116fcb869ff77b34bd1ae86bcc59d2994ddd186cf388fe7ad0e4fe2e",
+      "contract_sha256": "4d0c4b2d6d5d49a60cd7e28eae47c79ec9f7ce7a8542c4c40a20f35aeb92bdfa",
       "operation_id": "SalesGraphService_FetchGraph"
     },
     "GET /api/simulator/v1/{webshopUuid}/simulator/category-classification/simulations/active": {
-      "contract_sha256": "c8a8d3108a8f502b309d1bc471c108f64e2f0485f9a399153ecfce468ee81e04",
+      "contract_sha256": "d7def813f2f1d89cf45e17f392279be8a5176592d2c5cda364c9315649ca4be1",
       "operation_id": "WebshopSimulatorService_FindAllCategoryClassificationsActiveSimulations"
     },
     "GET /api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulations/active": {
-      "contract_sha256": "82b4ab77fa731503979095d5557734112d324a165994073d885df4779275b45d",
+      "contract_sha256": "bf313bea267f14a96706b93a65e5fa2a82c2de545c9594772b953ede634c2b6b",
       "operation_id": "WebshopSimulatorService_FindAllDesiredServiceLevelActiveSimulations"
     },
     "GET /api/stock/v1/{webshopUuid}/webshop-product/{productUuid}/timeseries/history": {
-      "contract_sha256": "a0ccc33536c18c9369fe75a388d307cb00d075100b20ef4597fb82b2223b04bd",
+      "contract_sha256": "a4cec06822388b0bd6c0c87f20e680b7e695f77a63866e5995a3e4fc5785b1fc",
       "operation_id": "StockGraphService_GetProductStockHistoryGraph"
     },
     "GET /api/stock/v1/{webshopUuid}/webshop-product/{productUuid}/timeseries/stock-out": {
-      "contract_sha256": "fe9459506fdfbcd9e1e22a5fb69f2cff0ed0d49f074f5c8a5aa082b656d43405",
+      "contract_sha256": "94904a06c10febfe0a451663eee5be0077751789d34dee230aa27c90a9fe1b74",
       "operation_id": "StockGraphService_GetProductStockOutGraph"
     },
+    "GET /api/supply/v1/supplier/products/links": {
+      "contract_sha256": "665c514623108965621b1ba3c2b08d6e35debdd1c767d91c3667cd08be3a7442",
+      "operation_id": "SupplierProductService_links"
+    },
+    "GET /api/supply/v1/{webshopUUID}/suppliers/name": {
+      "contract_sha256": "315ab0f848fe000cc26835b21ec93c9021c8055dd4875bd7b9c68325d3dc3348",
+      "operation_id": "SupplierService_findNames"
+    },
+    "GET /api/supply/v1/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected": {
+      "contract_sha256": "340cea16e6eb64d680daccffba64ac22161a5bd025c177a8665bcf8d1500da97",
+      "operation_id": "SupplierService_disconnectedWebshopProducts"
+    },
     "GET /api/supply/v2/{webshopUuid}/supplier-product/{uuid}": {
-      "contract_sha256": "645c4d183cb1cca96f83580b91e48b4f2d68fdf88b29a1974d20f754a2ffd120",
+      "contract_sha256": "dd984a67264b826915c29248ff03f02b56c881429680b6e36e47bad6f84bec91",
       "operation_id": "SupplierProductService_findOneSupplierProduct"
     },
     "GET /api/supply/v2/{webshopUuid}/supplier/{supplierUuid}": {
-      "contract_sha256": "0ee00b2f58653b3d9cda7b2fbc843c4c1fbc9ad77991b906b894d021f31766df",
+      "contract_sha256": "6f2be14e9a9f29927eb74729cc95b0fc0ca0ca8e453311d6727bb7e4ed4464fc",
       "operation_id": "SupplierService_findOne"
     },
     "GET /api/supply/v2/{webshopUuid}/suppliers/issues": {
-      "contract_sha256": "01d81fc71c37996f78a5a81b93182df1e42dff8a8f453d8aeb4733750b2dd0dd",
+      "contract_sha256": "286b830082bc68efad54eabee4825230360da186b42561b47a07edb7fc92b3d4",
       "operation_id": "SupplierService_findSupplierIssues"
     },
     "GET /api/supply/v2/{webshopUuid}/webshop-product/{webshopProductUuid}/supplier/details": {
-      "contract_sha256": "27ee7cad11e35630087175bb74b9a828ba3819b58d21b7202b0926eaee88f3a3",
+      "contract_sha256": "b31816a26f61d457c2e9166044b61681c6c8298eca6fe6fd3ff63afc089a0dc3",
       "operation_id": "SupplierService_getSupplierDetails"
     },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/buy-order": {
+      "contract_sha256": "d894006ac15a9f67eff06ccef245c145577078c373a0affcf8da29230fa47d43",
+      "operation_id": "Frontend_invoiceMatching_v1_findBuyOrder_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/filter-options": {
+      "contract_sha256": "4e8499d65ace2863e68b0f1dbd1523c15d74a7559cf2b3f3eaed7127a88d61ab",
+      "operation_id": "Frontend_invoiceMatching_v1_filterOptions_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/results": {
+      "contract_sha256": "642d78cb8e3728481393ecf6821d86218c3b485bb0821a905b0b61e1213682f8",
+      "operation_id": "Frontend_invoiceMatching_v1_results_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}": {
+      "contract_sha256": "a71ce57dadf28880bf21a8ce48a02edf0c24457940e2f290ce7b5fb552b7153d",
+      "operation_id": "Frontend_invoiceMatching_v1_resultsMatch_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/discrepancies": {
+      "contract_sha256": "b63f8ccdf4d15aca074fdc3b702a2c0df32995df82cd3bb073251889a856d18c",
+      "operation_id": "Frontend_invoiceMatching_v1_discrepancies_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/discrepancy-types": {
+      "contract_sha256": "0d83ec034c72e78b623d41145a7c1c3c5f48dc7dc5b2a19994761d806b096898",
+      "operation_id": "Frontend_invoiceMatching_v1_discrepancyTypes_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/invoice-pdf": {
+      "contract_sha256": "86bbb86bcb84265db90c67dedc1a80c36c75f54eeeb550187a0ddbbf681db3b4",
+      "operation_id": "Frontend_invoiceMatching_v1_invoicePdf_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/suppliers/{supplier_uuid}/profile": {
+      "contract_sha256": "54fe05588752017729bdba65d3c535081f354dabfe7bc3b98bc50562716f80cd",
+      "operation_id": "Frontend_invoiceMatching_v1_supplierProfile_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/webshops/{webshop_uuid}/ingested-invoices": {
+      "contract_sha256": "155e96802eeba37545a002ba10b76e0b3c01b2188b14b1eae6f803310a3e40d9",
+      "operation_id": "Frontend_invoiceMatching_v1_ingestedInvoices_get"
+    },
+    "GET /api/waymatch/v1/{webshopUuid}/api/v1/webshops/{webshop_uuid}/suppliers": {
+      "contract_sha256": "96f207f3dad9f230201c0eea589da3c2ae34ff2d1b7851635fd25443743f535d",
+      "operation_id": "Frontend_invoiceMatching_v1_suppliers_get"
+    },
     "GET /api/webshop/v1/webshop/{uuid}": {
-      "contract_sha256": "8993d9d82082f33efc60dd39cebc1416a68928ed22453b03167cf8c05e7301ca",
+      "contract_sha256": "a5db5aee713f8dc783e9ed7184ee959b08a9800d8d0751734ef563df79db4676",
       "operation_id": "WebshopService_findOne"
     },
     "GET /api/webshop/v1/webshops": {
-      "contract_sha256": "b5f4e9ea3c721fea393fd1e91b5e1a4b953a52e678012c0335a5117c2cba35c9",
+      "contract_sha256": "0b0c81ad6ce9a94fb18ce77c30095f5a7b296858a89187668eb20c7e5293c48f",
       "operation_id": "WebshopService_findAll"
     },
     "PATCH /api/account/v2/account/{uuid}": {
-      "contract_sha256": "af3599790952aa0a6c68f7c598851fcf56b405b54c325310f8ce53a953591333",
+      "contract_sha256": "6ae48a7edc9aeed789acd32b99485273403cd8c26ea3e1dab91595f52933d825",
       "operation_id": "AccountService_update"
     },
     "PATCH /api/account/v2/settings/{uuid}": {
-      "contract_sha256": "b39b457fe08cb8ba7ddae36600c928ec61e5fdb8a6a2568838245827afec8c9d",
+      "contract_sha256": "4dc2fc59f53ce08b39f4c89d922f4b9c0427b60757b7fb0e77c7a15ca4d647db",
       "operation_id": "AccountSettingsService_update"
     },
     "PATCH /api/account/v2/{webshopUuid}/account/{uuid}/roles/revoke": {
-      "contract_sha256": "43c8f8b6642a52ecc43c22733c047b21af389aa8f2a2500af5bc0a1d7cc0a958",
+      "contract_sha256": "3c5db5bb147e5639507a4b7f02d78dfba543a7414609e723556e9667bc2765ce",
       "operation_id": "AccountService_revokeAccountRoles"
     },
+    "PATCH /api/agents/v1/{webshopUuid}/jobs/{jobId}": {
+      "contract_sha256": "d800a61f2894e298912d27c85a1847bccd6dc6e1aa8bf22aaf3a63e422987dce",
+      "operation_id": "Frontend_agents_v1_job_patch"
+    },
+    "PATCH /api/agents/v1/{webshopUuid}/notes/{noteId}": {
+      "contract_sha256": "599e61f00e1ef9986e4ebd249ba29ad87d7c70a06605f9d14fc81f7ff5845fc2",
+      "operation_id": "Frontend_agents_v1_note_patch"
+    },
+    "PATCH /api/agents/v1/{webshopUuid}/plans/{planId}/steps/reorder": {
+      "contract_sha256": "3bc5335d7aa628930ed92de702d780efdac3d8c4df4971540a5aabb0ad7da8a5",
+      "operation_id": "Frontend_agents_v1_reorderSteps_patch"
+    },
+    "PATCH /api/agents/v1/{webshopUuid}/plans/{planId}/steps/{stepId}": {
+      "contract_sha256": "00a50779691dae58c407c3123e8fef55c6cb3fde87955d39f1e649e428a776ee",
+      "operation_id": "Frontend_agents_v1_updateStep_patch"
+    },
     "PATCH /api/buy-order/v1/order-moment/{webshopUUID}/update/{orderMomentUUID}": {
-      "contract_sha256": "f0e763e3bbd8c341215020f529ab49db7e0930246d30b3ed328b7654e3348892",
+      "contract_sha256": "eacff59b3036421faa0c2a256021ca1e66377d355aa8fe58aff170edf283ac31",
       "operation_id": "OrderMomentService_update"
     },
     "PATCH /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}": {
-      "contract_sha256": "74e448f68b1a3522082f1429427794d7803cb74ef0a084ca25be9998101740ab",
+      "contract_sha256": "1aa19bee12b9533a0e4b2bc33fd64dc27c79e9045c13e32661442d061cf2039c",
       "operation_id": "BuyOrderService_update"
     },
     "PATCH /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/lines": {
-      "contract_sha256": "b02a3924796ba983ed95baa4dc00b5782ca3e3b9d767987ee2982c6b105e00f1",
+      "contract_sha256": "0dc2169b1ec7f4edeb3bdcab192520d01050715fdf0767dcb90fe4284c95fea4",
       "operation_id": "BuyOrderService_multipleBuyOrderLinesUpdate"
     },
     "PATCH /api/buy-order/v2/{webshopUuid}/concept/{uuid}": {
-      "contract_sha256": "0f789891d64b38701671f5b7424596b850654b021ee6295501aca4ce21b3ff30",
+      "contract_sha256": "83a620d02e5d97ceb230213e35bb0e99a6e8e889c7abaa7178953e91ed2735cf",
       "operation_id": "BuyOrderConceptServiceV2_update"
     },
     "PATCH /api/buy-order/v2/{webshopUuid}/session/{uuid}": {
-      "contract_sha256": "3ce7f4f1f3902d4bab4117e50c0ac67bb97e3146464324a090d20cf875950126",
+      "contract_sha256": "a7eea615e0543239c2daab09f1056920ea898ede6e07e0a11b73ef23378dd243",
       "operation_id": "OrderEditorSessionServiceV2_update"
     },
+    "PATCH /api/email/v1/{webshopUuid}/email/template": {
+      "contract_sha256": "f6a7b4011ef7274f2913d3a3fbc7bab01b14b2f0e404e73063fa0220e516ac29",
+      "operation_id": "Frontend_emails_v1_replaceAccountTemplate_patch"
+    },
+    "PATCH /api/exports/v1/{webshopUUID}/export/{fileUUID}/rename": {
+      "contract_sha256": "d0bea0f1d7c87b39284589025d1872dff4fce7a62d1171600f0758134c709d95",
+      "operation_id": "Frontend_exportsGRPC_v1_renameExport_patch"
+    },
+    "PATCH /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources": {
+      "contract_sha256": "c408acd58bc54b2c2e964053ff6484890e183b8659940717962ca9d6a58937cd",
+      "operation_id": "Frontend_integrations_v1_updateLinkedSource_patch"
+    },
+    "PATCH /api/legacy/webshops/{webshopUUID}/emailtemplates/{emailTemplateId}": {
+      "contract_sha256": "ad79e5c8f53b4ad5805e708e4af2c917883c8c4683d601795713bf9277023a03",
+      "operation_id": "Frontend_webshopLegacy_v1_updateEmailTemplates_patch"
+    },
     "PATCH /api/products/v3/{webshopUuid}/product/{uuid}": {
-      "contract_sha256": "3ac68fbbd598c6bb7103cd954a0827ce9381a157fc1f2677c10a2a0f09f3e6f8",
+      "contract_sha256": "3b91bc1cd8e36b226000e5aa54ed620ddaecd4366f1483b5114eaed807197daf",
       "operation_id": "WebshopProductService_update"
     },
     "PATCH /api/products/v3/{webshopUuid}/products": {
-      "contract_sha256": "91c2dafe1f786492d0f8605600f08e0eae1168abc108f447966eca4e4744748e",
+      "contract_sha256": "f0f4e6c8d1876bb5dcf893f17c7330860c1247218d2bc51330995ec96169e12b",
       "operation_id": "WebshopProductService_multipleUpdate"
     },
     "PATCH /api/promotion/v1/{webshopUUID}/promotion/webshop-products": {
-      "contract_sha256": "5ebf11ad9fd8f05a06c08c03621eccbfb8a1c4d39be30dd263929825a3ef9b03",
+      "contract_sha256": "30bd4421bbdf0f58fed8462871f4312e51cf6c01e8b7b2d34011bcdbef255ca9",
       "operation_id": "PromotionService_updatePromotionWebshopProducts"
     },
     "PATCH /api/promotion/v2/promotion/{uuid}": {
-      "contract_sha256": "2e7a64d878434aaacf949dcfc3f21565247e3f9b7e44c606208284c5f0de1876",
+      "contract_sha256": "adb264615c9c3f8cb1cda850d2e3e91baff43e9ea0a8ab441939116ae759e158",
       "operation_id": "PromotionServiceV2_update"
     },
     "PATCH /api/promotion/v2/promotions": {
-      "contract_sha256": "1b3b2d99ccddf9167f9853941ec5bd9a545d385a40f43d6f182cd50a3860f472",
+      "contract_sha256": "db9cdb8459fc663520c410366c9eaef88d8b2464a70314756e5baf4e13ff9a2d",
       "operation_id": "PromotionServiceV2_updatePromotions"
     },
     "PATCH /api/supply/v1/supplier/product/uuid/{supplierProductUUID}": {
-      "contract_sha256": "ba6c3f7b370c3f12426e63c4fd75908f707e7a21dc6d43b3ebd1f2463e20ff49",
+      "contract_sha256": "ca608fbc660d357216cb1699ae5e6bea24679a68faf814311f5d469836d10f64",
       "operation_id": "SupplierProductService_updateUsingUUID"
     },
     "PATCH /api/supply/v1/{webshopUuid}/supplier/{uuid}": {
-      "contract_sha256": "3dac5af475b0aa65e0883f2f08080797e4a8398771f6440b39d89f160dd7ced3",
+      "contract_sha256": "a4ca64f8a9d798a01c0c400bd7ae99302407a816e8143058e49f8b2cf369cd56",
       "operation_id": "SupplierService_update"
     },
     "PATCH /api/supply/v1/{webshopUuid}/suppliers": {
-      "contract_sha256": "a37ce341db1e3d2ed3ecb1c443fcb867755492953c03db452e031b60b9d3ee62",
+      "contract_sha256": "4d774d506459835bd07b303aaefabfd5a6c16e301933ddf1dc3f445e916e80bb",
       "operation_id": "SupplierService_updateMultiple"
     },
     "PATCH /api/supply/v2/{webshopUuid}/supplier-products/update": {
-      "contract_sha256": "ec85d2309d6200f47da2b73397a6c4c540c64da1fee467449ef6a0dbca4009ad",
+      "contract_sha256": "39848a04acde1c88e4ce5c1bf2ebddc902fa9689f019c5f391dc0ee01783d486",
       "operation_id": "SupplierProductService_batchUpdateSupplierProducts"
     },
+    "PATCH /api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/review": {
+      "contract_sha256": "1e20ff56a9cb1727b4add0e7dd987e30343e9849494c225bf61b34b0443551a4",
+      "operation_id": "Frontend_invoiceMatching_v1_review_patch"
+    },
     "PATCH /api/webshop/v1/webshop/{webshopUuid}/advanced-categorization": {
-      "contract_sha256": "525f6b968682333f917585e5cfa9cfa7c6384588deb8e83df01c3f4262e2bbb1",
+      "contract_sha256": "322202756bffc79e183f934c376e1186bbe71192885c863e66d2f79967fe28c8",
       "operation_id": "WebshopService_updateAdvancedCategorization"
     },
     "PATCH /api/webshop/v1/{webshopUuid}/account/{accountUuid}": {
-      "contract_sha256": "47dbbb45d67fe03b1918081acc9f4e5b00e889b7c37af6b277546f8dd5ff00e6",
+      "contract_sha256": "09937a58e2bfa48e91cb115c10191b127e5eae31e36c871d7e94127a61061cb6",
       "operation_id": "AccountWebshopService_update"
     },
     "POST /api/account/v2/account/search": {
-      "contract_sha256": "14a1ab7c84f0be155b062fc9bc6f17937fdb1aa1388e7b4fec601bec231a1c00",
+      "contract_sha256": "fb143bb9eb514ae0d5f1e25ce57b461e5e9019c2f0b0811b3afc83c115ae8d6e",
       "operation_id": "AccountService_findOneByEmail"
     },
     "POST /api/account/v2/hubspot/visitor-token": {
-      "contract_sha256": "c890d00d6f2ae249ceda8ac996a4eed18e326bf19a9927671d22739d2a26778b",
+      "contract_sha256": "8919fcbc5339cdb348bf86a95aaa270b74c02aa9296208bf989eb2fb6a1cf7ce",
       "operation_id": "HubspotService_GenerateVisitorToken"
     },
+    "POST /api/account/v2/{accountUuid}/intercom/messenger/token": {
+      "contract_sha256": "b1879ca3e33434247f2bc65dd6d6666313cf69136e7869551278c9cf8afd36aa",
+      "operation_id": "IntercomService_generateToken"
+    },
     "POST /api/account/v2/{webshopUuid}/account/{uuid}/roles/assign": {
-      "contract_sha256": "f20b890ff7295becbd4dac0d7ecefbae388a18e986fec99556cc809a70887538",
+      "contract_sha256": "1d5d0ea18a1077988b5ad174d0609d0e4bd7253c256c875358c2efb9f15486fb",
       "operation_id": "AccountService_assignAccountRoles"
     },
     "POST /api/account/v2/{webshopUuid}/accounts": {
-      "contract_sha256": "3bb78e54d2fef09e2016c44eb1b719e257af85bb73a5a7308274aeb25258067d",
+      "contract_sha256": "03d632e6c93a3012976d2e8313ad431b04b9279c4034e271c4b783f3201c15c8",
       "operation_id": "AccountService_findAllWebshopAccounts"
     },
+    "POST /api/agents/v1/{webshopUuid}/chat/stream": {
+      "contract_sha256": "a77eb6648a2b3b4a7f8209d48ee203a7f4c45ae854d127ff8e881118a4dd3bc0",
+      "operation_id": "Frontend_agents_v1_chatStream_post"
+    },
+    "POST /api/agents/v1/{webshopUuid}/feedback": {
+      "contract_sha256": "340151749b0613ba0261b4ffbbdf2889573063f710c568c215f7e3150535400f",
+      "operation_id": "Frontend_agents_v1_feedback_post"
+    },
+    "POST /api/agents/v1/{webshopUuid}/plans/{planId}/steps": {
+      "contract_sha256": "9440f8c12b1e12740c086e5eb50dd7e0ae2360b41a34f6ca2d8a7fad2d179c60",
+      "operation_id": "Frontend_agents_v1_addStep_post"
+    },
     "POST /api/assembly-order/v1/{webshopUuid}/assembly-product/{uuid}/units": {
-      "contract_sha256": "936846c6633a640dac6d686f99f8b127fa79c63d860da0adb2bbd4399d51f9cd",
+      "contract_sha256": "d7891bbb64a24883a5fb588f681fc028751d5ad9ac28432eacfec064116fb791",
       "operation_id": "AssemblyOrderFilteringService_findAssemblyProductUnits"
     },
     "POST /api/billing/v2/{webshopUuid}/portal-session": {
-      "contract_sha256": "01fd52a1402e5f4f9e3a96059abb0a30a3cad4c7298acefd03e17fb571ba0227",
+      "contract_sha256": "8f959b2fd005c80459655cb1088e780eb5531033eb376d68b21b7629bdb6ac30",
       "operation_id": "BillingService_GeneratePortalAccessToken"
     },
+    "POST /api/buy-order/v1/{webshopUUID}/export/{buyOrderUUID}": {
+      "contract_sha256": "5590e856096d44b83e4e293f74385b297394edab18b982fc55453f789eebdad2",
+      "operation_id": "Frontend_buyOrderConceptsRest_v1_exportOrder_post"
+    },
+    "POST /api/buy-order/v1/{webshopUUID}/export/{buyOrderUUID}/undelivered": {
+      "contract_sha256": "97c1db2b9658549c96ef21196a13d1568e15d1b63c89135b0d13f2f5bc883185",
+      "operation_id": "Frontend_buyOrderConceptsRest_v1_exportOrderUndelivered_post"
+    },
     "POST /api/buy-order/v1/{webshopUUID}/order-moment/{supplierUUID}/re-plan": {
-      "contract_sha256": "894880c980d6b6d8cd10a94a27941f236e133e2bff8ef339757403eae216e6bd",
+      "contract_sha256": "59adfcac9581613bee82357c620649756783f7d0127f62e5888f146d91a39891",
       "operation_id": "OrderMomentService_userManualReplanAgenda"
     },
     "POST /api/buy-order/v2/{webshopUuid}/buy-order/delivery/overviews": {
-      "contract_sha256": "e668c743e7c681e90b039c9523357a60134b84ce04e4dfcf6f928f8a02ef4f12",
+      "contract_sha256": "de081fc0a1a58e05c40f176e32c4376d441901674ff6b2957b410ef7845348c5",
       "operation_id": "DeliveryServiceV2_findDeliveryOverviews"
     },
     "POST /api/buy-order/v2/{webshopUuid}/buy-order/delivery/overviews/compact": {
-      "contract_sha256": "0fa623e855b6dd18f8f842f1e96d353f8286e21489751be24031c9840a8342e6",
+      "contract_sha256": "72df5cbdd5c1405d106bbffe821f0d26cac01d4e8e03b386429832cb0b077160",
       "operation_id": "DeliveryServiceV2_findCompactDeliveryOverviews"
     },
     "POST /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/buy-order-line": {
-      "contract_sha256": "99993f47d7f11b9803c01f136979c2d5480bddb93b27162f4f43974c8a79cd64",
+      "contract_sha256": "11c1948c90e3fd60b37d723bd659f9b7a6f1e898e2525e318b52fbba931246d3",
       "operation_id": "BuyOrderService_createBuyOrderLine"
     },
     "POST /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/buy-order-lines/delete": {
-      "contract_sha256": "f02f93906d05e9c17a5d188d6ea850d60bf39e35e487988ce8847e8135292b71",
+      "contract_sha256": "7bd90f9af8e200d27fdf305f283048a4c286876ebb7c396c9a493fb3a27a0f8d",
       "operation_id": "BuyOrderService_deleteBuyOrderLines"
     },
     "POST /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/email/send": {
-      "contract_sha256": "95ae969e0dd39f81e01dca026d47199fa762ef541d412d26ab9a4934c3b1b19b",
+      "contract_sha256": "a63da7099edc8c255fb923eb7a1eac49513e79e52ae6ab1fc9210ba966a89aa8",
       "operation_id": "BuyOrderService_sendBuyOrderEmail"
     },
     "POST /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/webshop-products/unassociated": {
-      "contract_sha256": "1a0ab3818f766ec527b5dab2efee9b4aeb42b3684212b7a27a3471bc8b9dcfd8",
+      "contract_sha256": "52b7824f70e84633d7e209b1bd6a3bacc23c886811cfa15a15795d6293811ca1",
       "operation_id": "BuyOrderService_findProductsNotInOrder"
     },
     "POST /api/buy-order/v2/{webshopUuid}/concept": {
-      "contract_sha256": "972b205253adb3c14598a43975e3f62f31c5796b9c22ebf1140739bb1406a53e",
+      "contract_sha256": "3e0210e984804d2be154de54c5e3b61d894907f73197cc213fd9bcaa77a9c437",
       "operation_id": "BuyOrderConceptServiceV2_create"
     },
     "POST /api/buy-order/v2/{webshopUuid}/concept/overviews": {
-      "contract_sha256": "5925fd4ac7a5fd4d83a7eea8124e1a8577daa88763a88de7840b63cd696685f6",
+      "contract_sha256": "eb7ddf9f89fd526cf30c9dee2e25b397af4ee75dd5059811a7d53efa663f8b4b",
       "operation_id": "BuyOrderConceptServiceV2_findAllBuyOrderConceptOverviews"
     },
     "POST /api/buy-order/v2/{webshopUuid}/concept/overviews/compact": {
-      "contract_sha256": "cad622e7b55cbbf2659c27296c3ba470faad21a27b996a058d27855946119dbf",
+      "contract_sha256": "296b87699063b987ca5f09b13ff66cac4a61d38e0166cb054beb8e4132d7076e",
       "operation_id": "BuyOrderConceptServiceV2_findAllCompactBuyOrderConceptOverviews"
     },
     "POST /api/buy-order/v2/{webshopUuid}/concept/{uuid}/available/products": {
-      "contract_sha256": "8860db440461b94a776f36304bd67caaf8292d72957d8f7f5532e782eb650196",
+      "contract_sha256": "b50c76981d3e14b3a7dece9371d440c7332a841cd27813bdad7f1ab2eece9984",
       "operation_id": "BuyOrderConceptServiceV2_findConceptOrderAvailableProducts"
     },
     "POST /api/buy-order/v2/{webshopUuid}/concept/{uuid}/lines": {
-      "contract_sha256": "e7199600261e9fe44e8c49e4d662dbcd002477abeca904fc7f9c751aaff69858",
+      "contract_sha256": "8edab46c325918de81f4a6fb7a29cdef4177075cce58efa9e60747eb31af8fd9",
       "operation_id": "BuyOrderConceptServiceV2_findConceptOrderLines"
     },
     "POST /api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}": {
-      "contract_sha256": "21eef9445e6bab133cdb9e8ba9f2bec927721e13b576bfec58c7cb3fa5212524",
+      "contract_sha256": "844fbc25a159715bec748b47bdbab9ee7441ff670ddc6519bc9251969665b9c1",
       "operation_id": "DeliveryServiceV2_saveDeliveries"
     },
     "POST /api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/complete": {
-      "contract_sha256": "47d349e7b4711bcebd77872fe3d12e77beb6fc6ff8de14533a144ad37f3e2259",
+      "contract_sha256": "d2446cb1a198849c70359a2c1b5c3a5fe446e39fa67d90dc24584e04486c5b09",
       "operation_id": "DeliveryServiceV2_saveAndCompleteOrder"
     },
     "POST /api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/delivered": {
-      "contract_sha256": "99fa08cba9cab2f1ec98c478f73e92143191ccfa235c2546b9d16b3fe213a7f0",
+      "contract_sha256": "652dcae78f5b9aa76d4069530632b0cf02b9e73429027a3aebbec9cfca7144fa",
       "operation_id": "DeliveryServiceV2_findDeliveredBuyOrderLines"
     },
     "POST /api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/undelivered": {
-      "contract_sha256": "e9acdfa5e4743639e544d6692be382568a2bcf48830d2f4fdc46e1f77fe4f4c3",
+      "contract_sha256": "fdbf1a0610862de0a35f654e48fb9976728e1dcb74dc4db9a0c3e0151668b254",
       "operation_id": "DeliveryServiceV2_findUndeliveredBuyOrderLines"
     },
     "POST /api/buy-order/v2/{webshopUuid}/delivery/webshop-product/{webshopProductUuid}/overviews": {
-      "contract_sha256": "21308267f774a1694edb6754ac8a979e969b12fad5b9eca34e8b1a3553e22c3a",
+      "contract_sha256": "d5c706d65741f8cfe835d6639dc4e780f1514006b86afb64bffca0f83057391b",
       "operation_id": "DeliveryServiceV2_findProductDeliveryOverviews"
     },
     "POST /api/buy-order/v2/{webshopUuid}/proposed/overviews": {
-      "contract_sha256": "23e7de7329592a05bc2d874a5b6c337abdac936627da5059f7a4f0b28dfe339c",
+      "contract_sha256": "96f9c8d4beb353e35c788c0cfd29a57b6708a06daed6f13bb372a5489917a711",
       "operation_id": "ProposedBuyOrderServiceV2_findAllProposedBuyOrdersOverviews"
     },
     "POST /api/buy-order/v2/{webshopUuid}/proposed/overviews/compact": {
-      "contract_sha256": "e35c5a9a15fd9309ea51810665a6a1ad320b58d52eb604757086ac87e3f0483e",
+      "contract_sha256": "97bb165a8dc1817f9df8ea9b198d869892fd286228fc9332aee0014c61caff65",
       "operation_id": "ProposedBuyOrderServiceV2_findAllCompactProposedOrdersOverviews"
     },
     "POST /api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/available/products": {
-      "contract_sha256": "13eaae9a47222fd0fbe1115ec7a333e106bf9dc891ac76838219c80bd4130e69",
+      "contract_sha256": "29cd2cba5ba67a55acf382e5ae5e68e074c5a1da45c7f185f86a5def89f1128f",
       "operation_id": "ProposedBuyOrderServiceV2_findProposedBuyOrderAvailableProducts"
     },
     "POST /api/buy-order/v2/{webshopUuid}/proposed/{supplierUuid}/lines": {
-      "contract_sha256": "0307b28602a7eeadb78e7cfcc94680ea92ba06445e91fb817718042d822f15e3",
+      "contract_sha256": "491fa0411cd36bf70093b707ea79828fb9d584a32aa1c17c2470ed5a8edf47db",
       "operation_id": "ProposedBuyOrderServiceV2_findProposedBuyOrderLines"
     },
     "POST /api/buy-order/v2/{webshopUuid}/purchase/{buyOrderConceptUuid}/manual": {
-      "contract_sha256": "6bd893c3099bfba987024301983a8ef5f7896f0310e629f6fe4857adb5db61b2",
+      "contract_sha256": "6a3357949bf1800bccf10b03eca9a8e8b5ad0f5f6d28b3d2c47a0fdad177d1d2",
       "operation_id": "PurchaseServiceV2_buyManual"
     },
     "POST /api/buy-order/v2/{webshopUuid}/purchase/{buyOrderConceptUuid}/order/{orderMomentUuid}": {
-      "contract_sha256": "096ce4703f4e6ee684c0d65e0904559ff60cfd558b31e2b852633b3027d0de5c",
+      "contract_sha256": "8002cce0bbbdce17d9cf3aa8774a186146300648cae3a48e65b1a0f0c1235c98",
       "operation_id": "PurchaseServiceV2_placeOrder"
     },
     "POST /api/buy-order/v2/{webshopUuid}/purchase/{buyOrderConceptUuid}/plan": {
-      "contract_sha256": "8602548224448c3e2dbd0284c3053c46bae01660c2b86078bc96f287ec0bbbc9",
+      "contract_sha256": "cd7e5b5de5b0bb0bf49129ccc732035071f0c90f82ab73d19beafe3601400236",
       "operation_id": "PurchaseServiceV2_buyAndPlan"
     },
     "POST /api/buy-order/v2/{webshopUuid}/session/generate": {
-      "contract_sha256": "61e7f3afcba222ddec74d67847d05452b6e715c632ae9be85e31d4582fd81cbb",
+      "contract_sha256": "10e78f25408610bb4f2e3abaeef56dd2fb66ad131c24933bc0bc1e818a84e5fb",
       "operation_id": "OrderEditorSessionServiceV2_generateSession"
     },
     "POST /api/buy-order/v2/{webshopUuid}/supplier/{supplierUuid}/products/available": {
-      "contract_sha256": "42b79ad36d57757d1407b0731f17d0d879c69ae13cd3297cca2ecc0081abc8de",
+      "contract_sha256": "4163bbcfc42b28fc8d4bb2017101eccf8400190ef611780037bf223807972524",
       "operation_id": "ManualOrderServiceV2_findAvailableProducts"
     },
     "POST /api/buy-order/v2/{webshopUuid}/supplier/{supplierUuid}/products/session/{sessionUuid}": {
-      "contract_sha256": "a2a7c8b6ef969ba27f2e866debd746154778e89ac0d00bb5c11d5652d210afe7",
+      "contract_sha256": "3344cf8e75e43a5b10699b794b5a01d25841c74e2fa911ab8c2d92e7eb523803",
       "operation_id": "ManualOrderServiceV2_findManualOrderSessionProducts"
     },
     "POST /api/buy-order/v2/{webshopUuid}/webshop-product/{webshopProductUuid}/time-dependent/incoming-stock/details": {
-      "contract_sha256": "41f4a1a62ddf9919e859c63e960bf09c228dc4ad78dd60b933fbc9d6d450defe",
+      "contract_sha256": "9312e5727bc841ea624c8c3801b6144d6537c3de94e52af99920137a310d7147",
       "operation_id": "ProposedBuyOrderServiceV2_findTimeDependentIncomingStockDetails"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/concept/{uuid}/available/products": {
-      "contract_sha256": "b23546f5aeadc84a4695376bcd1bc75da06ac3ec16201f2440fa25c1f66bcc2d",
+      "contract_sha256": "9ea2a331958785f375985cfa1f1a7a131c00eb5440cb6a668119435a0ecaf61e",
       "operation_id": "ComposedAssemblyOrderService_findConceptAssemblyAvailableProducts"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/concept/{uuid}/lines": {
-      "contract_sha256": "005711de8277b886b6b4d1a32b818aa65423cb8ea4f4be4a938bed0a8992aa59",
+      "contract_sha256": "64d269d605f7b2bc4754203c16c94614d99935c3c873b2e708f2b010617f4c1d",
       "operation_id": "ComposedAssemblyOrderService_findConceptAssemblyOrderLines"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/delivered": {
-      "contract_sha256": "6659e9be58413f21fbf753ad41bd8a5374228689109d6195aaf191c87037dee7",
+      "contract_sha256": "6307d1f6f29586d0a2d5c4ab7d1ee78b2cc63d74269382886396743c5ea41b96",
       "operation_id": "ComposedAssemblyOrderService_findDeliveryAssemblyOrderLines"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/undelivered": {
-      "contract_sha256": "2e05dbac1385528ad4c4df305c3a226781826e25e80cc1094f6d4850a51016c4",
+      "contract_sha256": "c7805d243a744c0c94471ac3f8de77c6b1755a2ecc391167097e7d90be5b12a1",
       "operation_id": "ComposedAssemblyOrderService_findUndeliveredAssemblyOrderLines"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/proposed/{supplierUuid}/available/products": {
-      "contract_sha256": "d29b0226d7f39975038554caf6c5add61c93b99489a1227f8b53895fd4358b06",
+      "contract_sha256": "dc1bef7c734f03b98400f8cd1d393226ff4072bb51a0653b3070ecd376e6eae2",
       "operation_id": "ComposedAssemblyOrderService_findProposedAssemblyAvailableProducts"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/proposed/{supplierUuid}/lines": {
-      "contract_sha256": "fc1fafaef731f8c524c8687fefa9dfd630f5f70b1f003aa3d4568b6f00a7fc58",
+      "contract_sha256": "12a39c17d09b317ddb1c5853a91f6cec2da0632f6981560b08928b8330e4b484",
       "operation_id": "ComposedAssemblyOrderService_findProposedAssemblyOrderLines"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/supplier/{supplierUuid}/products/available": {
-      "contract_sha256": "167ad6e7e5987bf4114f585ee300bfbc673e85f7c8bd24f8f641b0e590c8ea7a",
+      "contract_sha256": "f71767aeaaaa462a86f11f0f3e7888dacc24376caa035fb7027be2f03a973b2b",
       "operation_id": "ComposedAssemblyOrderService_findManualAssemblyAvailableProducts"
     },
     "POST /api/composed-assembly-order/v1/{webshopUuid}/supplier/{supplierUuid}/products/session/{sessionUuid}": {
-      "contract_sha256": "b2862f437f076eaa95796b2281e46e12c1454caac43ba70fe50d24d6093dee9e",
+      "contract_sha256": "bdba8236091114c5a8dfe7703b0a4eb3f2856faa95a6c83a0f3acafe68a96795",
       "operation_id": "ComposedAssemblyOrderService_findManualAssemblyOrderSessionProducts"
     },
+    "POST /api/email/v1/email/send": {
+      "contract_sha256": "ab19c090b54c2b682d1a8da63e3fda009b864d7a4f34af6da4136d94e64d3b54",
+      "operation_id": "Frontend_emails_v1_sendEmail_post"
+    },
     "POST /api/embeddable/v1/{webshopUuid}/embeddable/{embeddableId}/security-token": {
-      "contract_sha256": "bf7208099c113a05c64673d2a006cb3e903ac4340d2287ebeb02d34c11933572",
+      "contract_sha256": "edda78bb0f432a3ec9e783d4c0960d2f5de49ce4aa83b38cba45ebd2d41dbdf4",
       "operation_id": "EmbeddableService_generateSecurityContext"
     },
+    "POST /api/hotglue/v1/hotglue/tenants/{tenant}/{webshopUuid}/config/api": {
+      "contract_sha256": "401085c8552d637eeb1ff2bc2c5e9b148c5c1e69d9e1be09c8af3a5ad00b5637",
+      "operation_id": "Frontend_integrations_v1_createOptiplyAPIAccess_post"
+    },
+    "POST /api/hotglue/v1/hotglue/tenants/{tenant}/{webshopUuid}/config/imports": {
+      "contract_sha256": "6b3503e866f26a7892b7fa5487f4aebff801977b873e26bb15329dba63c5b422",
+      "operation_id": "Frontend_integrations_v1_createOptiplyImportsAccess_post"
+    },
+    "POST /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources": {
+      "contract_sha256": "9d8da36ba2cc1a9930fd2a77c8840e560f3c7dccd3c27dc3750cc8ae768543e8",
+      "operation_id": "Frontend_integrations_v1_createLinkedSource_post"
+    },
+    "POST /api/hotglue/v1/hotglue/{webshopUuid}/files/{flowId}/{tenant}/upload/{taps}": {
+      "contract_sha256": "d9aa0a9551f57dcbc5ea78d18d243976fb80f1ad0b82543cecc3a3738c7e19a7",
+      "operation_id": "Frontend_integrations_v1_uploadFile_post"
+    },
+    "POST /api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/trigger": {
+      "contract_sha256": "a12bcffeb3577860530ac8e423aeb41ed391ed1048c2a529790f487414f8ddee",
+      "operation_id": "Frontend_integrations_v1_triggerJobs_post"
+    },
+    "POST /api/import/v1/{webshopUUID}/import/use-csv/supplier": {
+      "contract_sha256": "aea81457bd2594f9ae7a905fc486d897249bfee7348102653e68c3845b66528a",
+      "operation_id": "Frontend_imports_v1_uploadSuppliers_post"
+    },
+    "POST /api/import/v1/{webshopUUID}/import/use-csv/webshop-product": {
+      "contract_sha256": "6564050962d64b33df228ef887eb729e1ad889a2f1b858b6bedb837295706871",
+      "operation_id": "Frontend_imports_v1_upload_post"
+    },
+    "POST /api/import/v1/{webshopUuid}/import/{uuid}/retry": {
+      "contract_sha256": "5d060f23ae30b65860b21527b9f305bc60cb19a636f5870d72c1656fd141772a",
+      "operation_id": "ImportService_retry"
+    },
+    "POST /api/import/v1/{webshopUuid}/imports": {
+      "contract_sha256": "642ff61103aa44827aa41fe7731f059d11000e6bfbf1b21ade18370f57dea954",
+      "operation_id": "ImportService_findAll"
+    },
+    "POST /api/legacy/webshops/{webshopUUID}/emailtemplates": {
+      "contract_sha256": "de16908caa31fd748e479ea368750976a095c657894ac3d87f4c24d273f011c9",
+      "operation_id": "Frontend_webshopLegacy_v1_saveEmailTemplates_post"
+    },
+    "POST /api/legacy/webshops/{webshopUUID}/integrations/create/{coupling}": {
+      "contract_sha256": "77a1f95de87bf7790a2fc6ca7dc6fd86a565b8417cf24f4410f161c37890078a",
+      "operation_id": "Frontend_optiplyIntegrations_v1_createLinkedSource_post"
+    },
+    "POST /api/product-import/v1/{webshopUuid}/import/{uuid}/errors": {
+      "contract_sha256": "1b63d037f86fe00ba5dfb72b8a4d4c0d89a47c997c2b3fce0e89423350644bf5",
+      "operation_id": "WebshopProductImportService_fetchErrorLines"
+    },
+    "POST /api/product/v3/{webshopUuid}/export/products": {
+      "contract_sha256": "d90be30e49f70e72e5a963ddafe961a9603ec70fc04723931f48accadb47272c",
+      "operation_id": "Frontend_products_v3_exports_export_post"
+    },
+    "POST /api/product/v3/{webshopUuid}/export/promotions/{promotionUuid}/products": {
+      "contract_sha256": "4c62566ff8ab46795a496b3c7a5b56de64135c0bb11af767080bd7a1a89a41ad",
+      "operation_id": "Frontend_products_v3_exports_exportPromotionProducts_post"
+    },
     "POST /api/products/v3/{webshopUuid}/product/{uuid}/available/predecessors": {
-      "contract_sha256": "04e75e73c3b199a88c9387430316d3efea37b49fd7bb58a9fb2ea0268dda9c9a",
+      "contract_sha256": "277690a39a9ae6580720625b45e16f3266ef9aae2fecbdb261160a6dbcece41e",
       "operation_id": "WebshopProductService_findProductAvailablePredecessors"
     },
     "POST /api/products/v3/{webshopUuid}/product/{uuid}/compositions/composed": {
-      "contract_sha256": "d72749111d86fbaaf19182cc031a8d21a1753a566aeddb3e141c6d8d1082b429",
+      "contract_sha256": "8f23c905fe0d7de0ded76084bae461dcacd4848c8276ba5d1771626ca7355d9a",
       "operation_id": "WebshopProductService_findAllComposedProducts"
     },
     "POST /api/products/v3/{webshopUuid}/product/{uuid}/compositions/parts": {
-      "contract_sha256": "9942812408ef882e8b25a7b651c8698b5a6104143f31a0d76b6eb675f8e90d37",
+      "contract_sha256": "7e8212651db580babffe46a1c0f7d5e375585212c3cf7bed4cfb2ce5df4a6072",
       "operation_id": "WebshopProductService_findAllPartProducts"
     },
     "POST /api/products/v3/{webshopUuid}/products": {
-      "contract_sha256": "cba8774ab8857b4e76666866b4b7f2e8050510a23b4ef0830d3955cf9cc1eaa9",
+      "contract_sha256": "0af78614a3f4fd372e10863fe1f72785a209f64c8e08ae19bea0ede2d50148f4",
       "operation_id": "WebshopProductService_findAll"
     },
     "POST /api/products/v3/{webshopUuid}/products/count": {
-      "contract_sha256": "0a3b5b82843069703e5d441ec3196ad8de312558c34ebca9eb0d9f1cedd770eb",
+      "contract_sha256": "0a1db8eac798472e79cdcc3636cbf1a8301a9e70961a565e0377c389c3d8d26c",
       "operation_id": "WebshopProductService_findProductsCount"
     },
     "POST /api/products/v3/{webshopUuid}/promotion/{promotionUuid}/products": {
-      "contract_sha256": "494ac0cb0141041a4b9b0f09dd93db9c64588e9c027f75d647bf89f91f8db837",
+      "contract_sha256": "d0ebd70156e074ce31b1f9115b062201ec165b3924e24d6e6ccd43d55e4d2624",
       "operation_id": "WebshopProductService_findAllPromotionProducts"
     },
     "POST /api/products/v3/{webshopUuid}/promotion/{promotionUuid}/products/disconnected": {
-      "contract_sha256": "fc7fe01048a2048f3ef1d05bf1c793a4b671e6a88149ff5a4d6c59040d2a70ad",
+      "contract_sha256": "51347c47c30012b1505969ee7840cd44691a87ee9d5fa519344c343b1bf73b30",
       "operation_id": "WebshopProductService_findDisconnectedProductsInPromotion"
     },
     "POST /api/promotion/v1/promotion/{uuid}/webshop-products": {
-      "contract_sha256": "42a57b20d00bea8ad8b2ae0a5564f04453f8ab12f9037f2010e116b72946cd54",
+      "contract_sha256": "98cbac38c843c39927251ca0739bb07105fbb851b5b664a69da65b24d87ffd0a",
       "operation_id": "PromotionService_updateWebshopProducts"
     },
     "POST /api/promotion/v1/promotions/delete": {
-      "contract_sha256": "d4b3bba311822ffd92fe194e21d697cc8dd89431dae4b768c631a8ac5097651b",
+      "contract_sha256": "af4aa9dbade9e48a498fb6d4a6be2850b0bf2ebdab33c630f33e0816f1f6d8ae",
       "operation_id": "PromotionService_deletePromotions"
     },
+    "POST /api/promotion/v1/{webshopUUID}/export/promotions": {
+      "contract_sha256": "cdd8afc2b7a96a38677e2ac3d8a6919b0121fadd9c2207f0ddd7396f04be2f21",
+      "operation_id": "Frontend_promotions_v1_exportPromotions_post"
+    },
+    "POST /api/promotion/v1/{webshopUUID}/export/promotions/webshop-product/{webshopProductUUID}": {
+      "contract_sha256": "9e4ae5fb301b1250f9e68ed4bca2baf83833dd4af2cea78444661633021f6f6d",
+      "operation_id": "Frontend_promotions_v1_exportProductPromotions_post"
+    },
     "POST /api/promotion/v1/{webshopUUID}/promotion/webshop-products": {
-      "contract_sha256": "bbcfef0b53c064ff27b456b3a4f01b325520f0b2379682a8def1c8055a604046",
+      "contract_sha256": "d29431f307600c0df69f36842063ad7ff792e635ab8b54d01482abecff5fd1ea",
       "operation_id": "PromotionService_createPromotionWebshopProducts"
     },
     "POST /api/promotion/v2/promotion": {
-      "contract_sha256": "74b68566acef3025b9e96e63f19a86bae387f198324a4de9f74d18ac32a99da2",
+      "contract_sha256": "9e331d72717398068460bc771fbc2d3ce89d9fe71929e8d8fa541ebcf2a837e5",
       "operation_id": "PromotionServiceV2_create"
     },
     "POST /api/promotion/v2/{webshopUuid}/promotions": {
-      "contract_sha256": "7db00c999481b6b5947c3a5490a2a844186982a2dbb62b2f9e8470622ce7f62f",
+      "contract_sha256": "d01ba022d8430b5da9bd2dfb299c1a12419383194e5a926b7a5b3d5e93d8173f",
       "operation_id": "PromotionServiceV2_findAll"
     },
     "POST /api/promotion/v2/{webshopUuid}/promotions/webshop-product/{uuid}": {
-      "contract_sha256": "3aca5047a4a2a809247062d3ddaff7c9289881031f37a593552af3857a9ff7d2",
+      "contract_sha256": "aca99ab3c6350d6ce5ef30e916ce460cd20eb2646c918388fbba9f5393aa4d44",
       "operation_id": "PromotionServiceV2_findAllWebshopProductPromotions"
     },
     "POST /api/promotion/v2/{webshopUuid}/webshop-product/{uuid}/promotions/unassociated": {
-      "contract_sha256": "4e64fd1401c8d0e2226a54e5deda4e00f482903014949b477c73f890e457beb9",
+      "contract_sha256": "adca5d722abca5b3062b2ca4b2afb49fb3f8911802719c2187e50f8f2b0ef043",
       "operation_id": "PromotionServiceV2_findAllWebshopProductUnassociatedPromotions"
     },
     "POST /api/simulator/v1/{webshopUuid}/simulator/category-classification/simulate": {
-      "contract_sha256": "0333bb19aa4494105ecde909eea43bc5a2b0cd4471f5f459a95bbc9b6baade0b",
+      "contract_sha256": "141f494461956375de710529bfa8f2deb8765400ec3783101bddd7fe648590f3",
       "operation_id": "WebshopSimulatorService_SimulateCategoryClassification"
     },
     "POST /api/simulator/v1/{webshopUuid}/simulator/desired-service-level/simulate": {
-      "contract_sha256": "db7f27830047bdcdf1d9935991b9150b70c6ed609294cdd8f1d2a9e9a0811845",
+      "contract_sha256": "54c95fd21b7d23841179ae0b3faf2e49b85e63fbf918211a0d30b677e39fa28a",
       "operation_id": "WebshopSimulatorService_SimulateDesiredServiceLevel"
     },
     "POST /api/simulator/v1/{webshopUuid}/simulator/{type}/bootstrap": {
-      "contract_sha256": "d354be26d4f8f34f1bc2f783ddf35a708d3e2254c2547a513b6f5ca0c9cebfba",
+      "contract_sha256": "723a03e7bccd3e40462c0daf84e5a44fe4324af0235ff3a536b3587c6fdb0d3c",
       "operation_id": "WebshopSimulatorService_BootstrapSimulator"
     },
+    "POST /api/supply-import/v1/{webshopUuid}/import/{uuid}/errors": {
+      "contract_sha256": "ab3e33963310dc221a47cd46632a54488e6c8b8ff33fdf28531fae1def2f90c6",
+      "operation_id": "SupplyImportService_fetchErrorLines"
+    },
     "POST /api/supply/v1/supplier/product": {
-      "contract_sha256": "85dae7b762a57a698fc0999c038d50a5b775ac1819f591fd7391d416078fc77f",
+      "contract_sha256": "a176d2407ba8ff1b4698f1fa6378af3b0c1a81ad3cbf3054a1f58bf46e361289",
       "operation_id": "SupplierProductService_create"
     },
     "POST /api/supply/v1/supplier/products": {
-      "contract_sha256": "2ba29623c687786de7b8861a9059adba78e43a6524e527260543ed3f03a862fb",
+      "contract_sha256": "9c1a52afe819bb02fcbf423fbddfc7463a8ee873146ba2c97f2da1f98d6483c6",
       "operation_id": "SupplierProductService_multipleUpdate"
     },
+    "POST /api/supply/v1/{webshopUUID}/export/supplier/{supplierUuid}/supplier-products/links": {
+      "contract_sha256": "4cd248c48d3537cb75e05894ece5937d5fc9f52b83ad3ac609e5f99f014db3d3",
+      "operation_id": "Frontend_supply_v1_exportSupplierProducts_post"
+    },
+    "POST /api/supply/v1/{webshopUUID}/export/supplierProductLinks/{webshopProductUUID}": {
+      "contract_sha256": "164f8193ca34b770c649927cc3be0e4a38461cee01ef7895b64dc2fc5b268646",
+      "operation_id": "Frontend_supply_v1_exportProductSuppliers_post"
+    },
+    "POST /api/supply/v1/{webshopUUID}/export/suppliers": {
+      "contract_sha256": "9f56c33fc2498b93747ced3dd1f466b0d3b8bdd210f4c20b69a1a60986b7ce3b",
+      "operation_id": "Frontend_supply_v1_exportSuppliers_post"
+    },
+    "POST /api/supply/v1/{webshopUuid}/export/supplierProducts": {
+      "contract_sha256": "b68a54c45fe15a3757db33a090df671713b575eae615e2183363956818adcd72",
+      "operation_id": "Frontend_supply_v1_exportSupplierProductsV2_post"
+    },
+    "POST /api/supply/v1/{webshopUuid}/supplier": {
+      "contract_sha256": "f523f6c792fba3a9a75eb08178c46a47815f310114dffaf84a5cf75b45b00b8c",
+      "operation_id": "Frontend_supplyGRPC_v1_createSupplier_post"
+    },
     "POST /api/supply/v2/{webshopUuid}/product/{webshopProductUuid}/supplier-products/links": {
-      "contract_sha256": "35e19e9c9bbb8bdb3a2e933c5501d95bf43b5e3ccaff29910d8a65fbebfbba8b",
+      "contract_sha256": "9c5cee6b8102a398caf71aa538aed42639b014f3d44de5ee1678219b36eff031",
       "operation_id": "SupplierProductService_findLinkedSupplierProducts"
     },
     "POST /api/supply/v2/{webshopUuid}/supplier": {
-      "contract_sha256": "ae0f2335f1cf66dcd4a27bad045ee2a2abe0f8cf34c8c64caa59bef795a94af0",
+      "contract_sha256": "137eb4a99ce231286b73a0fe7b4e12ec3129f78557eeaa64637e5717e04a60ef",
       "operation_id": "SupplierService_create"
     },
     "POST /api/supply/v2/{webshopUuid}/supplier-products": {
-      "contract_sha256": "db9883d51400a3178aae3d1bf3cbfa9d08700c830565f408e6b18dc3717e5b0a",
+      "contract_sha256": "5cd52c6573dec988cea6124ca87d047338bc2f01454ec1d0367541477e1e9b5d",
       "operation_id": "SupplierProductService_findAllSupplierProducts"
     },
     "POST /api/supply/v2/{webshopUuid}/supplier-products/create": {
-      "contract_sha256": "3051fd12d6c0621cdaa148138c2a692f93ddb352ffd6f3073ea2d1e7afef9309",
+      "contract_sha256": "c7cb3a55a8d869b82a2aa550193399b4ee5fc8fce61df8c07948b107ae02f566",
       "operation_id": "SupplierProductService_batchCreateSupplierProducts"
     },
     "POST /api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/associate/accounts": {
-      "contract_sha256": "ba5a0bac258d7bec3d4fa11173e87890194e9fce0a85eadf8b49a9509b8eff1e",
+      "contract_sha256": "c07173a70ebc4b16d58e144951eab1fc12e06eb51aac4fd0b756a2a50580ab6f",
       "operation_id": "SupplierService_findAssociatedAccounts"
     },
     "POST /api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/supplier-products/links": {
-      "contract_sha256": "b49a87f794c79f7fed64922ef4001e050923042a1017376d6c3ebdd4b228fa69",
+      "contract_sha256": "dc6322f239df8d52b4f8aedeec2d60ce725598b8a85e6b939f385521f5a6e3a6",
       "operation_id": "SupplierService_findSupplierLinkedSupplierProducts"
     },
     "POST /api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected": {
-      "contract_sha256": "a55d666c97ed473cb34a9f6268321d7611e94e0c5d78587180b3e3f4339bbbb7",
+      "contract_sha256": "04265815c2c02919bdd0d7303f44f9762fcd6be432f8489c1aeeffb0ba2340fc",
       "operation_id": "SupplierService_findDisconnectedWebshopProducts"
     },
     "POST /api/supply/v2/{webshopUuid}/suppliers": {
-      "contract_sha256": "b255eccc5879ee6e41f46415b1bb0882ffd0096caccc0880cf93798e6f8fecde",
+      "contract_sha256": "31d6cee61341b770c910f55b5684fb1a6c1ab4bd4ed8791201a557b4fe5365db",
       "operation_id": "SupplierService_findAll"
     },
     "POST /api/supply/v2/{webshopUuid}/suppliers/name": {
-      "contract_sha256": "dcb235c126aa34edc76309cf733f6d2816265d27910eb7ba8a12b7fbf7e1cb55",
+      "contract_sha256": "311e54ec1dbd089658397bb6f455fcae4891a47d124e29d74b509182c42425c4",
       "operation_id": "SupplierService_findAllSupplierNames"
     },
+    "POST /api/waymatch/v1/{webshopUuid}/api/v1/audit-discrepancies": {
+      "contract_sha256": "eaf86a7757322420f10264a4374fa417a58fca3c646cb30dd4296eb8d82f665e",
+      "operation_id": "Frontend_invoiceMatching_v1_auditDiscrepancies_post"
+    },
+    "POST /api/waymatch/v1/{webshopUuid}/api/v1/draft-email": {
+      "contract_sha256": "e55a0cd573ccfc4b34facf86dd2d517e8faaaa63a0d752a0abf958cc1155234d",
+      "operation_id": "Frontend_invoiceMatching_v1_draftEmail_post"
+    },
+    "POST /api/waymatch/v1/{webshopUuid}/api/v1/find-buy-orders": {
+      "contract_sha256": "9b526f1b04b90da160ebc35223ea548f8c9a43fd2b0619bbbadf20409197f6aa",
+      "operation_id": "Frontend_invoiceMatching_v1_findBuyOrders_post"
+    },
+    "POST /api/waymatch/v1/{webshopUuid}/api/v1/match": {
+      "contract_sha256": "4fc85bd3904ba14de47b49db5d158d5ef6e71227b578643bd5f44f4e08982c23",
+      "operation_id": "Frontend_invoiceMatching_v1_match_post"
+    },
+    "POST /api/waymatch/v1/{webshopUuid}/api/v1/match-async": {
+      "contract_sha256": "bae4d9ed6044f5123acecad3df0cc7b08d03154af30a711024e7335ebb15c411",
+      "operation_id": "Frontend_invoiceMatching_v1_matchAsync_post"
+    },
+    "POST /api/waymatch/v1/{webshopUuid}/api/v1/parse-invoice": {
+      "contract_sha256": "db62b2279c7cd123b58ec0e6d5a2e8ccf16f989d736e45647d00771195f3f931",
+      "operation_id": "Frontend_invoiceMatching_v1_parseInvoice_post"
+    },
+    "POST /api/waymatch/v1/{webshopUuid}/api/v1/parse-invoice-header": {
+      "contract_sha256": "94b26d2e9032819cffdf56a4d586d0f7d769a5298e30fe84028402fb0cc0898b",
+      "operation_id": "Frontend_invoiceMatching_v1_parseInvoiceHeader_post"
+    },
     "POST /api/webshop/v1/access-request": {
-      "contract_sha256": "43b377adca5a2a565512825ffbd596f2e2dcacca15b8b40762a8897bf0e61fac",
+      "contract_sha256": "b42b4422cdd52546226461b3b5f5e6449ef3017d170bdc8ac2fbd061b74ba7f5",
       "operation_id": "AccountWebshopService_requestWebshopAccess"
     },
+    "POST /api/webshop/v1/webshop/{webshopId}/settings": {
+      "contract_sha256": "fff0e1c40514dd13c6a23cbeae49d1fead765bf9bbde7773d8848bac0eacedf1",
+      "operation_id": "Frontend_webshop_v1_updateSettings_post"
+    },
+    "POST /api/webshop/v1/webshop/{webshopUUID}": {
+      "contract_sha256": "2456185caa71133763e41f8261edc8f7137595d947491e7e454e3db3aa3c4429",
+      "operation_id": "Frontend_webshop_v1_update_post"
+    },
     "POST /api/webshop/v1/webshops": {
-      "contract_sha256": "5580432ec140d51b014f8493e75e0c9fe96d2709fd6694e068a204ee31851203",
+      "contract_sha256": "7d86fbe795010ea449da5af6ce12ec9f2084b90fc3238c52b17b319e02e8ac90",
       "operation_id": "WebshopService_create"
     },
     "POST /api/webshop/v1/{webshopUuid}/access-status": {
-      "contract_sha256": "31468c656a89f0044ccffb02931a4301914e1dd35d02d9aa323314154e78f059",
+      "contract_sha256": "184f8aa6002cf0d1a2a4dec5f14ccd50f5189e4925e9f0d9a34dfbb5916a0a08",
       "operation_id": "AccountWebshopService_findAllInvitesAndRequests"
     },
     "POST /api/webshop/v1/{webshopUuid}/accounts": {
-      "contract_sha256": "85382e2d178c014876cceef102c7e45b289bcf6654f82a1beab96bdfb1929e72",
+      "contract_sha256": "343b4348eb904e859dec2d3b798cf4e17fbf7f251c66267b5dcf73531eeb77e2",
       "operation_id": "AccountWebshopService_associate"
     },
     "POST /api/webshop/v1/{webshopUuid}/accounts/invite": {
-      "contract_sha256": "cf33f3eb214bb02de53fd445971d99bab02bae27e77fe6eb056e2dabd7f70c23",
+      "contract_sha256": "37f34a3d03e65484855ce85f425bb882ece1c1e2a1eb8bb308bc639d1d34fe73",
       "operation_id": "AccountWebshopService_invite"
     },
     "POST /api/webshop/v1/{webshopUuid}/accounts/invite/delete": {
-      "contract_sha256": "086d72ba47ce74b3b2b0eedebdf015fd91152604ded6cd4e4e418cb5319c6f68",
+      "contract_sha256": "fa36f50f32af0b9f1467e4da0defeb41907fe5dc005632a59f3a8777ca458c5f",
       "operation_id": "AccountWebshopService_deleteInvite"
     },
     "PUT /api/account/v2/{webshopUuid}/persistence/settings": {
-      "contract_sha256": "bc10f091f1f7b20cb242e5dc713789613455981d0e159cdce27fb7a4a2e44dd4",
+      "contract_sha256": "ec002731b2d3f0f3c54d3dfea325481b86f3f2e950bb35dd5ba553ed0298277e",
       "operation_id": "AccountPersistenceSettingsService_ReplaceAccountPersistenceSettings"
     },
     "PUT /api/buy-order/v2/{webshopUuid}/buy-order/export-settings": {
-      "contract_sha256": "3c81bd6121361864e4d87eb40ed252c31d8393db661b698a67b517575635b788",
+      "contract_sha256": "0c18418c7e3bac20c5875c718fe01c22ad8d97ec3e07f13efc40b53116c3320d",
       "operation_id": "BuyOrderService_saveExportSettings"
     },
     "PUT /api/buy-order/v2/{webshopUuid}/buy-order/{buyOrderUuid}/invoice-match": {
-      "contract_sha256": "6d6ac009f52deb727502f4511e16c7b959248c784249bc02087cc1adfe69f76d",
+      "contract_sha256": "8a5cbd7a7661b5ca52a76889d8237fd9b830f9b89ff63ee8b40e13219083a4e9",
       "operation_id": "BuyOrderService_replaceBuyOrderInvoiceMatch"
     },
+    "PUT /api/email/v1/{webshopUuid}/email/account/template": {
+      "contract_sha256": "a74e0c77dca654a4a6ff1314dc3a37998f2632d0afa394de2983f7a069c3bbb9",
+      "operation_id": "Frontend_emails_v1_createOrReplaceAccountTemplate_put"
+    },
+    "PUT /api/email/v1/{webshopUuid}/email/supplier/{supplierUuid}/template": {
+      "contract_sha256": "2348dea0fee56d9efd8d63e06f68073bf3d959c94d7223d383a6dbd8bc8a87e2",
+      "operation_id": "Frontend_emails_v1_createOrReplaceSupplierTemplate_put"
+    },
+    "PUT /api/email/v1/{webshopUuid}/email/template/admin": {
+      "contract_sha256": "d0d2b21cef9bec448c80dddc6462d1b4c81137cff2824db26861251fd56a9097",
+      "operation_id": "Frontend_emails_v1_updateDefaultTemplate_put"
+    },
     "PUT /api/supply/v2/{webshopUuid}/supplier/{supplierUuid}/associate/accounts": {
-      "contract_sha256": "9234dcf2f75ff98a87de72c0b9926c50b05e9d94ea453da4bf07130e5d55b108",
+      "contract_sha256": "9db957de11a776876683de2d043b12b769b630fecf76587608eb9da606f4d643",
       "operation_id": "SupplierService_associateAccounts"
     }
   },
   "owner": "Atlas",
-  "raw_rest_operation_count": 150,
-  "rollback_revision": "71b3a254dc24b7c1861578861cb0c06f35cadc1d",
-  "sdk_version": "0.2.0",
-  "source_tree_sha256": "879cc11d8506e8a7767e07a81e96b3b5c7db382b7a4ef54d98b64ee7de9a66b9",
-  "spec_sha256": "908f1c0ad926d8266fc466910f19bdc0775bd7084b1a59558f90a85bab0f22ce",
-  "unique_operation_count": 150
+  "raw_rest_operation_count": 247,
+  "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e",
+  "sdk_version": "0.3.0.dev0",
+  "source_tree_sha256": "8567c0acc54ec89005001497e4ebfb6fe90978b4aeeae1e26b4eff8117aacabb",
+  "spec_sha256": "c50771dbe3005f2bdfdf629f0985a705ad19acddf4f7a5fbcfcdee70edaae2ab",
+  "unique_operation_count": 247
 }

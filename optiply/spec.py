@@ -58,6 +58,14 @@ class Operation:
     params: tuple[Param, ...]
     response_ref: str | None
     risk: Risk
+    origin: str = "https://api.optiply.com"
+    consumes: tuple[str, ...] = ()
+    produces: tuple[str, ...] = ()
+    resources: tuple[str, ...] = ()
+    fixed_query: tuple[tuple[str, str], ...] = ()
+    response_mode: str = "json"
+    transport_blocker: str | None = None
+    mcp_blocker: str | None = None
 
     @property
     def path_params(self) -> tuple[str, ...]:
@@ -126,6 +134,13 @@ class Operation:
             "service": self.service,
             "method": self.method.upper(),
             "path": self.path,
+            "origin": self.origin,
+            "resources": list(self.resources),
+            "consumes": list(self.consumes),
+            "produces": list(self.produces),
+            "response_mode": self.response_mode,
+            "transport_blocker": self.transport_blocker,
+            "mcp_blocker": self.mcp_blocker,
             "risk": self.risk,
             "verification": _params.verification(self.operation_id),
             "summary": self.summary,
@@ -211,6 +226,7 @@ class Spec:
         self.document = document
         self.definitions: dict[str, Any] = document.get("definitions", {})
         self.operations: dict[str, Operation] = {}
+        self.configured_resources: dict[str, dict[str, Any]] = {}
         self._by_service: dict[str, list[str]] = {}
         self._index()
 
@@ -234,7 +250,7 @@ class Spec:
                         required=bool(p.get("required")),
                         type=p.get("type"),
                         description=(p.get("description") or "").strip(),
-                        schema_ref=_ref_name(p.get("schema")),
+                        schema_ref=_ref_name(p.get("schema")) or _ref_name(p.get("x-optiply-part-schema")),
                     )
                     for p in op.get("parameters", [])
                 )
@@ -248,6 +264,14 @@ class Spec:
                     params=params,
                     response_ref=_ref_name(ok.get("schema")),
                     risk=_classify(operation_id, method, path),
+                    origin=op.get("x-optiply-origin", "https://api.optiply.com"),
+                    consumes=tuple(op.get("consumes", ())),
+                    produces=tuple(op.get("produces", ())),
+                    resources=tuple(op.get("x-fe-resources", ())),
+                    fixed_query=tuple(op.get("x-optiply-fixed-query", {}).items()),
+                    response_mode=op.get("x-optiply-response-mode", "json"),
+                    transport_blocker=op.get("x-optiply-transport-blocker"),
+                    mcp_blocker=op.get("x-optiply-mcp-blocker"),
                 )
                 # Last path wins on a duplicate operationId (the raw export
                 # keeps some operations at both a v1 and v2 path under the
@@ -294,6 +318,15 @@ class Spec:
 
     def get(self, operation_id: str) -> Operation | None:
         return self.operations.get(operation_id)
+
+    def resource(self, name: str) -> dict[str, Any]:
+        """Account for configured-but-unresolved resources instead of hiding them."""
+        if name not in self.configured_resources:
+            raise KeyError(name)
+        ops = [op for op in self if name in op.resources]
+        return {**self.configured_resources[name], "operations": [op.brief() for op in ops],
+                "contract_resolved": bool(ops),
+                "transport_ready": bool(ops) and not any(op.transport_blocker for op in ops)}
 
     def search(self, query: str, limit: int = 25) -> list[Operation]:
         """Token-overlap search over operation id, path, service and summary."""
@@ -397,7 +430,9 @@ class Spec:
             text = (meta.get("description") or meta.get("title") or "").strip()
             marker = re.match(r"\s*(ALWAYS|MANDATORY|REQUIRED|OPTIONAL)\b", text, re.I)
             bucket = "unknown"
-            if marker:
+            if field in schema.get("required", []):
+                bucket = "required"
+            elif marker:
                 bucket = "optional" if marker.group(1).upper() == "OPTIONAL" else "required"
             buckets[bucket].append(
                 {
@@ -452,4 +487,6 @@ def load_spec(path: str | Path) -> Spec:
     production = json.loads(Path(__file__).with_name("production_surface.json").read_text())
     if not compare(production["routes"], document)["conforms_to_url_ceiling"]:
         raise ValueError("Spec exceeds the pinned production configuration URL ceiling")
-    return Spec(document)
+    result = Spec(document)
+    result.configured_resources = {row["resource"]: row for row in production["routes"]}
+    return result

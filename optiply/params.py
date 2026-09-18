@@ -1,12 +1,9 @@
 """Canonical identifier model, risk classification, and wire-format contracts.
 
-This is the external, customer/agent-safe SDK. It exposes a curated subset of
-the full Optiply API — 154 operations confirmed to correspond to real
-actions in the Optiply web application (cross-referenced against the
-application's own frontend source, not inferred from naming). Operations
-used only for Optiply's internal processes (auth/credential management,
-backend recompute triggers, internal-staff-only tooling) are not present in
-this SDK's spec at all — not hidden behind a flag, simply absent.
+The production configuration is the external endpoint inventory. Reviewed
+contracts are indexed; unresolved configured resources remain visible in the
+catalog and prevent a full-parity verdict. Source evidence is not a live API
+or identity compatibility guarantee. See UPDATING.md for candidate blockers.
 
 The spec names the same identifier several different ways (`webshopUuid` on
 most routes, `webshopUUID` on others) and uses a bare `{uuid}` on some routes
@@ -29,6 +26,8 @@ class Entity:
 
 ENTITIES: dict[str, Entity] = {
     "webshop": Entity("webshop_uuid", "The webshop (tenant) UUID"),
+    "import": Entity("import_uuid", "An import UUID; not its webshop UUID"),
+    "export_file": Entity("file_uuid", "An export file UUID"),
     "account": Entity("account_uuid", "A user account UUID"),
     "webshop_product": Entity("webshop_product_uuid", "A product as it exists in a webshop"),
     "supplier": Entity("supplier_uuid", "A supplier UUID"),
@@ -52,6 +51,7 @@ ENTITIES: dict[str, Entity] = {
 # including both casings the gateway emits.
 BY_NAME: dict[str, str] = {
     "webshopuuid": "webshop",
+    "fileuuid": "export_file",
     "accountuuid": "account",
     "webshopproductuuid": "webshop_product",
     "productuuid": "webshop_product",  # /stock/.../webshop-product/{productUuid}
@@ -73,6 +73,10 @@ BY_NAME: dict[str, str] = {
 # because path-shape inference gets several of these wrong. Filtered to the
 # routes present in this SDK's curated operation set.
 BY_PATH: dict[str, str] = {
+    "/api/import/v1/{webshopUuid}/import/{uuid}": "import",
+    "/api/import/v1/{webshopUuid}/import/{uuid}/retry": "import",
+    "/api/product-import/v1/{webshopUuid}/import/{uuid}/errors": "import",
+    "/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors": "import",
     "/api/account/v2/account/{uuid}": "account",
     "/api/account/v2/{webshopUuid}/account/{uuid}/access": "account",
     "/api/account/v2/{webshopUuid}/account/{uuid}/roles/assign": "account",
@@ -110,7 +114,9 @@ BY_PATH: dict[str, str] = {
 
 def resolve(path: str, param_name: str) -> str | None:
     """Return the entity key a path parameter identifies, or None if unmapped."""
-    lowered = param_name.lower()
+    lowered = param_name.lower().replace("_", "")
+    if path == "/api/webshop/v1/webshop/{webshopId}/settings" and lowered == "webshopid":
+        return "webshop"  # FE supplies webshopUUID under this exact misleading slot name.
     if lowered not in ("uuid", "id"):
         return BY_NAME.get(lowered)
     return BY_PATH.get(path)
@@ -194,6 +200,7 @@ NON_REST_NOTES: dict[str, str] = {
 # heuristic, source- or live-verified.
 # ---------------------------------------------------------------------------
 RISK_OVERRIDES: dict[str, str] = {
+    "Frontend_auth_v2_token_get": "destructive",
     # Shop-admin-gated user management. These change who can access a
     # customer's account — treat as destructive so an agent surfaces them
     # prominently in its approval prompt.

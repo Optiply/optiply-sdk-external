@@ -1,0 +1,135 @@
+"""Offline reproductions for independent review; never use live credentials."""
+import unittest,copy,json,sys
+from pathlib import Path
+from unittest.mock import patch
+import httpx
+from optiply import OptiplyClient,OptiplyError
+from optiply.client import TenantMismatch
+from optiply.auth import Credentials,TokenManager,AuthError,DEFAULT_TOKEN_URL
+from optiply.spec import Spec
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.check_production_parity import audit,contract_fingerprints
+
+class IndependentReviewRegression(unittest.TestCase):
+    def client(self,**kw):
+        c=OptiplyClient(bearer_token='offline-api',app_bearer_token='offline-app',default_webshop_uuid='shop-a',**kw)
+        self.addCleanup(c.close)
+        return c
+
+    def test_api_origin_is_restricted_at_construction_and_send(self):
+        for origin in ('https://api-accept.optiply.com','http://api.optiply.com','https://untrusted.example','https://api.optiply.com?x=1','https://user@api.optiply.com'):
+            with self.subTest(origin=origin), self.assertRaises(OptiplyError): self.client(base_url=origin)
+        self.client(base_url='https://api.optiply.com')
+        c=self.client(); c.base_url='https://untrusted.example'
+        c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(lambda r:self.fail('unapproved request escaped')))
+        with self.assertRaises(OptiplyError): c.call('WebshopService_findAll')
+        c.base_url='https://api.optiply.com'; seen=[]
+        c._http.close(); c._http=httpx.Client(follow_redirects=True,transport=httpx.MockTransport(lambda r:(seen.append(r) or httpx.Response(307,headers={'location':'https://untrusted.example'}))))
+        with self.assertRaises(OptiplyError): c.call('WebshopService_findAll')
+        self.assertEqual(len(seen),1)
+        with self.assertRaises(OptiplyError):
+            c.call('Frontend_integrations_v1_retrieveLinkedSources_get',path_params={'flowId':'..','webshopId':1},dry_run=True)
+
+    def test_token_destination_and_redirects(self):
+        for url in ('http://login.optiply.com/oauth/token','https://untrusted.example/oauth/token',DEFAULT_TOKEN_URL+'?x=1'):
+            with self.subTest(url=url),self.assertRaises(AuthError): Credentials('offline-id','offline-fixture',token_url=url)
+        requests=[]
+        def response(r):
+            requests.append(r)
+            return httpx.Response(307,headers={'location':'https://untrusted.example/oauth/token'},text='opaque error')
+        with httpx.Client(transport=httpx.MockTransport(response),follow_redirects=True) as http:
+            credentials=Credentials('offline-id','offline-fixture')
+            manager=TokenManager(credentials,http)
+            with self.assertRaises(AuthError): manager.token()
+            self.assertEqual(len(requests),1)
+            credentials.token_url='https://untrusted.example/oauth/token'
+            with self.assertRaises(AuthError): manager.token()
+            self.assertEqual(len(requests),1)
+
+    def test_bound_settings_uses_uuid_not_a_global_numeric_id_guess(self):
+        c=self.client(); op='Frontend_webshop_v1_updateSettings_post'
+        with self.assertRaises(TenantMismatch): c.call(op,path_params={'webshop_id':'shop-b'},body={},dry_run=True)
+        preview=c.call(op,body={},dry_run=True)
+        self.assertIn('/shop-a/settings',preview.data['url'])
+        with self.assertRaises(OptiplyError): c.call(op,path_params={'webshop_uuid':'shop-a','webshopId':'shop-b'},dry_run=True)
+        permissive=self.client(strict_tenant=False)
+        self.assertIsNotNone(permissive.call(op,path_params={'webshopId':'shop-b'},dry_run=True).warning)
+        self.assertIsNone(permissive.call(op,path_params={'webshopId':'shop-a'},dry_run=True).warning)
+
+    def test_path_query_body_tenants_cannot_disagree(self):
+        c=self.client(strict_tenant=False)
+        for args in ({'query':{'webshopUuid':'shop-b'}},{'body':{'webshop_uuid':'shop-b'}},{'query':{'webshop_uuid':'shop-a','webshopUuid':'shop-b'}}):
+            with self.subTest(args=args),self.assertRaises(OptiplyError):
+                c.call('Frontend_webshop_v1_updateSettings_post',path_params={'webshopId':'shop-a'},dry_run=True,query=args.get('query'),body=args.get('body'))
+
+    def test_required_invoice_fields_and_actual_fe_branches(self):
+        c=self.client(); seen=[]
+        c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(lambda r:(seen.append(r) or httpx.Response(200,json={}))))
+        pdf={'invoice_pdf':('fixture.pdf',b'fixture','application/pdf')}
+        for action in ('match','matchAsync','auditDiscrepancies','parseInvoice','parseInvoiceHeader'):
+            op='Frontend_invoiceMatching_v1_'+action+'_post'
+            with self.subTest(action=action),self.assertRaises(OptiplyError): c.call(op,body={})
+        with self.assertRaises(OptiplyError): c.call('Frontend_invoiceMatching_v1_match_post',body={},files=pdf)
+        body={'webshop_uuid':'shop-a','bo_ids':'fixture-bo','mode':'two_way'}
+        with self.assertRaises(TenantMismatch):
+            c.call('Frontend_invoiceMatching_v1_match_post',body={'bo_ids':'fixture-bo','mode':'two_way'},files={**pdf,'webshop_uuid':('id',b'shop-b')})
+        c.call('Frontend_invoiceMatching_v1_match_post',body={**body,'invoice_json':'{}'},files=pdf)
+        c.call('Frontend_invoiceMatching_v1_match_post',body={**body,'ingested_invoice_id':'fixture-id'})
+        with self.assertRaises(OptiplyError): c.call('Frontend_invoiceMatching_v1_match_post',body={**body,'ingested_invoice_id':'fixture-id'},files=pdf)
+        c.call('Frontend_invoiceMatching_v1_auditDiscrepancies_post',body={'webshop_uuid':'shop-a','discrepancies_json':'[]'},files=pdf)
+        self.assertEqual(len(seen),3)
+        required={p['name'] for p in c.effect('Frontend_invoiceMatching_v1_match_post')['form_fields'] if p['required']}
+        self.assertEqual(required,{'webshop_uuid','bo_ids','mode'})
+
+    def test_linked_configuration_query_and_secret_boundary(self):
+        from optiply import mcp_server
+        c=self.client()
+        for action in ('retrieveLinkedSources','retrieveLinkedTargets'):
+            op='Frontend_integrations_v1_'+action+'_get'
+            args={'flowId':'fixture-flow','webshopId':1}
+            preview=c.call(op,path_params=args,dry_run=True)
+            self.assertEqual(preview.data['query']['config'],'true')
+            with self.assertRaises(OptiplyError): c.call(op,path_params=args,query={'config':False},dry_run=True)
+            with patch.object(mcp_server,'_client',c):
+                self.assertIn('error',mcp_server.optiply_call(op,path_params=args))
+        c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(lambda r:httpx.Response(200,json={'config':{'opaque':'offline-value'}})))
+        result=c.call('Frontend_integrations_v1_retrieveLinkedSources_get',path_params=args)
+        self.assertEqual(result.data['config']['opaque'],'offline-value')
+        self.assertNotIn('offline-value',json.dumps(result.to_dict()))
+        self.assertNotIn('offline-value',repr(result))
+        from dataclasses import replace
+        op=c.spec.get('Frontend_integrations_v1_retrieveLinkedSources_get')
+        assert op is not None
+        binary=c._shape(replace(op,response_mode='binary'),httpx.Response(200,content=b'offline-value'))
+        self.assertTrue(binary.sensitive)
+        self.assertNotIn('base64',json.dumps(binary.to_dict()))
+        self.assertNotIn('offline-value',repr(binary))
+        preview=c.call('Frontend_integrations_v1_createLinkedSource_post',path_params=args,body={'opaque':'offline-value'},dry_run=True)
+        self.assertNotIn('offline-value',json.dumps(preview.to_dict()))
+
+    def test_contract_and_resource_mutations_do_not_pass_url_only_gate(self):
+        c=self.client(); spec=c.spec
+        expected=json.loads((Path(__file__).resolve().parents[1]/'optiply/production_surface.json').read_text())
+        baseline={'source':'offline regression fixture, not a production approval','operations':contract_fingerprints(spec)}
+        self.assertFalse(audit(expected,spec)['candidate_surface_ready'])
+        self.assertTrue(audit(expected,spec,baseline)['request_contracts_match'])
+        op=spec.get('Frontend_integrations_v1_retrieveLinkedSources_get')
+        assert op is not None
+        for mutation in ('verb','query','alias','schema'):
+            doc=copy.deepcopy(spec.document)
+            if mutation=='verb': doc['paths'][op.path]['delete']=doc['paths'][op.path].pop('get')
+            elif mutation=='query': doc['paths'][op.path]['get']['x-optiply-fixed-query']={}
+            elif mutation=='alias': doc['paths'][op.path]['get']['x-fe-resources']=[]
+            else:
+                row=next(o for o in spec if o.body_ref)
+                doc['definitions'][row.body_ref]['type']='string'
+            changed=Spec(doc)
+            report=audit(expected,changed,baseline)
+            self.assertFalse(report['request_contracts_match'],mutation)
+            self.assertFalse(report['candidate_surface_ready'],mutation)
+        report=audit(expected,spec,baseline)
+        self.assertEqual(set(report['unbound_configured_resources']),{'account.v2.getHubspotIdToken','webshop.v1.fetchAll','webshop.v1.fetchOne'})
+        self.assertIn('DeliveryServiceV2_findIssues',report['known_runtime_blockers'])
+        self.assertFalse(report['publication_authorized'])
+
+if __name__=='__main__': unittest.main()

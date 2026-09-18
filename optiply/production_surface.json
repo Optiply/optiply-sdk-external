@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "routes": [
     {
       "origin": "https://api.optiply.com",
@@ -12,6 +12,12 @@
       "path_template": "/api/account/v2/{webshopuuid}/account/{uuid}/access",
       "resource": "account.v2.fetchAccountAccess",
       "url": "https://api.optiply.com/api/account/v2/{webshopUuid}/account/{uuid}/access"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/account/v2/intercom/identity/{accountuuid}",
+      "resource": "account.v2.fetchIntercomData",
+      "url": "https://api.optiply.com/api/account/v2/intercom/identity/{accountUuid}"
     },
     {
       "origin": "https://api.optiply.com",
@@ -42,6 +48,18 @@
       "path_template": "/api/account/v2/{webshopuuid}/owner",
       "resource": "account.v2.findWebshopOwner",
       "url": "https://api.optiply.com/api/account/v2/{webshopUuid}/owner"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/account/v2/{accountuuid}/intercom/messenger/token",
+      "resource": "account.v2.generateIntercomToken",
+      "url": "https://api.optiply.com/api/account/v2/{accountUuid}/intercom/messenger/token"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/account/v2/hubspot/identification-token",
+      "resource": "account.v2.getHubspotIdToken",
+      "url": "https://api.optiply.com/api/account/v2/hubspot/identification-token"
     },
     {
       "origin": "https://api.optiply.com",
@@ -128,10 +146,106 @@
       "url": "https://api.optiply.com/api/webshop/v1/{webshopUuid}/account/{accountUuid}"
     },
     {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/plans/{planid}/steps",
+      "resource": "agents.v1.addStep",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}/steps"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/chat/stream",
+      "resource": "agents.v1.chatStream",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/chat/stream"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/conversations/{threadid}",
+      "resource": "agents.v1.conversation",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/conversations/{threadId}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/conversations",
+      "resource": "agents.v1.conversations",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/conversations"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/plans/{planid}/steps/{stepid}",
+      "resource": "agents.v1.deleteStep",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}/steps/{stepId}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/feedback",
+      "resource": "agents.v1.feedback",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/feedback"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/jobs/{jobid}",
+      "resource": "agents.v1.job",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/jobs/{jobId}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/jobs/{jobid}/runs",
+      "resource": "agents.v1.jobRuns",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/jobs/{jobId}/runs"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/jobs",
+      "resource": "agents.v1.jobs",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/jobs"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/notes/{noteid}",
+      "resource": "agents.v1.note",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/notes/{noteId}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/notes",
+      "resource": "agents.v1.notes",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/notes"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/plans/{planid}",
+      "resource": "agents.v1.plan",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/plans",
+      "resource": "agents.v1.plans",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/plans/{planid}/steps/reorder",
+      "resource": "agents.v1.reorderSteps",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}/steps/reorder"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/agents/v1/{webshopuuid}/plans/{planid}/steps/{stepid}",
+      "resource": "agents.v1.updateStep",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}/steps/{stepId}"
+    },
+    {
       "origin": "https://api.optiply.com",
       "path_template": "/api/assembly-order/v1/{webshopuuid}/assembly-product/{uuid}/units",
       "resource": "assemblyOrder.v1.findAssemblyProductUnits",
       "url": "https://api.optiply.com/api/assembly-order/v1/{webshopUuid}/assembly-product/{uuid}/units"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/auth/oauth/token",
+      "resource": "auth.v2.token",
+      "url": "https://app.optiply.com/api/auth/oauth/token"
     },
     {
       "origin": "https://api.optiply.com",
@@ -216,6 +330,18 @@
       "path_template": "/api/buy-order/v2/{webshopuuid}/concept/{uuid}",
       "resource": "buyOrderConcepts.v2.update",
       "url": "https://api.optiply.com/api/buy-order/v2/{webshopUuid}/concept/{uuid}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/buy-order/v1/{webshopuuid}/export/{buyorderuuid}",
+      "resource": "buyOrderConceptsRest.v1.exportOrder",
+      "url": "https://app.optiply.com/api/buy-order/v1/{webshopUUID}/export/{buyOrderUUID}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/buy-order/v1/{webshopuuid}/export/{buyorderuuid}/undelivered",
+      "resource": "buyOrderConceptsRest.v1.exportOrderUndelivered",
+      "url": "https://app.optiply.com/api/buy-order/v1/{webshopUUID}/export/{buyOrderUUID}/undelivered"
     },
     {
       "origin": "https://api.optiply.com",
@@ -380,6 +506,60 @@
       "url": "https://api.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}"
     },
     {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/account/template",
+      "resource": "emails.v1.createOrReplaceAccountTemplate",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/account/template"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/supplier/{supplieruuid}/template",
+      "resource": "emails.v1.createOrReplaceSupplierTemplate",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/supplier/{supplierUuid}/template"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/account/templates",
+      "resource": "emails.v1.findAccountTemplates",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/account/templates"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/buy-order/{buyorderuuid}/status",
+      "resource": "emails.v1.findBuyOrderEmailStatus",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/buy-order/{buyOrderUuid}/status"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/supplier/{supplieruuid}/templates",
+      "resource": "emails.v1.findSupplierTemplates",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/supplier/{supplierUuid}/templates"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/templates",
+      "resource": "emails.v1.findWebshopTemplates",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/templates"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/template",
+      "resource": "emails.v1.replaceAccountTemplate",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/template"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/email/send",
+      "resource": "emails.v1.sendEmail",
+      "url": "https://app.optiply.com/api/email/v1/email/send"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/email/v1/{webshopuuid}/email/template/admin",
+      "resource": "emails.v1.updateDefaultTemplate",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/template/admin"
+    },
+    {
       "origin": "https://api.optiply.com",
       "path_template": "/api/embeddable/v1/{webshopuuid}/embeddable/{embeddableid}/security-token",
       "resource": "embeddable.v1.embeddableToken",
@@ -390,6 +570,246 @@
       "path_template": "/api/embeddable/v1/{webshopuuid}/embeddables",
       "resource": "embeddable.v1.findAllEmbeddables",
       "url": "https://api.optiply.com/api/embeddable/v1/{webshopUuid}/embeddables"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/exports/v1/{webshopuuid}/exports",
+      "resource": "exportsGRPC.v1.findAll",
+      "url": "https://api.optiply.com/api/exports/v1/{webshopUUID}/exports"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/exports/v1/{webshopuuid}/export/{fileuuid}/rename",
+      "resource": "exportsGRPC.v1.renameExport",
+      "url": "https://api.optiply.com/api/exports/v1/{webshopUUID}/export/{fileUUID}/rename"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/export/v1/{webshopuuid}/exports/download/{fileuuid}",
+      "resource": "exportsREST.v1.downloadExport",
+      "url": "https://app.optiply.com/api/export/v1/{webshopUUID}/exports/download/{fileUUID}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/import/use-csv/webshop-product",
+      "resource": "imports.v1.upload",
+      "url": "https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/webshop-product?operation=UPDATE&identifier={identifier}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/import/use-csv/supplier",
+      "resource": "imports.v1.uploadSuppliers",
+      "url": "https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/supplier?operation={operation}&identifier={identifier}"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/imports",
+      "resource": "importsGRPC.v1.findAll",
+      "url": "https://api.optiply.com/api/import/v1/{webshopUuid}/imports"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/import/{uuid}",
+      "resource": "importsGRPC.v1.findOne",
+      "url": "https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/import/v1/{webshopuuid}/import/{uuid}/retry",
+      "resource": "importsGRPC.v1.retry",
+      "url": "https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}/retry"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/atlassian/v1/pages/{page}/incidents",
+      "resource": "incidents.v1.findStatusIncidents",
+      "url": "https://app.optiply.com/api/atlassian/v1/pages/{page}/incidents"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources",
+      "resource": "integrations.v1.createLinkedSource",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/tenants/{tenant}/{webshopuuid}/config/api",
+      "resource": "integrations.v1.createOptiplyAPIAccess",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/tenants/{tenant}/{webshopUuid}/config/api"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/tenants/{tenant}/{webshopuuid}/config/imports",
+      "resource": "integrations.v1.createOptiplyImportsAccess",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/tenants/{tenant}/{webshopUuid}/config/imports"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/files/{flowid}/{tenant}/delete/{taps}",
+      "resource": "integrations.v1.deleteFile",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUuid}/files/{flowId}/{tenant}/delete/{taps}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources/{tapname}",
+      "resource": "integrations.v1.deleteLinkedSource",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources/{tapName}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/jobs/{flowid}/{tenant}/retrieveImportJobs",
+      "resource": "integrations.v1.retrieveImportsJobs",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/retrieveImportJobs"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/jobs/retrieve",
+      "resource": "integrations.v1.retrieveJobsPerTap",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/jobs/retrieve"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources",
+      "resource": "integrations.v1.retrieveLinkedSources",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/targets/{flowid}/{webshopid}/linkedTargets",
+      "resource": "integrations.v1.retrieveLinkedTargets",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/targets/{flowID}/{webshopID}/linkedTargets"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/sources/{flowid}/supportedSources",
+      "resource": "integrations.v1.retrieveSupportedSources",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/supportedSources"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/jobs/{flowid}/{tenant}/trigger",
+      "resource": "integrations.v1.triggerJobs",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/trigger"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/sources/{flowid}/{webshopid}/linkedSources",
+      "resource": "integrations.v1.updateLinkedSource",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/hotglue/v1/hotglue/{webshopuuid}/files/{flowid}/{tenant}/upload/{taps}",
+      "resource": "integrations.v1.uploadFile",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUuid}/files/{flowId}/{tenant}/upload/{taps}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/audit-discrepancies",
+      "resource": "invoiceMatching.v1.auditDiscrepancies",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/audit-discrepancies"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/results/{match_id}/discrepancies",
+      "resource": "invoiceMatching.v1.discrepancies",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/discrepancies"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/results/{match_id}/discrepancy-types",
+      "resource": "invoiceMatching.v1.discrepancyTypes",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/discrepancy-types"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/draft-email",
+      "resource": "invoiceMatching.v1.draftEmail",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/draft-email"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/filter-options",
+      "resource": "invoiceMatching.v1.filterOptions",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/filter-options"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/buy-order",
+      "resource": "invoiceMatching.v1.findBuyOrder",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/buy-order"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/find-buy-orders",
+      "resource": "invoiceMatching.v1.findBuyOrders",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/find-buy-orders"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/webshops/{webshop_uuid}/ingested-invoices",
+      "resource": "invoiceMatching.v1.ingestedInvoices",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/webshops/{webshop_uuid}/ingested-invoices"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/results/{match_id}/invoice-pdf",
+      "resource": "invoiceMatching.v1.invoicePdf",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/invoice-pdf"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/match",
+      "resource": "invoiceMatching.v1.match",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/match"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/match-async",
+      "resource": "invoiceMatching.v1.matchAsync",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/match-async"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/parse-invoice",
+      "resource": "invoiceMatching.v1.parseInvoice",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/parse-invoice"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/parse-invoice-header",
+      "resource": "invoiceMatching.v1.parseInvoiceHeader",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/parse-invoice-header"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/results",
+      "resource": "invoiceMatching.v1.results",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/results"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/results/{match_id}",
+      "resource": "invoiceMatching.v1.resultsMatch",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/results/{match_id}/review",
+      "resource": "invoiceMatching.v1.review",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/review"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/suppliers/{supplier_uuid}/profile",
+      "resource": "invoiceMatching.v1.supplierProfile",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/suppliers/{supplier_uuid}/profile"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/waymatch/v1/{webshopuuid}/api/v1/webshops/{webshop_uuid}/suppliers",
+      "resource": "invoiceMatching.v1.suppliers",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/webshops/{webshop_uuid}/suppliers"
     },
     {
       "origin": "https://api.optiply.com",
@@ -408,6 +828,48 @@
       "path_template": "/api/dashboard/v1/{webshopuuid}/metrics/latest",
       "resource": "metrics.v1.webshopMetrics",
       "url": "https://api.optiply.com/api/dashboard/v1/{webshopUuid}/metrics/latest"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/create/{coupling}",
+      "resource": "optiplyIntegrations.v1.createLinkedSource",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/create/{coupling}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/integrationjobs",
+      "resource": "optiplyIntegrations.v1.retrieveJobs",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/integrationjobs"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/existingintegrations",
+      "resource": "optiplyIntegrations.v1.retrieveLinkedSources",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/existingintegrations"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/supportedsources",
+      "resource": "optiplyIntegrations.v1.retrieveSupportedSources",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/supportedsources"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/product-import/v1/{webshopuuid}/import/{uuid}/errors",
+      "resource": "productImport.v1.fetchErrorLines",
+      "url": "https://api.optiply.com/api/product-import/v1/{webshopUuid}/import/{uuid}/errors"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/product/v3/{webshopuuid}/export/products",
+      "resource": "products.v3-exports.export",
+      "url": "https://app.optiply.com/api/product/v3/{webshopUuid}/export/products"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/product/v3/{webshopuuid}/export/promotions/{promotionuuid}/products",
+      "resource": "products.v3-exports.exportPromotionProducts",
+      "url": "https://app.optiply.com/api/product/v3/{webshopUuid}/export/promotions/{promotionUuid}/products"
     },
     {
       "origin": "https://api.optiply.com",
@@ -474,6 +936,18 @@
       "path_template": "/api/products/v3/{webshopuuid}/product/{uuid}",
       "resource": "products.v3.update",
       "url": "https://api.optiply.com/api/products/v3/{webshopUuid}/product/{uuid}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/promotion/v1/{webshopuuid}/export/promotions/webshop-product/{webshopproductuuid}",
+      "resource": "promotions.v1.exportProductPromotions",
+      "url": "https://app.optiply.com/api/promotion/v1/{webshopUUID}/export/promotions/webshop-product/{webshopProductUUID}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/promotion/v1/{webshopuuid}/export/promotions",
+      "resource": "promotions.v1.exportPromotions",
+      "url": "https://app.optiply.com/api/promotion/v1/{webshopUUID}/export/promotions"
     },
     {
       "origin": "https://api.optiply.com",
@@ -552,6 +1026,12 @@
       "path_template": "/api/promotion/v2/promotions",
       "resource": "promotionsGRPC.v2.updatePromotions",
       "url": "https://api.optiply.com/api/promotion/v2/promotions"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/buy-order/v2/{webshopuuid}/proposed/issues",
+      "resource": "proposedBuyOrdersGRPC.v2.findAllIssues",
+      "url": "https://api.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/issues"
     },
     {
       "origin": "https://api.optiply.com",
@@ -758,6 +1238,36 @@
       "url": "https://api.optiply.com/api/stock/v1/{webshopUuid}/webshop-product/{productUuid}/timeseries/stock-out"
     },
     {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/export/supplierProductLinks/{webshopproductuuid}",
+      "resource": "supply.v1.exportProductSuppliers",
+      "url": "https://app.optiply.com/api/supply/v1/{webshopUUID}/export/supplierProductLinks/{webshopProductUUID}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/export/supplier/{supplieruuid}/supplier-products/links",
+      "resource": "supply.v1.exportSupplierProducts",
+      "url": "https://app.optiply.com/api/supply/v1/{webshopUUID}/export/supplier/{supplierUuid}/supplier-products/links"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/export/supplierProducts",
+      "resource": "supply.v1.exportSupplierProductsV2",
+      "url": "https://app.optiply.com/api/supply/v1/{webshopUuid}/export/supplierProducts"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/export/suppliers",
+      "resource": "supply.v1.exportSuppliers",
+      "url": "https://app.optiply.com/api/supply/v1/{webshopUUID}/export/suppliers"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/supplier",
+      "resource": "supplyGRPC.v1.createSupplier",
+      "url": "https://api.optiply.com/api/supply/v1/{webshopUUID}/supplier"
+    },
+    {
       "origin": "https://api.optiply.com",
       "path_template": "/api/supply/v1/supplier/product",
       "resource": "supplyGRPC.v1.createSupplierProduct",
@@ -771,9 +1281,27 @@
     },
     {
       "origin": "https://api.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/supplier/{supplieruuid}/webshop-products/disconnected",
+      "resource": "supplyGRPC.v1.disconnectedWebshopProducts",
+      "url": "https://api.optiply.com/api/supply/v1/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected"
+    },
+    {
+      "origin": "https://api.optiply.com",
       "path_template": "/api/supply/v1/{webshopuuid}/supplier/{uuid}",
       "resource": "supplyGRPC.v1.fetchSupplier",
       "url": "https://api.optiply.com/api/supply/v1/{webshopUuid}/supplier/{uuid}"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/supply/v1/{webshopuuid}/suppliers/name",
+      "resource": "supplyGRPC.v1.fetchSuppliers",
+      "url": "https://api.optiply.com/api/supply/v1/{webshopUUID}/suppliers/name"
+    },
+    {
+      "origin": "https://api.optiply.com",
+      "path_template": "/api/supply/v1/supplier/products/links",
+      "resource": "supplyGRPC.v1.links",
+      "url": "https://api.optiply.com/api/supply/v1/supplier/products/links"
     },
     {
       "origin": "https://api.optiply.com",
@@ -891,6 +1419,36 @@
     },
     {
       "origin": "https://api.optiply.com",
+      "path_template": "/api/supply-import/v1/{webshopuuid}/import/{uuid}/errors",
+      "resource": "supplyImport.v1.fetchErrorLines",
+      "url": "https://api.optiply.com/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/webshop/v1/webshops",
+      "resource": "webshop.v1.fetchAll",
+      "url": "https://app.optiply.com/api/webshop/v1/webshops"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/webshop/v1/webshop/{id}",
+      "resource": "webshop.v1.fetchOne",
+      "url": "https://app.optiply.com/api/webshop/v1/webshop/{id}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/webshop/v1/webshop/{webshopuuid}",
+      "resource": "webshop.v1.update",
+      "url": "https://app.optiply.com/api/webshop/v1/webshop/{webshopUUID}"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/webshop/v1/webshop/{webshopid}/settings",
+      "resource": "webshop.v1.updateSettings",
+      "url": "https://app.optiply.com/api/webshop/v1/webshop/{webshopId}/settings"
+    },
+    {
+      "origin": "https://api.optiply.com",
       "path_template": "/api/webshop/v1/{webshopuuid}/accounts",
       "resource": "webshopGRPC.v1.associate",
       "url": "https://api.optiply.com/api/webshop/v1/{webshopUuid}/accounts"
@@ -918,6 +1476,36 @@
       "path_template": "/api/webshop/v1/webshop/{webshopuuid}/advanced-categorization",
       "resource": "webshopGRPC.v1.updateAdvancedCategorization",
       "url": "https://api.optiply.com/api/webshop/v1/webshop/{webshopUuid}/advanced-categorization"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{id}/dashboardcache",
+      "resource": "webshopLegacy.v1.dashboardCache",
+      "url": "https://app.optiply.com/api/legacy/webshops/{id}/dashboardcache"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/emailtemplates",
+      "resource": "webshopLegacy.v1.fetchEmailTemplates",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{id}/servicelevelparameters",
+      "resource": "webshopLegacy.v1.parameters",
+      "url": "https://app.optiply.com/api/legacy/webshops/{id}/servicelevelparameters"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/emailtemplates",
+      "resource": "webshopLegacy.v1.saveEmailTemplates",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates"
+    },
+    {
+      "origin": "https://app.optiply.com",
+      "path_template": "/api/legacy/webshops/{webshopuuid}/emailtemplates/{emailtemplateid}",
+      "resource": "webshopLegacy.v1.updateEmailTemplates",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates/{emailTemplateId}"
     }
   ],
   "source": {
@@ -925,7 +1513,7 @@
     "path": "src/assets/configuration-production.json",
     "ref": "v2-last-deploy",
     "repository": "Optiply/optiply-frontend-v2",
-    "revision": "2d879397a485d75ba803530d2b457de144861cb8",
+    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823",
     "sha256": "d88414fc323c9972187319991d2dafd484f27ee70f59fe936599be9a884273ab"
   }
 }

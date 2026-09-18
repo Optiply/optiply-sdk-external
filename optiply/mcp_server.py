@@ -1,25 +1,21 @@
 """Optiply MCP server — external/customer-agent-safe edition.
 
-Exposes 154 API operations (a curated subset of the full internal Optiply
-API, confirmed to correspond to real actions in the Optiply application)
-through a small, fixed set of tools. An agent discovers operations by search,
-inspects their schema, then calls them — rather than being handed 154 tool
-definitions it has to choose between.
-
-Operations used only for Optiply's internal processes are not present in
-this SDK's spec at all — they are absent, not hidden behind a flag. See the
-internal SDK for the complete operation set.
+Exposes reviewed production-configured operations through a small discovery
+and dispatch surface. The full configuration catalog includes unresolved
+resources; catalog completeness is not callable-contract or release completeness.
+Library stream() handles event streams. Credentials stay outside tool arguments.
 
 Run:
     OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... \
     OPTIPLY_SPEC_PATH=./api_swagger.json \
-    python -m optiply.mcp_server --allow-writes
+    python -m optiply.mcp_server
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import base64
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
@@ -136,6 +132,12 @@ def optiply_describe_operation(operation_id: str, schema_depth: int = 2) -> dict
             for p in op.params
             if p.location == "query"
         ],
+        "form_parameters": [{"name": p.name, "type": p.type, "required": p.required,
+                             "description": p.description, "decoded_part_schema": spec.resolve(p.schema_ref, depth=schema_depth)}
+                            for p in op.params if p.location == "formData"],
+        "header_parameters": [{"name": p.name, "required": p.required}
+                              for p in op.params if p.location == "header"],
+        "fixed_query": dict(op.fixed_query),
         "body_fields": (body_fields := spec.body_fields(op.body_ref)),
         "wire_semantics": param_map.body_contract(op.operation_id),
         "query_data_contract": param_map.query_data_contract(
@@ -160,6 +162,7 @@ def optiply_call(
     body: dict[str, Any] | None = None,
     confirm: bool = False,
     dry_run: bool = False,
+    files: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Execute any Optiply API operation.
 
@@ -173,6 +176,12 @@ def optiply_call(
     webshop UUID that differs from the binding is rejected, not honoured.
     """
     try:
+        op = client().spec.get(operation_id)
+        if op and op.mcp_blocker:
+            raise OptiplyError(op.mcp_blocker)
+        # No local filesystem paths or credentials enter file dispatch.
+        encoded_files = [(f["field"], (f["filename"], base64.b64decode(f["content_base64"], validate=True),
+                                       f.get("content_type", "application/octet-stream"))) for f in (files or [])]
         result = client().call(
             operation_id,
             path_params=path_params,
@@ -180,6 +189,7 @@ def optiply_call(
             body=body,
             confirm=confirm,
             dry_run=dry_run,
+            files=encoded_files or None,
         )
         return result.to_dict()
     except Exception as exc:  # surfaced to the agent as structured data
@@ -436,7 +446,7 @@ def main() -> None:
                         help="Refuse deletes and externally-visible operations.")
     parser.add_argument("--require-confirmation", action="store_true",
                         help="Also require confirm=True on writes (agent normally owns this).")
-    parser.add_argument("--strict-tenant", action="store_true",
+    parser.add_argument("--strict-tenant", action="store_true", default=True,
                         help="Reject calls targeting a webshop other than the bound one.")
     args = parser.parse_args()
 

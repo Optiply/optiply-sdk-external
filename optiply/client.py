@@ -1,16 +1,19 @@
-"""Spec-driven transport for the Optiply internal API.
+"""Spec-driven transport for reviewed external operations.
 
-One `call()` entry point covers all 245 operations. Path/query/body placement is
-derived from the swagger spec rather than hand-written per endpoint.
+call() handles request/response operations; stream() preserves SSE event delivery.
+Configured-but-unresolved resources remain visible, not silently callable.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import base64
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote, unquote, urlsplit
 
 import httpx
 
@@ -70,13 +73,21 @@ class CallResult:
     truncated: bool = False
     warning: str | None = None
     risk: str | None = None
+    content_type: str | None = None
+    sensitive: bool = False
+
+    def __repr__(self):
+        return f"CallResult(operation_id={self.operation_id!r}, status={self.status!r}, sensitive={self.sensitive!r})"
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {
             "operation_id": self.operation_id,
             "status": self.status,
-            "data": self.data,
+            "data": ({"content_base64": base64.b64encode(self.data).decode("ascii"),
+                      "content_type": self.content_type} if isinstance(self.data, bytes) else self.data),
         }
+        if self.sensitive:
+            out["data"] = {"redacted": True, "reason": "Credential/configuration-bearing response withheld from agent serialization"}
         if self.risk:
             out["risk"] = self.risk
         if self.warning:
@@ -98,10 +109,12 @@ class OptiplyClient:
         allow_writes: bool = True,
         allow_destructive: bool = True,
         require_confirmation: bool = False,
-        strict_tenant: bool = False,
+        strict_tenant: bool = True,
         timeout: float = 60.0,
         max_response_chars: int = DEFAULT_MAX_RESPONSE_CHARS,
         truncate_list_to: int = 25,
+        app_bearer_token: str | None = None,
+        user_uuid: str | None = None,
     ) -> None:
         spec_path = spec_path or os.environ.get("OPTIPLY_SPEC_PATH") or default_spec_path()
 
@@ -124,13 +137,14 @@ class OptiplyClient:
             # construction time with an actionable message instead of a
             # silent, unexplained 404 on every subsequent call.
             raise OptiplyError(
-                f"base_url={self.base_url!r} looks like the OAuth audience "
+                "base_url looks like the OAuth audience "
                 "(e.g. https://api.optiply.com/internal), not the API host. "
-                "Pass just the host — base_url=\"https://api.optiply.com\" or "
-                "\"https://api-accept.optiply.com\" — '/internal' is never part "
+                "Pass the configured production host https://api.optiply.com; '/internal' is never part "
                 "of the request path; leaving it in makes every call 404 at "
                 "the gateway with an empty body."
             )
+        if self.base_url != DEFAULT_BASE_URL:
+            raise OptiplyError("base_url must be a reviewed HTTPS API origin without credentials, path, query or fragment")
         self.default_webshop_uuid = default_webshop_uuid or os.environ.get("OPTIPLY_WEBSHOP_UUID")
         # Permissive by default: the calling agent owns the customer-approval
         # step. The SDK's job is to disclose what an operation does, not to
@@ -152,6 +166,11 @@ class OptiplyClient:
                 "Pass either bearer_token or credentials, not both — ambiguous which "
                 "identity should authenticate this client."
             )
+        # App-host access is explicit. Never forward an API service credential or
+        # silently send an acceptance token to the production app host.
+        app_bearer_token = app_bearer_token or os.environ.get("OPTIPLY_APP_BEARER_TOKEN")
+        self._app_tokens = BearerToken(app_bearer_token) if app_bearer_token else None
+        self.user_uuid = user_uuid or os.environ.get("OPTIPLY_USER_UUID")
         self._tokens: BearerToken | TokenManager
         if bearer_token:
             self._tokens = BearerToken(bearer_token)
@@ -264,12 +283,20 @@ class OptiplyClient:
         or `webshopProductUUID` (both spec spellings) — all resolve to the same
         slot. Only the `webshop` entity is auto-filled from the session default.
         """
-        supplied = {k.lower().replace("_", ""): v for k, v in (path_params or {}).items()}
+        supplied = {}
+        for key, value in (path_params or {}).items():
+            normalized = key.lower().replace("_", "")
+            if normalized in supplied and str(supplied[normalized]) != str(value):
+                raise OptiplyError("Conflicting aliases for path parameter: " + key)
+            supplied[normalized] = value
         params: dict[str, Any] = {}
 
         for name in op.path_params:
             entity = param_map.resolve(op.path, name)
             canonical = param_map.canonical_name(op.path, name)
+            keys = {candidate.lower().replace("_", "") for candidate in (canonical,name)}
+            if len({str(supplied[key]) for key in keys if key in supplied}) > 1:
+                raise OptiplyError("Conflicting canonical and wire parameter aliases")
             value = None
             for candidate in (canonical, name):
                 key = candidate.lower().replace("_", "")
@@ -295,8 +322,17 @@ class OptiplyClient:
 
         path = op.path
         for name, value in params.items():
-            path = path.replace("{" + name + "}", str(value))
-        return f"{self.base_url}{path}"
+            path = path.replace("{" + name + "}", quote(str(value), safe=""))
+        if op.origin == DEFAULT_BASE_URL:
+            origin = self.base_url
+        elif op.origin == "https://app.optiply.com":
+            origin = op.origin
+        else:
+            raise OptiplyError("Unreviewed operation origin")
+        url = f"{origin}{path}"
+        if httpx.URL(url).raw_path.split(b"?",1)[0] != path.encode("ascii"):
+            raise OptiplyError("Path normalization would change the configured endpoint")
+        return url
 
     def _build_query(self, op: Operation, query: dict[str, Any] | None) -> dict[str, Any] | None:
         """Auto-fill webshop-entity query parameters from the bound tenant.
@@ -312,7 +348,12 @@ class OptiplyClient:
         confusing crash.
         """
         result = dict(query or {})
-        normalized = {k.lower().replace("_", ""): k for k in result}
+        normalized = {}
+        for key,value in result.items():
+            name=key.lower().replace("_", "")
+            if name in normalized and str(result[normalized[name]]) != str(value):
+                raise OptiplyError("Conflicting query parameter aliases")
+            normalized[name]=key
         for p in op.params:
             if p.location != "query" or param_map.resolve(op.path, p.name) != "webshop":
                 continue
@@ -325,6 +366,14 @@ class OptiplyClient:
             if requested is None and self.default_webshop_uuid is None:
                 continue  # nothing to fill in; leave the param absent, as before
             result[p.name] = self._resolve_tenant(op, requested)
+        for name, value in op.fixed_query:
+            equivalent_bool = isinstance(result.get(name),bool) and value in ("true","false") and str(result[name]).lower()==value
+            if name in result and str(result[name]) != value and not equivalent_bool:
+                raise OptiplyError("Configured query constant cannot be overridden: " + name)
+            result[name] = value
+        missing = [p.name for p in op.params if p.location == "query" and p.required and result.get(p.name) is None]
+        if missing:
+            raise OptiplyError("Missing required query parameter(s): " + ", ".join(missing))
         return result or None
 
     # ---------- execution ----------
@@ -349,8 +398,14 @@ class OptiplyClient:
             "unresolved_because": param_map.audit_gap(operation_id),
             "method": op.method.upper(),
             "path": op.path,
+            "origin": op.origin,
+            "response_mode": op.response_mode,
+            "transport_blocker": op.transport_blocker,
+            "mcp_blocker": op.mcp_blocker,
             "identifiers": op.path_param_hints(),
             "required_body_fields": fields["required"],
+            "form_fields": [{"name":p.name,"type":p.type,"required":p.required} for p in op.params if p.location=="formData"],
+            "exclusive_form_groups": self.spec.document["paths"][op.path][op.method].get("x-optiply-exclusive-form-groups",[]),
             "optional_body_fields": fields["optional"],
             "unclassified_body_fields": fields["unknown"],
             "legacy": op.brief().get("prefer_instead"),
@@ -360,6 +415,20 @@ class OptiplyClient:
             ),
         }
 
+    def call_resource(self, resource: str, *, method: str | None = None, **kwargs) -> CallResult:
+        """Dispatch a configured FE resource; never guess among multiple verbs."""
+        try: entry = self.spec.resource(resource)
+        except KeyError: raise OptiplyError("Resource is not in the production configuration") from None
+        ops = [op for op in self.spec if resource in op.resources and
+               (method is None or op.method == method.lower())]
+        if not ops:
+            raise OptiplyError("Configured resource has no reviewed contract for this method")
+        if method is None and any(op.origin == 'https://api.optiply.com' for op in ops):
+            raise OptiplyError("API resource aliases are URL bindings; specify method explicitly")
+        if len(ops) != 1:
+            raise OptiplyError("Resource has multiple methods; specify method explicitly")
+        return self.call(ops[0].operation_id, **kwargs)
+
     def call(
         self,
         operation_id: str,
@@ -368,6 +437,7 @@ class OptiplyClient:
         body: Any = None,
         confirm: bool = False,
         dry_run: bool = False,
+        files: dict[str, Any] | None = None,
     ) -> CallResult:
         op = self.spec.get(operation_id)
         if op is None:
@@ -375,10 +445,19 @@ class OptiplyClient:
             hint = f" Did you mean: {', '.join(close)}?" if close else ""
             raise OptiplyError(f"Unknown operation '{operation_id}'.{hint}")
 
+        self._pending_warning = None
+        if op.transport_blocker:
+            # In particular, never echo credential-bearing query/body previews.
+            raise OptiplyError(op.transport_blocker)
+        if op.response_mode == "sse" and not dry_run:
+            raise OptiplyError("Use stream() for this event-stream operation")
+
         # dry_run sends nothing, so it is allowed regardless of permissions —
         # previewing the exact request is how a user decides whether to approve it.
         if dry_run:
             url = self._build_url(op, path_params or {})
+            query = self._build_query(op, query)
+            self._check_tenant_consistency(op, url, query, body)
             return CallResult(
                 operation_id=operation_id,
                 status=0,
@@ -386,11 +465,13 @@ class OptiplyClient:
                     "dry_run": True,
                     "method": op.method.upper(),
                     "url": url,
-                    "query": self._build_query(op, query) or {},
-                    "body": body,
+                    "query": query or {},
+                    "body": {"redacted":True} if op.mcp_blocker else body,
+                    "file_fields": sorted(self._file_fields(files)),
                     "risk": op.risk,
                     "mutates": op.risk != "read",
                 },
+                warning=self._pending_warning,
             )
 
         self._check_permission(op, confirm)
@@ -410,8 +491,8 @@ class OptiplyClient:
             )
         url = self._build_url(op, path_params or {})
         query = self._build_query(op, query)
-
-        response = self._send(op, url, query, body)
+        self._check_transport(op, body, files)
+        response = self._send(op, url, query, body, files=files) if files else self._send(op, url, query, body)
 
         # One retry on 401 in case the cached token expired mid-flight. A
         # TokenManager can mint a fresh one on the retry; a BearerToken
@@ -422,9 +503,10 @@ class OptiplyClient:
         # caller via the normal error path below, instead of being replaced
         # by a generic "likely expired or revoked" message that discards it.
         if response.status_code == 401:
-            self._tokens.invalidate()
+            tokens = self._tokens_for(op)
+            tokens.invalidate()
             try:
-                response = self._send(op, url, query, body)
+                response = self._send(op, url, query, body, files=files) if files else self._send(op, url, query, body)
             except AuthError:
                 pass
 
@@ -444,19 +526,148 @@ class OptiplyClient:
             result.warning = " ".join(warnings)
         return result
 
-    def _send(self, op: Operation, url: str, query: dict[str, Any] | None, body: Any) -> httpx.Response:
-        headers = {
-            "Authorization": f"Bearer {self._tokens.token()}",
-            "Accept": "application/json",
-        }
-        kwargs: dict[str, Any] = {"headers": headers}
-        if query:
-            kwargs["params"] = {k: v for k, v in query.items() if v is not None}
-        if body is not None and op.method in ("post", "put", "patch", "delete"):
-            kwargs["json"] = body
-            headers["Content-Type"] = "application/json"
+    @staticmethod
+    def _file_fields(files):
+        return set(files) if isinstance(files, dict) else {key for key, _ in (files or [])}
+
+    def _check_transport(self, op, body, files):
+        if files and 'multipart/form-data' not in op.consumes:
+            raise OptiplyError('This operation has no reviewed multipart contract')
+        file_fields = self._file_fields(files)
+        if any(param_map.resolve(op.path,name)=='webshop' for name in file_fields):
+            raise TenantMismatch('Webshop identifiers must be explicit text fields, not file parts')
+        fields = file_fields | (set(body) if isinstance(body,dict) else set())
+        required = {p.name for p in op.params if p.location == 'formData' and p.required}
+        if required - fields:
+            raise OptiplyError('Missing multipart field(s): ' + ', '.join(sorted(required - fields)))
+        contract = self.spec.document['paths'][op.path][op.method]
+        groups = contract.get('x-optiply-exclusive-form-groups',[])
+        if sum(bool(set(group) & fields) for group in groups) > 1:
+            raise OptiplyError('Multipart input branches cannot be combined')
+        required_files = {p.name for p in op.params if p.location == 'formData' and p.type == 'file' and p.required}
+        if required_files - file_fields:
+            raise OptiplyError('Missing multipart file field(s): ' + ', '.join(sorted(required_files - file_fields)))
+
+    def stream(self, operation_id, path_params=None, query=None, body=None, files=None, confirm=False):
+        """Yield SSE events without buffering indefinitely or replaying the request.
+
+        The caller owns iteration/closing and customer approval. Event data is JSON
+        when decodable, otherwise text; this does not guess product event semantics.
+        """
+        op = self.spec.get(operation_id)
+        if op is None or op.response_mode != 'sse':
+            raise OptiplyError('Operation is not a reviewed event stream')
+        if op.transport_blocker:
+            raise OptiplyError(op.transport_blocker)
+        self._check_permission(op, confirm)
+        self._check_body(op, body)
+        self._check_transport(op, body, files)
+        url = self._build_url(op, path_params or {})
+        kwargs = self._request_kwargs(op, url, self._build_query(op, query), body, files)
         try:
-            return self._http.request(op.method.upper(), url, **kwargs)
+            with self._http.stream(op.method.upper(), url, **kwargs) as response:
+                if response.status_code >= 400:
+                    raise OptiplyError('Event-stream request failed', status=response.status_code)
+                if not response.headers.get('content-type','').lower().startswith('text/event-stream'):
+                    raise OptiplyError('Expected text/event-stream response; request was not retried')
+                event, lines = None, []
+                for line in response.iter_lines():
+                    if line.startswith('event:'):
+                        event = line[6:].lstrip()
+                    elif line.startswith('data:'):
+                        lines.append(line[5:].lstrip())
+                    elif not line and lines:
+                        text = '\n'.join(lines)
+                        try: data = json.loads(text)
+                        except ValueError: data = text
+                        yield {'event':event or 'message','data':data}
+                        event, lines = None, []
+                if lines:
+                    text = '\n'.join(lines)
+                    try: data = json.loads(text)
+                    except ValueError: data = text
+                    yield {'event':event or 'message','data':data}
+        except httpx.HTTPError as exc:
+            raise OptiplyError('Stream interrupted; write outcome unknown. Do not blindly retry.',
+                               body={'operation_id':operation_id,'outcome':'unknown','retry_safe':False}) from exc
+
+    def _tokens_for(self, op: Operation) -> BearerToken | TokenManager:
+        if op.origin == "https://api.optiply.com":
+            return self._tokens
+        if op.origin == "https://app.optiply.com" and self._app_tokens is not None:
+            return self._app_tokens
+        raise OptiplyError("App-host operations require an explicit app_bearer_token; API credentials are never forwarded")
+
+    @staticmethod
+    def _path_values(op, url):
+        names = re.findall(r'\{([^}]+)\}', op.path)
+        pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(op.path))
+        match = re.fullmatch(pattern, urlsplit(url).path)
+        return {name:unquote(value) for name,value in zip(names,match.groups())} if match else {}
+
+    def _check_tenant_consistency(self, op, url, query, body):
+        values = [v for k,v in self._path_values(op,url).items() if param_map.resolve(op.path,k)=='webshop']
+        for fields in (query,body):
+            if isinstance(fields,dict):
+                values.extend(str(v) for k,v in fields.items() if k.lower().replace('_','')=='webshopuuid' and v is not None)
+        if len(set(values)) > 1:
+            raise TenantMismatch('Path, query and body must identify the same webshop')
+        for value in values:
+            self._resolve_tenant(op,value)
+
+    def _request_kwargs(self, op, url, query, body, files=None):
+        destination = urlsplit(url)
+        origin = destination.scheme + '://' + destination.netloc
+        allowed = (DEFAULT_BASE_URL,) if op.origin==DEFAULT_BASE_URL else ('https://app.optiply.com',)
+        if origin not in allowed or op.origin not in (DEFAULT_BASE_URL,'https://app.optiply.com'):
+            raise OptiplyError('Request origin is not approved for this credential')
+        self._check_tenant_consistency(op,url,query,body)
+        headers = {
+            "Authorization": f"Bearer {self._tokens_for(op).token()}",
+            "Accept": ', '.join(op.produces) if op.produces else "application/json",
+        }
+        declared_headers = {p.name for p in op.params if p.location == 'header'}
+        if 'X-User-UUID' in declared_headers:
+            if not self.user_uuid:
+                raise OptiplyError('This operation requires an explicit user_uuid')
+            headers['X-User-UUID'] = self.user_uuid
+        if 'X-Webshop-UUID' in declared_headers:
+            names = re.findall(r'\{([^}]+)\}', op.path)
+            pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(op.path))
+            match = re.fullmatch(pattern, urlsplit(url).path)
+            values = dict(zip(names, match.groups())) if match else {}
+            tenants = [unquote(value) for name,value in values.items() if name.lower().replace('_','') == 'webshopuuid']
+            if not tenants or len(set(tenants)) != 1:
+                raise OptiplyError('Cannot bind tenant header to the request path')
+            headers['X-Webshop-UUID'] = tenants[0]
+        kwargs: dict[str, Any] = {'headers': headers, 'follow_redirects': False}
+        if query:
+            kwargs['params'] = {k:v for k,v in query.items() if v is not None}
+        multipart = bool(files) or op.consumes == ('multipart/form-data',)
+        if multipart:
+            if body is not None and not isinstance(body, dict):
+                raise OptiplyError('Multipart text fields must be a mapping')
+            parts = list(files.items()) if isinstance(files,dict) else list(files or [])
+            for key,value in (body or {}).items():
+                if not isinstance(value,(str,int,float,bool)):
+                    raise OptiplyError('Serialize multipart text values explicitly, including JSON parts')
+                parts.append((key,(None,str(value))))
+            if not parts:
+                raise OptiplyError('This operation requires multipart form data')
+            kwargs['files'] = parts  # httpx owns the boundary, including text-only forms
+        elif body is not None and op.method in ('post','put','patch','delete'):
+            kwargs['json'] = body
+            headers['Content-Type'] = 'application/json'
+        return kwargs
+
+    def _send(self, op: Operation, url: str, query: dict[str, Any] | None, body: Any,
+              files: dict[str, Any] | None = None) -> httpx.Response:
+        kwargs = self._request_kwargs(op, url, query, body, files)
+        try:
+            response = self._http.request(op.method.upper(), url, **kwargs)
+            if 300 <= response.status_code < 400:
+                raise OptiplyError("Redirect refused; credentials are bound to the reviewed origin", status=response.status_code)
+            return response
         except httpx.HTTPError as exc:
             if op.risk != "read":
                 # A transport failure cannot establish whether the server committed.
@@ -469,17 +680,26 @@ class OptiplyClient:
             raise OptiplyError(f"Request to {url} failed: {exc}") from exc
 
     def _shape(self, op: Operation, response: httpx.Response) -> CallResult:
+        sensitive = bool(self.spec.document["paths"][op.path][op.method].get("x-optiply-sensitive-result"))
         try:
             data: Any = response.json()
         except ValueError:
             data = response.text
 
         if response.status_code >= 400:
+            if sensitive:
+                raise OptiplyError("Sensitive integration request failed; response body withheld", status=response.status_code)
             raise OptiplyError(
                 self._describe_error(op, response.status_code, data),
                 status=response.status_code,
                 body=data,
             )
+
+        if op.response_mode == "binary":
+            if len(response.content) > self.max_response_chars:
+                raise OptiplyError("Binary response exceeds configured response limit; increase max_response_chars explicitly")
+            return CallResult(op.operation_id, response.status_code, response.content,
+                              content_type=response.headers.get("content-type"), sensitive=sensitive)
 
         truncated = False
         serialized = json.dumps(data, default=str)
@@ -487,7 +707,7 @@ class OptiplyClient:
             truncated = True
             data = self._truncate(data, serialized)
 
-        return CallResult(op.operation_id, response.status_code, data, truncated)
+        return CallResult(op.operation_id, response.status_code, data, truncated, sensitive=sensitive)
 
     @staticmethod
     def _describe_error(op: Operation, status: int, data: Any) -> str:

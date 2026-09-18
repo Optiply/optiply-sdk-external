@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Production URL ceiling. URL presence is not HTTP-method/schema approval.
+"""Two-way production URL coverage. URLs do not establish HTTP methods/schemas.
 
 No network or SDK imports. Compare host + case-sensitive literal path segments;
 only parameter casing may differ. Broader path-shape hits are review candidates only.
@@ -59,8 +59,9 @@ def catalog(config):
 def operations(spec):
     if spec.get('swagger') != '2.0' or not isinstance(spec.get('paths'), dict) or not spec['paths']:
         raise ValueError('Invalid or empty Swagger')
-    if spec.get('host') not in (None, 'api.optiply.com') or spec.get('basePath') not in (None, '', '/'):
+    if spec.get('host') not in (None, 'api.optiply.com', 'app.optiply.com') or spec.get('basePath') not in (None, '', '/'):
         raise ValueError('Unexpected Swagger origin/basePath')
+    default_origin = 'https://' + (spec.get('host') or 'api.optiply.com')
     rows = []
     for path, methods in spec['paths'].items():
         if path.startswith('/com.optiply.'):
@@ -69,7 +70,11 @@ def operations(spec):
             if method in METHODS:
                 if not isinstance(op.get('operationId'), str) or not op['operationId']:
                     raise ValueError('Missing operationId')
-                rows.append({'operation_id': op['operationId'], 'method': method.upper(), 'path': path})
+                origin = op.get('x-optiply-origin', default_origin)
+                if origin not in (SDK_ORIGIN, 'https://app.optiply.com'):
+                    raise ValueError('Unexpected operation origin')
+                rows.append({'operation_id': op['operationId'], 'method': method.upper(),
+                             'path': path, 'origin': origin})
     if not rows:
         raise ValueError('Empty REST operation set')
     return sorted(rows, key=lambda row: (row['path'], row['method']))
@@ -80,9 +85,29 @@ def compare(rows, spec):
         raise ValueError('Empty route catalog')
     allowed = {route_key(row['url']) for row in rows}
     ops = operations(spec)
-    outside = [op for op in ops if route_key(SDK_ORIGIN + op['path']) not in allowed]
+    present = {route_key(op['origin'] + op['path']) for op in ops}
+    outside = [op for op in ops if route_key(op['origin'] + op['path']) not in allowed]
+    configured_api = {key for key in allowed if key[0] == SDK_ORIGIN}
+    missing_keys = allowed - present
+    missing = [row for row in rows if route_key(row['url']) in missing_keys]
+    by_origin = {}
+    for origin in sorted({key[0] for key in allowed | present}):
+        configured = {key for key in allowed if key[0] == origin}
+        by_origin[origin] = {'configured': len(configured),
+                             'covered': len(configured & present),
+                             'missing': len(configured - present)}
     return {'operation_count': len(ops), 'within_url_ceiling': len(ops) - len(outside),
             'outside_url_ceiling': outside, 'conforms_to_url_ceiling': not outside,
+            'configured_entry_count': len(rows), 'configured_url_count': len(allowed),
+            'covered_configured_url_count': len(allowed & present),
+            'missing_configured_url_count': len(missing_keys), 'by_origin': by_origin,
+            # Retain API-only diagnostics, never use them as the full-file verdict.
+            'configured_api_url_count': len(configured_api),
+            'covered_configured_api_url_count': len(configured_api & present),
+            'missing_configured_api_url_count': len(configured_api - present),
+            'missing_configured_urls': missing,
+            'configured_url_coverage_complete': not missing_keys,
+            'matches_configured_urls': not outside and not missing_keys,
             'method_and_contract_approval': 'not-established-by-configuration'}
 
 

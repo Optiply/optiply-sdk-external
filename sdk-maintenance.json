@@ -1,14 +1,14 @@
 {
   "api_baseline": {
-    "deployment_verification": "FE deployment-marker source; backend deployed compatibility not established",
-    "kind": "production-configuration-url-ceiling",
-    "observed_at": "2026-09-17",
+    "deployment_verification": "Pinned FE configuration and reviewed source contracts; no live-service or deployed-backend compatibility certification",
+    "kind": "whole-production-configuration-candidate",
+    "observed_at": "2026-09-18",
     "repository": "Optiply/optiply-frontend-v2",
-    "revision": "2d879397a485d75ba803530d2b457de144861cb8"
+    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Breaking removal of four export operations not configured on the SDK API host; retained API contracts unchanged; review candidate only",
+  "compatibility": "Incomplete review candidate: 251-resource catalog, three unresolved method contracts, blocked legacy authentication and retained known runtime failure. Credential/configuration-bearing operations are library-only, not generic MCP calls. Full source-reviewed contract certification and live compatibility are not established; not a 100% parity release.",
   "duplicate_operation_ids": {},
   "format_version": 1,
-  "rollback_revision": "71b3a254dc24b7c1861578861cb0c06f35cadc1d"
+  "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e"
 }

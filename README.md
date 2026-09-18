@@ -1,22 +1,25 @@
 # Optiply SDK (external)
 
-A Python SDK and MCP server over a curated, customer/agent-safe subset of the
-Optiply API — 150 operations whose API-host URL templates appear in the pinned
-production configuration. This is URL coverage, not a claim that every operation
-has been live-tested. This 0.2.0 candidate
-removes four legacy-host export routes and enforces the pinned production URL
-ceiling. It is not a merged or released SDK; see `UPDATING.md`.
+A Python SDK and MCP server targeting **all and only the endpoint inventory in
+the pinned FE production configuration**, including its API and application hosts.
+The full sanitized inventory is bundled; a missing method contract stays visible
+instead of silently removing the resource.
 
-This is deliberately **not** the complete Optiply API. Operations that exist
-only to support Optiply's own internal processes — authentication/credential
-management, backend recompute triggers, internal-staff-only tooling — are not
-present in this SDK's spec at all. They are absent from `api_swagger.json`
-here, not hidden behind a runtime flag. A separate internal SDK holds the
-complete operation set for Optiply's own use.
+**0.3.0.dev0 is an incomplete review candidate, not a release or a 100% claim.**
+It contains 251 configured resource entries and 247 operation contracts. Three
+configured routes still lack reviewed current contracts, and the legacy token
+endpoint is discoverable but blocked from generic calls/previews pending a
+secret-safe authentication design. See `UPDATING.md` for the explicit blockers.
+No production calls or deployed compatibility certification are implied.
+
+An operation outside the configuration is excluded even if it exists internally.
+Configuration presence does not grant permission to execute an admin, credential,
+write or destructive operation. Existing caller approval and backend authorization
+boundaries remain. The full internal API is not exported wholesale.
 
 ## Why it's built this way
 
-Generating one MCP tool per operation would give an agent 150 tools to choose
+Generating one MCP tool per operation would give an agent hundreds of tools to choose
 between, which degrades tool selection and floods context with schemas.
 Instead the server exposes a small, fixed set of discovery/dispatch tools
 plus a handful of curated shortcuts for the operations agents reach for most.
@@ -85,8 +88,10 @@ and required body fields so the agent can render an approval prompt without a
 round trip. `dry_run=True` shows the exact request that would be sent without
 sending it.
 
-Server flags for a second line of defence — `--read-only`, `--no-destructive`,
-`--require-confirmation`, `--strict-tenant` — are off by default.
+Write-approval flags `--read-only`, `--no-destructive` and
+`--require-confirmation` remain optional. Verified UUID tenant bindings are strict
+by default; explicitly rebind before switching webshop. This is not a substitute
+for backend authorization or proof that an unmapped numeric ID belongs to a UUID.
 
 ## Tenant safety
 
@@ -96,8 +101,10 @@ associated with many tenants. The SDK enforces binding rather than relying on
 wording:
 
 - An unbound session refuses webshop-scoped calls rather than guessing.
-- A call whose webshop UUID differs from the binding attaches a `warning` to
-  the result; `--strict-tenant` turns that into a hard rejection.
+- A call whose verified webshop UUID differs from its binding is rejected,
+  including previews. The library-only explicit `strict_tenant=False` option
+  retains advisory warnings; the MCP server stays strict. Conflicting identifiers
+  across path/query/body are rejected independently of that option.
 
 ## Verification status
 
