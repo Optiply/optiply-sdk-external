@@ -12,10 +12,12 @@ Every resource stays accounted for; methods, identifiers and transport come from
 reviewed contracts. The owner explicitly excludes legacy authentication only and
 confirms continuity for the HubSpot/webshop entries plus inclusion of delivery
 issues. See `OPERATOR_SCOPE.md` for the current decisions and evidence boundary;
-older gap dispositions below are historical. This remains a review candidate,
-not proof of live availability, release or consumer installation.
+older gap dispositions below are historical. Version 0.3.0 is the reviewed source
+update; merged-source availability does not prove live API availability or consumer
+installation. Consume the complete immutable merged revision with its manifest.
 Use an independent full catalog against installed runtime discovery and request
-regressions. Preserve PR-only delivery and never substitute one host for another.
+regressions. Changes use reviewed PRs and explicitly authorized merges; never
+substitute one host for another.
 
 The provenance and live observations below describe historical revisions. Their
 counts and exclusion decisions do not define today's admission or completion rule.

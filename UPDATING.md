@@ -82,10 +82,12 @@ require those checks; missing source reads never authorize removals. Atlas stage
 a prepared daily source comparison and add/remove candidate stage under the existing PR-only
 policy. This is a review candidate, not an automatic merge or release.
 
-## Version 0.3.0.dev0 — owner-directed production scope
+## Version 0.3.0 — owner-directed production scope
 
-This is a review candidate, not an automatic merge/release or proof of deployed
-availability. The complete raw FE catalog is retained: 251 resources / 233 distinct
+This source update is delivered through an explicitly reviewed merge, not an
+automatic release or proof of deployed availability. Install only its immutable
+merged revision and validate the complete manifest. No package-registry publication
+or consumer rollout is implied. The complete raw FE catalog is retained: 251 resources / 233 distinct
 origin-path templates. The owner explicitly excluded only legacy authentication
 `auth.v2.token`; the effective target is 250 resources / 232 templates. It now
 contains 249 operations. Scope exclusions are reported separately, never erased

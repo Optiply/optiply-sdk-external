@@ -1,13 +1,13 @@
 {
   "api_baseline": {
     "deployment_verification": "Pinned FE configuration and reviewed source contracts; no live-service or deployed-backend compatibility certification",
-    "kind": "whole-production-configuration-candidate",
+    "kind": "reviewed-whole-production-configuration",
     "observed_at": "2026-09-18",
     "repository": "Optiply/optiply-frontend-v2",
     "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Owner-directed review candidate: all production configuration resources except explicitly excluded legacy authentication. Confirmed HubSpot/webshop contracts and enabled delivery issues; no new live verification. Credential/configuration/identity-token operations may be library-only. See OPERATOR_SCOPE.md; no automatic release or consumer rollout.",
+  "compatibility": "Reviewed source update: all production configuration resources except explicitly excluded legacy authentication. Owner-confirmed HubSpot/webshop continuity and enabled delivery issues; no new live verification. Credential/configuration/identity-token operations may be library-only. Production-only origins and strict tenant binding are enforced. See OPERATOR_SCOPE.md and UPDATING.md; no package-registry publication or consumer rollout is implied.",
   "consumer_acknowledgement_required": false,
   "customer_safe": false,
   "files": {
@@ -27,9 +27,9 @@
       "sha256": "2472b15895bad3c78fdc28d246f9c3c05e0036b8f996e35c65054a6c662db8ca"
     },
     "CLAUDE.md": {
-      "bytes": 13004,
+      "bytes": 13135,
       "executable": false,
-      "sha256": "09c5da678a00a060fae0441964228f714e346401f7da7c66322c73464bf06717"
+      "sha256": "5a0424b5c87742649851bfda754cff77760da7a5fbb2afea3a25cc2315c31c56"
     },
     "IDENTIFIERS.md": {
       "bytes": 17204,
@@ -47,14 +47,14 @@
       "sha256": "92ada9c4c783e075f02e0150542913f567417b68750c9a04ff517d5295f7fafb"
     },
     "README.md": {
-      "bytes": 14411,
+      "bytes": 14553,
       "executable": false,
-      "sha256": "1f4d7a251b21eed4a0df5594adc13cef19d2f347c88bc6d995eda3b89926ef61"
+      "sha256": "27765a29ce48db50330bf84a89ff09e5a39ace76460672e70612b80cf9699461"
     },
     "UPDATING.md": {
-      "bytes": 8281,
+      "bytes": 8455,
       "executable": false,
-      "sha256": "df450190163bd1b9c3092bd4d0697122c1701df02af889583adff3b4914d939c"
+      "sha256": "78549c57ccb84fc765008f5c6a4580293015ce31742d8f9f3eabc425e6e276ed"
     },
     "api_swagger.json": {
       "bytes": 818828,
@@ -122,14 +122,14 @@
       "sha256": "82bda4b3f3e0ff16fdfe623279e5dd7cfcb2d42591f078d33ee5ce9ef4a87636"
     },
     "pyproject.toml": {
-      "bytes": 540,
+      "bytes": 535,
       "executable": false,
-      "sha256": "49e3d4da1c047c6bcb274b52169682d5cf5715db9b8556235d9c5095ed22df1a"
+      "sha256": "7c32d3a448d9254088882705ab8936dad8c73778da800e367ca27de1d75b2f52"
     },
     "sdk-maintenance.json": {
-      "bytes": 909,
+      "bytes": 1008,
       "executable": false,
-      "sha256": "a5bb025fa7b08792e16ee7466826b68047a76c369ac2f0bf167b677764f8e1a9"
+      "sha256": "56b2acad502ec50cbe4c0787f0509c976aacb108f3900bbadf9a238521a2b9d5"
     },
     "smoke_test.py": {
       "bytes": 6869,
@@ -1185,8 +1185,8 @@
   "owner": "Atlas",
   "raw_rest_operation_count": 249,
   "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e",
-  "sdk_version": "0.3.0.dev0",
-  "source_tree_sha256": "94ce292531e5899e7f2367bcb8e305bd6f4ded44dac73bc61e1f20d2f860acb5",
+  "sdk_version": "0.3.0",
+  "source_tree_sha256": "0f501146dcec862ba90e5a645249560cb4f76d4e68c85934f026e05edbacf234",
   "spec_sha256": "1172b819cf88900d7711bf1b82540d9ad1f7e3df46d1e2555bb9c5feb5df3905",
   "unique_operation_count": 249
 }

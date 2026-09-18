@@ -5,7 +5,9 @@ the pinned FE production configuration**, including its API and application host
 The full sanitized inventory is bundled; a missing method contract stays visible
 instead of silently removing the resource.
 
-**0.3.0.dev0 is a review candidate, not a release or live-availability claim.**
+**0.3.0 is the production-configuration SDK source update.**
+Consume the complete immutable merged revision, not the review-branch head.
+Source availability does not certify live API availability or consumer installation.
 It retains 251 configuration entries for accounting and exposes 249 operations
 for the 250-resource approved target. The sole explicit exception is legacy
 authentication (`auth.v2.token`), which is not an SDK operation. HubSpot and the
