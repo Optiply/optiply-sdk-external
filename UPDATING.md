@@ -130,7 +130,33 @@ publication approval. Do not manufacture an expected baseline from an unreviewed
 candidate. Keep complete rollback revision
 `e3b22087365a8e0e839939a96d3bf5eefab41e5e`; never mix individual SDK files.
 
-## Maintainer gate
+## Version 0.3.1 candidate — explicit Auth0 tenant endpoints
+
+Fixes the 0.3.0 restriction that rejected legitimate alternate Optiply Auth0
+tenants during `Credentials` construction. The default remains unchanged.
+`Credentials(token_url=...)` and `OPTIPLY_TOKEN_URL` accept only:
+
+- `https://login.optiply.com/oauth/token` (default production custom domain)
+- `https://optiply.eu.auth0.com/oauth/token` (production Auth0 domain)
+- `https://optiply-staging.eu.auth0.com/oauth/token` (acceptance Auth0 tenant)
+
+Use the client ID/secret registered in the selected tenant; the default audience
+remains `https://api.optiply.com/internal`. No automatic tenant fallback, wildcard
+domain matching or configurable trust-list bypass is added. Exact HTTPS endpoints
+are checked at construction and before credential transport. Redirects remain
+disabled and transport/response error details remain suppressed.
+
+This is a token-acquisition fix, **not acceptance API support**: `OptiplyClient`
+still restricts API destinations to `https://api.optiply.com`. Do not point it at
+production merely to work around an acceptance-origin rejection. API-environment
+routing requires a separate reviewed change. Offline tests use synthetic credentials
+and mocked responses; they do not prove a live grant or successful scheduled job.
+
+This candidate requires review/merge before consumption. Keep complete rollback
+revision `93313f84fda3e1dfcbe931c3fe81cda94757ad41` (which retains the original
+token-endpoint limitation). Regenerate and check the full snapshot manifest.
+
+## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`
 and `python tools/sdk_update.py --check`. Manifest generation is candidate creation,

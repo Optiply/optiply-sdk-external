@@ -7,7 +7,7 @@
     "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Reviewed source update: all production configuration resources except explicitly excluded legacy authentication. Owner-confirmed HubSpot/webshop continuity and enabled delivery issues; no new live verification. Credential/configuration/identity-token operations may be library-only. Production-only origins and strict tenant binding are enforced. See OPERATOR_SCOPE.md and UPDATING.md; no package-registry publication or consumer rollout is implied.",
+  "compatibility": "0.3.1 review candidate: exact production and acceptance Auth0 token endpoints are allowed; the default token URL and audience are unchanged. API destinations remain production-only, so this does not enable acceptance API routing. Reviewed production operation contracts, library-only credential operations and strict tenant binding are unchanged. No live grant, package-registry publication or consumer rollout is implied. See UPDATING.md.",
   "consumer_acknowledgement_required": false,
   "customer_safe": false,
   "files": {
@@ -52,9 +52,9 @@
       "sha256": "27765a29ce48db50330bf84a89ff09e5a39ace76460672e70612b80cf9699461"
     },
     "UPDATING.md": {
-      "bytes": 8455,
+      "bytes": 10011,
       "executable": false,
-      "sha256": "78549c57ccb84fc765008f5c6a4580293015ce31742d8f9f3eabc425e6e276ed"
+      "sha256": "bc9e5d8fa0055c2629503b7af484a440f2d4c3446a78c20353f663c743eedb93"
     },
     "api_swagger.json": {
       "bytes": 818828,
@@ -67,9 +67,9 @@
       "sha256": "cd422dce57f8af4de75cf9574c30b538eb7621ca35228dbd51ebd01b7d126067"
     },
     "optiply/auth.py": {
-      "bytes": 6198,
+      "bytes": 6451,
       "executable": false,
-      "sha256": "8ea611eafeb58f092389a91ee8dfd6588be84ff1e4a14535dbc7981e0950f63b"
+      "sha256": "5121a0380997a3896df819b8efab6fd7e2c2ac76ad54a3bdfde56734ffa13ac6"
     },
     "optiply/client.py": {
       "bytes": 38225,
@@ -124,12 +124,12 @@
     "pyproject.toml": {
       "bytes": 535,
       "executable": false,
-      "sha256": "7c32d3a448d9254088882705ab8936dad8c73778da800e367ca27de1d75b2f52"
+      "sha256": "48c35708ee145856b8c9633e5aa338109d0fde93c7985bd1343c60a2f44b1437"
     },
     "sdk-maintenance.json": {
-      "bytes": 1008,
+      "bytes": 998,
       "executable": false,
-      "sha256": "56b2acad502ec50cbe4c0787f0509c976aacb108f3900bbadf9a238521a2b9d5"
+      "sha256": "65d3e3d307a9b2201cf48a7707de0845781c1ada0316cce67c1ee8c8c48ff267"
     },
     "smoke_test.py": {
       "bytes": 6869,
@@ -140,6 +140,11 @@
       "bytes": 7813,
       "executable": false,
       "sha256": "2ea6ca83be8083e61486dd18d953f8da5b50694270d1da65c34622ad52c7d3d5"
+    },
+    "tests/test_auth_endpoints.py": {
+      "bytes": 5355,
+      "executable": false,
+      "sha256": "ffde7b1abba29a3d966ed3a837a978413c90b01918d8345ba08374e859910be8"
     },
     "tests/test_configured_additions.py": {
       "bytes": 10205,
@@ -1184,9 +1189,9 @@
   },
   "owner": "Atlas",
   "raw_rest_operation_count": 249,
-  "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e",
-  "sdk_version": "0.3.0",
-  "source_tree_sha256": "0f501146dcec862ba90e5a645249560cb4f76d4e68c85934f026e05edbacf234",
+  "rollback_revision": "93313f84fda3e1dfcbe931c3fe81cda94757ad41",
+  "sdk_version": "0.3.1",
+  "source_tree_sha256": "8e2e1b4fedb459405837fd5ed9a998b7622c53c5311efa74b17e3c7bb8a0bbe4",
   "spec_sha256": "1172b819cf88900d7711bf1b82540d9ad1f7e3df46d1e2555bb9c5feb5df3905",
   "unique_operation_count": 249
 }

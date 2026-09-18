@@ -7,8 +7,8 @@
     "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Reviewed source update: all production configuration resources except explicitly excluded legacy authentication. Owner-confirmed HubSpot/webshop continuity and enabled delivery issues; no new live verification. Credential/configuration/identity-token operations may be library-only. Production-only origins and strict tenant binding are enforced. See OPERATOR_SCOPE.md and UPDATING.md; no package-registry publication or consumer rollout is implied.",
+  "compatibility": "0.3.1 review candidate: exact production and acceptance Auth0 token endpoints are allowed; the default token URL and audience are unchanged. API destinations remain production-only, so this does not enable acceptance API routing. Reviewed production operation contracts, library-only credential operations and strict tenant binding are unchanged. No live grant, package-registry publication or consumer rollout is implied. See UPDATING.md.",
   "duplicate_operation_ids": {},
   "format_version": 1,
-  "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e"
+  "rollback_revision": "93313f84fda3e1dfcbe931c3fe81cda94757ad41"
 }
