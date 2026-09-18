@@ -405,7 +405,7 @@ class OptiplyClient:
             "identifiers": op.path_param_hints(),
             "required_body_fields": fields["required"],
             "form_fields": [{"name":p.name,"type":p.type,"required":p.required} for p in op.params if p.location=="formData"],
-            "exclusive_form_groups": self.spec.document["paths"][op.path][op.method].get("x-optiply-exclusive-form-groups",[]),
+            "exclusive_form_groups": self.spec.raw_operation(op).get("x-optiply-exclusive-form-groups",[]),
             "optional_body_fields": fields["optional"],
             "unclassified_body_fields": fields["unknown"],
             "legacy": op.brief().get("prefer_instead"),
@@ -540,7 +540,7 @@ class OptiplyClient:
         required = {p.name for p in op.params if p.location == 'formData' and p.required}
         if required - fields:
             raise OptiplyError('Missing multipart field(s): ' + ', '.join(sorted(required - fields)))
-        contract = self.spec.document['paths'][op.path][op.method]
+        contract = self.spec.raw_operation(op)
         groups = contract.get('x-optiply-exclusive-form-groups',[])
         if sum(bool(set(group) & fields) for group in groups) > 1:
             raise OptiplyError('Multipart input branches cannot be combined')
@@ -680,7 +680,7 @@ class OptiplyClient:
             raise OptiplyError(f"Request to {url} failed: {exc}") from exc
 
     def _shape(self, op: Operation, response: httpx.Response) -> CallResult:
-        sensitive = bool(self.spec.document["paths"][op.path][op.method].get("x-optiply-sensitive-result"))
+        sensitive = bool(self.spec.raw_operation(op).get("x-optiply-sensitive-result"))
         try:
             data: Any = response.json()
         except ValueError:

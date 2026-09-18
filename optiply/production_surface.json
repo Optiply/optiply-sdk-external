@@ -1515,5 +1515,13 @@
     "repository": "Optiply/optiply-frontend-v2",
     "revision": "a8ed3114e91a88158cf67a651afa4a28607af823",
     "sha256": "d88414fc323c9972187319991d2dafd484f27ee70f59fe936599be9a884273ab"
-  }
+  },
+  "scope_exclusions": [
+    {
+      "resource": "auth.v2.token",
+      "url": "https://app.optiply.com/api/auth/oauth/token",
+      "reason": "Owner explicitly excludes legacy authentication from SDK",
+      "provenance": "OPERATOR_SCOPE.md"
+    }
+  ]
 }

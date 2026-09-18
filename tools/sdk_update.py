@@ -31,10 +31,27 @@ def digest(value):
 
 
 def operations(spec):
-    return {method.upper() + " " + path: op
-            for path, methods in spec["paths"].items()
-            if not path.startswith("/com.optiply.")
-            for method, op in methods.items() if method in METHODS}
+    # Independent enumeration: do not execute the candidate SDK to certify it.
+    result = {}
+    for path, base in spec['paths'].items():
+        if path.startswith('/com.optiply.'):
+            continue
+        for required_origin, methods in [(None, base)] + list(base.get('x-optiply-origins', {}).items()):
+            if UNSUPPORTED_METHODS & set(methods):
+                raise ValueError('HTTP method is not indexed by the SDK runtime')
+            for method, op in methods.items():
+                if method not in METHODS:
+                    if required_origin is not None:
+                        raise ValueError('Invalid origin variant method')
+                    continue
+                origin = op.get('x-optiply-origin', 'https://' + (spec.get('host') or 'api.optiply.com'))
+                if origin not in ('https://api.optiply.com', 'https://app.optiply.com') or (required_origin is not None and origin != required_origin):
+                    raise ValueError('Invalid operation origin')
+                key = origin + ' ' + method.upper() + ' ' + path
+                if key in result:
+                    raise ValueError('Unreviewed duplicate origin/path/method')
+                result[key] = op
+    return result
 
 
 def validate_spec(spec, config):

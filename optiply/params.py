@@ -680,7 +680,7 @@ LIVE_READ_VERDICTS: dict[str, dict[str, str]] = {
         "verdict": "live-confirmed", "detail": "200, same buy_order_uuid."},
     "DeliveryServiceV2_findIssues": {
         "verdict": "live-broken",
-        "detail": "gRPC UNIMPLEMENTED (HTTP 501) live — the server has no handler. Do not call."},
+        "detail": "Historical gRPC UNIMPLEMENTED (HTTP 501); no current retest. See explicit operator dispatch override."},
 }
 
 LIVE_VERIFICATION_META = {
@@ -717,6 +717,11 @@ def side_effects(operation_id: str) -> str | None:
     return INFRASTRUCTURE_EFFECTS.get(operation_id)
 
 
+OPERATOR_DISPATCH_OVERRIDES = {
+    "DeliveryServiceV2_findIssues": "Owner explicitly requested inclusion. Historical 501 is advisory; current runtime has not been retested."
+}
+
+
 def verification(operation_id: str) -> str:
     """How well this operation's classification is established.
 
@@ -724,6 +729,8 @@ def verification(operation_id: str) -> str:
     `live-broken` outrank the source audit where both exist, because they come
     from an actual call.
     """
+    if operation_id in OPERATOR_DISPATCH_OVERRIDES:
+        return "operator-enabled"
     if operation_id in LIVE_READ_VERDICTS:
         return LIVE_READ_VERDICTS[operation_id]["verdict"]
     if operation_id in read_audit.UNRESOLVED:
@@ -738,6 +745,8 @@ def verification(operation_id: str) -> str:
 
 
 def audit_gap(operation_id: str) -> str | None:
+    if operation_id in OPERATOR_DISPATCH_OVERRIDES:
+        return OPERATOR_DISPATCH_OVERRIDES[operation_id]
     if operation_id in LIVE_READ_VERDICTS:
         return LIVE_READ_VERDICTS[operation_id]["detail"]
     return read_audit.UNRESOLVED.get(operation_id)

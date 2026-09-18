@@ -15,7 +15,8 @@ class ProductionCeilingTests(unittest.TestCase):
     def test_every_discoverable_operation_is_in_production_catalog(self):
         spec = load_spec(default_spec_path())
         production = json.loads(Path(spec_module.__file__).with_name('production_surface.json').read_text())
-        raw_operations = [(path, method) for path, methods in spec.document["paths"].items()
+        from optiply.production_surface import path_items
+        raw_operations = [(path, method) for path, methods in path_items(spec.document)
                           for method in methods if method in ("get", "post", "put", "patch", "delete")]
         self.assertEqual(len(spec), len(raw_operations))  # no duplicate-ID shadowing
         self.assertTrue(compare(production['routes'], spec.document)['conforms_to_url_ceiling'])

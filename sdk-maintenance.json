@@ -7,7 +7,7 @@
     "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "Incomplete review candidate: 251-resource catalog, three unresolved method contracts, blocked legacy authentication and retained known runtime failure. Credential/configuration-bearing operations are library-only, not generic MCP calls. Full source-reviewed contract certification and live compatibility are not established; not a 100% parity release.",
+  "compatibility": "Owner-directed review candidate: all production configuration resources except explicitly excluded legacy authentication. Confirmed HubSpot/webshop contracts and enabled delivery issues; no new live verification. Credential/configuration/identity-token operations may be library-only. See OPERATOR_SCOPE.md; no automatic release or consumer rollout.",
   "duplicate_operation_ids": {},
   "format_version": 1,
   "rollback_revision": "e3b22087365a8e0e839939a96d3bf5eefab41e5e"

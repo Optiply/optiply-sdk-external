@@ -5,11 +5,12 @@ the pinned FE production configuration**, including its API and application host
 The full sanitized inventory is bundled; a missing method contract stays visible
 instead of silently removing the resource.
 
-**0.3.0.dev0 is an incomplete review candidate, not a release or a 100% claim.**
-It contains 251 configured resource entries and 247 operation contracts. Three
-configured routes still lack reviewed current contracts, and the legacy token
-endpoint is discoverable but blocked from generic calls/previews pending a
-secret-safe authentication design. See `UPDATING.md` for the explicit blockers.
+**0.3.0.dev0 is a review candidate, not a release or live-availability claim.**
+It retains 251 configuration entries for accounting and exposes 249 operations
+for the 250-resource approved target. The sole explicit exception is legacy
+authentication (`auth.v2.token`), which is not an SDK operation. HubSpot and the
+app-host webshop entries use owner-confirmed continuity; delivery issues is
+enabled with its historical audit retained. See `OPERATOR_SCOPE.md` and `UPDATING.md`.
 No production calls or deployed compatibility certification are implied.
 
 An operation outside the configuration is excluded even if it exists internally.

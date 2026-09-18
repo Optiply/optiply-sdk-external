@@ -82,80 +82,51 @@ require those checks; missing source reads never authorize removals. Atlas stage
 a prepared daily source comparison and add/remove candidate stage under the existing PR-only
 policy. This is a review candidate, not an automatic merge or release.
 
-## Version 0.3.0.dev0 — whole-file reconciliation candidate
+## Version 0.3.0.dev0 — owner-directed production scope
 
-This candidate is **not a release and not 100% complete**. The pinned production
-file contains 251 resource entries / 233 distinct host-path templates across both
-API and application hosts. The candidate indexes 247 reviewed operations covering
-230 templates. The complete catalog is retained, including unresolved entries.
+This is a review candidate, not an automatic merge/release or proof of deployed
+availability. The complete raw FE catalog is retained: 251 resources / 233 distinct
+origin-path templates. The owner explicitly excluded only legacy authentication
+`auth.v2.token`; the effective target is 250 resources / 232 templates. It now
+contains 249 operations. Scope exclusions are reported separately, never erased
+from source accounting. See `OPERATOR_SCOPE.md` for evidence and exact decisions.
 
-Open source-contract rows:
-- `account.v2.getHubspotIdToken`: no verified current method/request contract.
-- `webshop.v1.fetchAll` and `webshop.v1.fetchOne`: current configured app-host
-  resources have no reviewed current method contracts. Historical source is not a
-  live availability guarantee.
-- `auth.v2.token` has a declared legacy GET contract but sends a user password in
-  query parameters using separate Basic client authentication. Generic execution
-  and previews fail closed; secret-safe library transport requires separate review.
+HubSpot identification and the app-host webshop GETs use the recorded request
+contracts plus owner-confirmed continuity, not a newly observed live call.
+Webshop single lookup requires the numeric id explicitly, never the bound UUID.
+API and app collection GETs coexist through `x-optiply-origins`; the loader,
+manifest, coverage and fingerprint checks preserve both instead of shadowing one.
+DeliveryServiceV2_findIssues is callable per owner direction; the historical
+501/UNIMPLEMENTED audit is preserved as advisory, not a dispatch prohibition.
+Legacy password authentication is absent from operation discovery and dispatch.
+Existing normal authentication support remains; no password-in-URL flow is added.
 
-New request support includes app-host routing, multipart uploads, lossless binary
-responses and library SSE iteration. App-host calls require an explicit
-`app_bearer_token` (or `OPTIPLY_APP_BEARER_TOKEN`); API credentials are never silently
-forwarded to the application host. Agent operations that declare `X-User-UUID`
-require `user_uuid` / `OPTIPLY_USER_UUID`; the webshop header is tied to the actual
-request path. Existing approval flags and unknown-write/no-blind-retry behavior
-remain. No production calls were used to validate this candidate.
+App calls require explicit `app_bearer_token`; API credentials are not silently
+forwarded. Declared X-User-UUID headers require `user_uuid`; webshop headers follow
+the actual route. Verified UUID binding is strict by default. Unmapped numeric-ID
+ownership is not inferred. Config/identity-token operations remain library-only
+where generic MCP output could expose credential material; safe application code
+can consume native data. API destinations are production-only and credential-bearing
+redirects are refused. Write-approval and unknown-write/no-blind-retry behavior remain.
 
-Use `client.spec.resource("integrations.v1.uploadFile")` to inspect its contract.
-`client.call_resource(..., method="POST", path_params=..., files={"data":
-("example.csv", csv_bytes, "text/csv")})` sends the multipart upload. No local
-filename is opened implicitly. MCP file input is a list of objects with `field`,
-`filename`, `content_base64`, and optional `content_type`; previews omit file bytes.
-API resource aliases are URL bindings and require an explicit method; never infer
-an update from a configuration key whose URL also supports a read. For SSE, use
-`client.stream(operation_id, ...)` and close the iterator on cancellation. Generic
-`call()` does not buffer a stream indefinitely. Binary `.data` is bytes; MCP-safe
-`to_dict()` encodes it as base64 and preserves content type.
+Multipart uploads use explicit file bytes, not implicit filesystem reads. HotGlue
+uses `files={"data": ("example.csv", csv_bytes, "text/csv")}`. MCP upload objects
+use field/filename/content_base64/content_type; previews hide bytes. Invoice PDF
+and JSON can coexist; the ingested-invoice branch is exclusive. SSE uses stream(),
+not buffered call(); binary .data stays bytes and non-sensitive to_dict() encodes
+base64. API resource aliases require an explicit method.
 
-Whole-file validation must use a separately acquired, sanitized full catalog:
+Validate with the clean installed SDK and independently acquired source catalog:
 
 ```text
 python tools/check_production_parity.py --expected-catalog /outside-sdk/full-production-catalog.json --expected-contracts /outside-sdk/source-reviewed-contracts.json --report /outside-sdk/parity.json
 ```
 
-Run it using the clean installed wheel's Python, not an accidentally imported old
-SDK. It must fail while configured rows or declared transport blockers remain;
-unit-test or manifest success does not override that failure. An open PR is not
-merged SDK availability. This candidate's rollback is the complete merged
-`e3b22087365a8e0e839939a96d3bf5eefab41e5e` snapshot; never mix individual files.
-
-### Review hardening and remaining boundaries
-
-- API bearer credentials are restricted to the configured HTTPS production origin;
-  acceptance/custom host substitutions are not part of this production-only SDK.
-  Path normalization cannot redirect an operation to another route. OAuth secrets
-  are restricted to the reviewed login token URL. Redirects
-  are never followed with either credential. Custom authentication endpoints need
-  their own reviewed contract; changing an environment variable is not that review.
-- Verified UUID tenant binding is strict by default, including the misleading
-  webshopId settings slot. Previews expose explicit advisory-mode warnings;
-  path/query/body identity conflicts are rejected regardless of that mode.
-- Invoice form metadata preserves FE-unconditional fields and the exclusive
-  ingested-invoice branch. PDF and JSON may coexist. This is not invented backend
-  cardinality validation.
-- Linked source/target reads preserve the FE config=true query. Configuration and
-  credential-bearing integration operations are library-only: generic MCP dispatch
-  is blocked, previews hide their bodies, and serialized results/errors withhold
-  sensitive content. Secure application code can consume the native result in-process.
-- The parity CLI cannot report readiness from URLs alone. It requires independent
-  source-reviewed contract expectations, checks resource aliases and referenced
-  schema fingerprints, and reports known runtime and MCP-only blockers. Do not
-  manufacture the expected baseline from the candidate itself.
-- The inherited DeliveryServiceV2_findIssues live-broken guard remains in place;
-  it needs scoped revalidation by its runtime owner, not silent deletion to make
-  a readiness check green. The three missing current contracts and legacy-token
-  boundary remain open. No complete contract baseline or publication approval is
-  asserted by this candidate.
+The checker accounts for the exact approved exclusion and both origin-specific GETs.
+Zero URL gaps is not standalone request-contract review, live compatibility or
+publication approval. Do not manufacture an expected baseline from an unreviewed
+candidate. Keep complete rollback revision
+`e3b22087365a8e0e839939a96d3bf5eefab41e5e`; never mix individual SDK files.
 
 ## Maintainer gate
 

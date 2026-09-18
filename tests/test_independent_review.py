@@ -128,8 +128,9 @@ class IndependentReviewRegression(unittest.TestCase):
             self.assertFalse(report['request_contracts_match'],mutation)
             self.assertFalse(report['candidate_surface_ready'],mutation)
         report=audit(expected,spec,baseline)
-        self.assertEqual(set(report['unbound_configured_resources']),{'account.v2.getHubspotIdToken','webshop.v1.fetchAll','webshop.v1.fetchOne'})
-        self.assertIn('DeliveryServiceV2_findIssues',report['known_runtime_blockers'])
+        self.assertEqual(report['unbound_configured_resources'],[])
+        self.assertEqual([r['resource'] for r in report['excluded_configured_resources']],['auth.v2.token'])
+        self.assertNotIn('DeliveryServiceV2_findIssues',report['known_runtime_blockers'])
         self.assertFalse(report['publication_authorized'])
 
 if __name__=='__main__': unittest.main()

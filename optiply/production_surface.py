@@ -14,6 +14,28 @@ METHODS = {'get', 'post', 'put', 'patch', 'delete'}
 SDK_ORIGIN = 'https://api.optiply.com'
 
 
+# Explicit task scope: legacy authentication is excluded, not silently lost.
+EXCLUDED_RESOURCES = {'auth.v2.token': 'https://app.optiply.com/api/auth/oauth/token'}
+
+
+def path_items(spec):
+    """Swagger vendor extension for same path/verb on distinct origins."""
+    for path, methods in spec.get('paths', {}).items():
+        yield path, methods
+        variants = methods.get('x-optiply-origins', {})
+        if not isinstance(variants, dict):
+            raise ValueError('Invalid origin variants')
+        for origin, extra in variants.items():
+            if origin not in (SDK_ORIGIN, 'https://app.optiply.com') or not isinstance(extra, dict):
+                raise ValueError('Unreviewed origin variant')
+            for method, op in extra.items():
+                if method not in METHODS or op.get('x-optiply-origin') != origin:
+                    raise ValueError('Invalid origin-specific operation')
+                if method in methods and methods[method].get('x-optiply-origin', 'https://' + (spec.get('host') or 'api.optiply.com')) == origin:
+                    raise ValueError('Duplicate origin/path/method')
+            yield path, extra
+
+
 def route_key(url):
     parts = urlsplit(url)
     if (parts.scheme != 'https' or not parts.hostname or parts.username or
@@ -63,7 +85,7 @@ def operations(spec):
         raise ValueError('Unexpected Swagger origin/basePath')
     default_origin = 'https://' + (spec.get('host') or 'api.optiply.com')
     rows = []
-    for path, methods in spec['paths'].items():
+    for path, methods in path_items(spec):
         if path.startswith('/com.optiply.'):
             continue
         for method, op in methods.items():
@@ -83,6 +105,11 @@ def operations(spec):
 def compare(rows, spec):
     if not rows:
         raise ValueError('Empty route catalog')
+    original = rows
+    excluded = [row for row in rows if row.get('resource') in EXCLUDED_RESOURCES]
+    if any(row['url'] != EXCLUDED_RESOURCES[row['resource']] for row in excluded):
+        raise ValueError('Excluded resource URL changed; new scope review required')
+    rows = [row for row in rows if row.get('resource') not in EXCLUDED_RESOURCES]
     allowed = {route_key(row['url']) for row in rows}
     ops = operations(spec)
     present = {route_key(op['origin'] + op['path']) for op in ops}
@@ -98,6 +125,9 @@ def compare(rows, spec):
                              'missing': len(configured - present)}
     return {'operation_count': len(ops), 'within_url_ceiling': len(ops) - len(outside),
             'outside_url_ceiling': outside, 'conforms_to_url_ceiling': not outside,
+            'raw_configured_entry_count': len(original),
+            'raw_configured_url_count': len({route_key(r['url']) for r in original}),
+            'excluded_configured_resources': excluded,
             'configured_entry_count': len(rows), 'configured_url_count': len(allowed),
             'covered_configured_url_count': len(allowed & present),
             'missing_configured_url_count': len(missing_keys), 'by_origin': by_origin,
@@ -113,11 +143,25 @@ def compare(rows, spec):
 
 def restrict_spec(rows, spec):
     """Removal-only candidate; keep existing contracts, prune transitive definitions/tags."""
-    outside = {(op['method'].lower(), op['path']) for op in compare(rows, spec)['outside_url_ceiling']}
+    outside = {(op['origin'], op['method'], op['path']) for op in compare(rows, spec)['outside_url_ceiling']}
     result = copy.deepcopy(spec)
-    result['paths'] = {p: {m: op for m, op in ms.items() if (m, p) not in outside}
-                       for p, ms in result['paths'].items() if not p.startswith('/com.optiply.')}
-    result['paths'] = {p: ms for p, ms in result['paths'].items() if set(ms) & METHODS}
+    default_origin = 'https://' + (spec.get('host') or 'api.optiply.com')
+    def retained(path, methods):
+        return {m: op for m, op in methods.items()
+                if m not in METHODS or (op.get('x-optiply-origin', default_origin), m.upper(), path) not in outside}
+    cleaned = {}
+    for path, methods in result['paths'].items():
+        if path.startswith('/com.optiply.'):
+            continue
+        item = retained(path, methods)
+        variants = {origin: retained(path, group) for origin, group in item.get('x-optiply-origins', {}).items()}
+        variants = {origin: group for origin, group in variants.items() if set(group) & METHODS}
+        item.pop('x-optiply-origins', None)
+        if variants:
+            item['x-optiply-origins'] = variants
+        if set(item) & METHODS or variants:
+            cleaned[path] = item
+    result['paths'] = cleaned
     if not result['paths']:
         raise ValueError('Refusing empty candidate; source review required')
     needed = set()
@@ -138,7 +182,7 @@ def restrict_spec(rows, spec):
                 walk(value)
     walk({k: v for k, v in result.items() if k != 'definitions'})
     result['definitions'] = {k: v for k, v in result.get('definitions', {}).items() if k in needed}
-    tags = {tag for ms in result['paths'].values() for m, op in ms.items()
+    tags = {tag for _, ms in path_items(result) for m, op in ms.items()
             if m in METHODS for tag in op.get('tags', [])}
     result['tags'] = [tag for tag in result.get('tags', []) if tag['name'] in tags]
     return result

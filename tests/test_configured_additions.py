@@ -129,9 +129,10 @@ class ConfiguredAdditionTests(unittest.TestCase):
         self.assertEqual(len(c.spec.configured_resources),251)
         for resource in c.spec.configured_resources:
             self.assertEqual(c.spec.resource(resource)['resource'],resource)
-        self.assertFalse(c.spec.resource('account.v2.getHubspotIdToken')['contract_resolved'])
-        with self.assertRaisesRegex(OptiplyError,'no reviewed contract'):
-            c.call_resource('account.v2.getHubspotIdToken',dry_run=True)
+        for name in ('account.v2.getHubspotIdToken','webshop.v1.fetchAll','webshop.v1.fetchOne'):
+            self.assertTrue(c.spec.resource(name)['contract_resolved'])
+        self.assertTrue(c.spec.resource('auth.v2.token')['excluded'])
+        self.assertFalse(c.spec.resource('auth.v2.token')['operations'])
         with self.assertRaisesRegex(OptiplyError,'not in the production configuration'):
             c.call_resource('unconfigured.v1.extra',dry_run=True)
 

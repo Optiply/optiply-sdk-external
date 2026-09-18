@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 from optiply.spec import load_spec, default_spec_path
-from optiply.production_surface import compare, route_key
+from optiply.production_surface import compare, route_key, EXCLUDED_RESOURCES
 
 import hashlib
 from optiply import params as policy
@@ -30,7 +30,7 @@ def contract_fingerprints(spec):
             for v in value: yield from refs(v)
     fingerprints={}
     for op in spec:
-        raw=spec.document['paths'][op.path][op.method]
+        raw=spec.raw_operation(op)
         definitions={}; pending=list(refs(raw))
         while pending:
             name=pending.pop()
@@ -44,11 +44,12 @@ def contract_fingerprints(spec):
 
 
 def audit(expected, spec, expected_contracts=None):
-    rows=expected['routes']
+    all_rows=expected['routes']
+    rows=[r for r in all_rows if r['resource'] not in EXCLUDED_RESOURCES]
     resources=[r['resource'] for r in rows]
     if len(set(resources))!=len(resources):
         raise ValueError('Duplicate resource keys in independent catalog')
-    report=compare(rows,spec.document)
+    report=compare(all_rows,spec.document)
     discovered=list(spec)
     raw_count=report['operation_count']
     if len(discovered)!=raw_count:
