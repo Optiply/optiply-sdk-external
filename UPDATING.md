@@ -177,7 +177,7 @@ and guard behavior, not live grant success, backend deployment/schema parity or
 scheduled-job recovery.
 
 PR #3 merged this routing change at
-`b7c8647281999471c07d7548c5e3954ddde8bc67`; current `main` contains it. Consume an
+`b7dbfd4a015b28754305822e396587f9b959dc77`; current `main` contains it. Consume an
 immutable current-main revision and check the full snapshot manifest. This proves
 source delivery, not package-registry publication, consumer installation or live
 authentication. Keep complete rollback revision
