@@ -45,15 +45,16 @@ snapshot with the same helper. For an optional difference, add
 authoritative update, and schemas/helper changes need review even when operation
 IDs are unchanged.
 
-## Version 0.1.1 candidate
+## Version 0.1.1 — historical merged packaging baseline
 
 Adds bundled-spec loading, deterministic full-source manifests and offline update
 checks. The external edition pins its existing spec to prevent accidental loading
 of a different API surface. No API route, request/response schema, authentication
 flag or source/live verification date is promoted by this packaging change.
 The manifest retains the original SDK source revision and says when deployed API
-compatibility has not been established. Do not treat an available packaging update
-as a new claim that every API operation was retested against production.
+compatibility has not been established. This historical source version was merged;
+that does not imply package-registry publication, consumer installation or a new
+claim that every API operation was retested against production.
 
 ## Acceptance-report follow-up (2026-09-17)
 
@@ -61,9 +62,10 @@ Adds scoped contract guidance and offline regressions; specs and API surface sta
 unchanged. Transport failures for mutations now carry an explicit unknown-outcome
 warning and structured `retry_safe: false` in the existing error body. No retry,
 authentication, approval or tenant policy is relaxed. See ACCEPTANCE_CONTRACTS.md.
-This remains a review candidate, not deployed-compatibility or release approval.
+This guidance is merged in repository source. It is not deployed-compatibility,
+package-registry release or consumer-installation approval.
 
-## Version 0.2.0 candidate — production configuration ceiling
+## Historical 0.2.0 candidate — production configuration ceiling
 
 Breaking change: removed four promotion/supplier export operations whose paths
 are configured only on the legacy application host, not the SDK API host. This
@@ -130,7 +132,7 @@ publication approval. Do not manufacture an expected baseline from an unreviewed
 candidate. Keep complete rollback revision
 `e3b22087365a8e0e839939a96d3bf5eefab41e5e`; never mix individual SDK files.
 
-## Version 0.3.1 candidate — production and acceptance routing
+## Version 0.3.1 — merged production and acceptance routing
 
 Fixes the 0.3.0 restriction that rejected legitimate alternate Optiply Auth0
 tenants during `Credentials` construction. The default remains unchanged.
@@ -146,7 +148,7 @@ domain matching or configurable trust-list bypass is added. Exact HTTPS endpoint
 are checked at construction and before credential transport. Redirects remain
 disabled and transport/response error details remain suppressed.
 
-The candidate now also removes the production-only API restriction. Select
+The merged source also removes the production-only API restriction. Select
 `base_url="https://api.optiply.com"` (default) or
 `base_url="https://api-accept.optiply.com"`; `OPTIPLY_BASE_URL` is equivalent.
 The selected environment maps every operation through the paired FE catalogs,
@@ -174,9 +176,13 @@ Offline tests use synthetic credentials and mocked responses. They prove routing
 and guard behavior, not live grant success, backend deployment/schema parity or
 scheduled-job recovery.
 
-This candidate requires review/merge before consumption. Keep complete rollback
-revision `93313f84fda3e1dfcbe931c3fe81cda94757ad41` (which retains the original
-token-endpoint limitation). Regenerate and check the full snapshot manifest.
+PR #3 merged this routing change at
+`b7c8647281999471c07d7548c5e3954ddde8bc67`; current `main` contains it. Consume an
+immutable current-main revision and check the full snapshot manifest. This proves
+source delivery, not package-registry publication, consumer installation or live
+authentication. Keep complete rollback revision
+`93313f84fda3e1dfcbe931c3fe81cda94757ad41` (which retains the original
+token-endpoint limitation).
 
 ## Proposed-order draft contract follow-up (2026-09-24)
 
