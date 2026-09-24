@@ -178,6 +178,15 @@ This candidate requires review/merge before consumption. Keep complete rollback
 revision `93313f84fda3e1dfcbe931c3fe81cda94757ad41` (which retains the original
 token-endpoint limitation). Regenerate and check the full snapshot manifest.
 
+## Proposed-order draft contract follow-up (2026-09-24)
+
+Adds the agent task "Save a proposed order as a draft," the exact frontend-shaped
+`BuyOrderConceptServiceV2_create` body, the separate `orderType` and
+`orderMoment.type` enums, and overview-count reconciliation. It records scoped
+acceptance evidence: `PROPOSED` copied 27 of 27 products, while a missing/invalid
+create `orderType` silently made an empty draft. No API surface, authentication,
+tenant policy or production claim changes.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

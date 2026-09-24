@@ -282,17 +282,65 @@ def legacy_note(operation_id: str) -> dict[str, str] | None:
 # ---------------------------------------------------------------------------
 BODY_CONTRACTS: dict[str, dict[str, object]] = {
     "BuyOrderConceptServiceV2_create": {
+        "task": {
+            "name": "Save a proposed order as a draft",
+            "frontend_payload": {
+                "supplierUuid": "<proposed order uuid>",
+                "orderType": "PROPOSED",
+                "planningTrigger": False,
+                "assembly": False,
+                "orderMomentUuid": "<orderMoment.uuid from the proposed order overview>",
+            },
+            "body_rule": (
+                "Send only fields declared by v2BuyOrderConceptServiceV2createBody. "
+                "Do not add display or overview fields such as supplierName; unknown fields "
+                "are silently ignored."
+            ),
+        },
+        "order_type": {
+            "allowed": ["CONCEPT", "PROPOSED", "MANUAL"],
+            "default": "CONCEPT",
+            "warning": (
+                "This is the create body's orderType, not orderMoment.type. Never send "
+                "REGULAR, REGULAR_PREPONED, LOST_SALES or BACKORDER as orderType."
+            ),
+            "observed_invalid_behavior": (
+                "On acceptance, omitting orderType or sending an invalid value such as "
+                "REGULAR returned HTTP 200 but created an empty CONCEPT-like draft."
+            ),
+        },
         "defaults": {
             "sessionUuid": "Omit to have the server generate a new UUID.",
             "factor": "Defaults to 1 only when neither factor nor containerSimulation is supplied.",
-            "orderMomentUuid": "Optional.",
+            "orderMomentUuid": "Optional; PROPOSED line copying also worked without it on acceptance.",
+            "orderType": "CONCEPT.",
         },
-        "note": (
-            "The frontend explicitly supplies planningTrigger, orderType and assembly. "
-            "Their non-null constraints do not by themselves establish what happens "
-            "when the field is omitted on the wire."
+        "result_check": (
+            "Use the created draft overview's numberOfProducts and compare it with the source "
+            "proposed order overview's numberOfProducts. A zero-product draft is a failure only "
+            "when the source proposed order had products. Empty manual drafts and drafts copied "
+            "from an empty proposed order are valid. Do not use "
+            "BuyOrderConceptServiceV2_findConceptOrderLines for this check without a sessionUuid; "
+            "that call returned HTTP 500 on acceptance."
         ),
-        "confirmed": "Create/delete round trip verified working.",
+        "source_order_immutability": (
+            "Acceptance verification found that creating or deleting the draft did not change "
+            "the proposed order."
+        ),
+        "note": (
+            "For the PROPOSED task, supplierUuid is populated with the proposed order overview's "
+            "uuid, which represents the supplier for a proposed overview. The frontend explicitly "
+            "supplies planningTrigger, orderType and assembly."
+        ),
+        "confirmed": (
+            "2026-09-10: create/delete round trip worked for an empty concept; that result did not "
+            "verify proposed-line copying. 2026-09-24 acceptance verification used a proposed "
+            "order with 27 products: orderType=PROPOSED copied 27 of 27 lines with or without "
+            "orderMomentUuid and without sessionUuid. Missing orderType or invalid REGULAR silently "
+            "created an empty draft; an unknown supplierName field was ignored. Every test draft "
+            "was deleted, and creating/deleting drafts did not change the proposed order. This is "
+            "acceptance evidence, not production-wide certification."
+        ),
     },
     "SupplierService_update": {
         "semantics": {
