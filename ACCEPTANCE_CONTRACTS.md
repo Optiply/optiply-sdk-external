@@ -1,15 +1,54 @@
 # Acceptance write contracts and reconciliation
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not HelpSite.
-Report received: 2026-09-17. Environment: acceptance. Exact test time, SDK commit,
-deployed service revisions and full request/response captures were not supplied.
-Source: maintainer's direct testing report, reviewed against this repository's
-unchanged `api_swagger.json`, `optiply/client.py` and `optiply/params.py`.
-Confidence: high for cited static shapes; reported-only for acceptance outcomes.
-Some services were down. Treat negative observations as inconclusive/possible false
-positives, not confirmed backend defects. No production or new live replay is claimed.
+Reports received: 2026-09-17 and 2026-09-24. Environment: acceptance. The
+2026-09-24 proposed-order-to-draft report includes the source count, payload variants
+and cleanup outcome but not the exact test time, SDK commit, deployed service revisions
+or full request/response captures. The 2026-09-17 report likewise omitted those details.
+Source: maintainer/operator direct testing reports, reviewed against this repository's
+`api_swagger.json`, `optiply/client.py` and `optiply/params.py`.
+Confidence: high for cited static shapes and the scoped 2026-09-24 observed behavior;
+reported-only for acceptance outcomes. Some services were down during the 2026-09-17
+run. Treat its negative observations as inconclusive/possible false positives, not
+confirmed backend defects. No production replay is claimed.
 
 ## Operation-specific rules
+
+### Task: Save a proposed order as a draft
+
+Call `BuyOrderConceptServiceV2_create` with the frontend-shaped body below. The
+`proposed order uuid` is the proposed overview's `order.uuid`; for proposed
+overviews that UUID represents the supplier. Send only fields declared by
+`v2BuyOrderConceptServiceV2createBody`:
+
+```json
+{
+  "supplierUuid": "<proposed order uuid>",
+  "orderType": "PROPOSED",
+  "planningTrigger": false,
+  "assembly": false,
+  "orderMomentUuid": "<orderMoment.uuid from the proposed order overview>"
+}
+```
+
+`orderMomentUuid` is optional for copying, and `sessionUuid` can be omitted. The
+allowed create-body `orderType` values are `CONCEPT | PROPOSED | MANUAL`; the
+default is `CONCEPT`. This field is **not** `orderMoment.type`, whose values are
+`REGULAR | REGULAR_PREPONED | LOST_SALES | BACKORDER`. On acceptance,
+`orderType: "PROPOSED"` copied all 27 of 27 source lines with or without
+`orderMomentUuid` and without `sessionUuid`. A missing `orderType`, or invalid
+`"REGULAR"`, returned HTTP 200 but produced an empty, CONCEPT-like draft.
+Unknown fields such as `supplierName` were silently ignored, so do not copy
+presentation/overview fields into the body.
+
+Verify through the draft overview: compare its `numberOfProducts` with the source
+proposed overview's `numberOfProducts`. Zero products is a failure only when the
+source proposed order had products. Empty manual drafts and drafts from an empty
+proposed order are valid. `BuyOrderConceptServiceV2_findConceptOrderLines`
+returned HTTP 500 without `sessionUuid` on acceptance, so it is not the check for
+this sessionless flow. Creating or deleting each test draft did not change the
+proposed order, and every test draft was deleted. Observed on acceptance on
+2026-09-24; this is not production-wide certification.
 
 - `PromotionServiceV2_create.notes` is a plain string (`apiv2CreateRequest`).
   `PromotionServiceV2_update.notes` and `BuyOrderService_update.notes` instead use
