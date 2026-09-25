@@ -52,14 +52,14 @@
       "sha256": "d897b83994bdce01332749e1aefcebf05b5659fa898ba6c45ee099ec492a01bd"
     },
     "UPDATING.md": {
-      "bytes": 12263,
+      "bytes": 12797,
       "executable": false,
-      "sha256": "7118addc71b98e28a5e5c1f0b96c89b563134672d2242ab8ed858ce534df1795"
+      "sha256": "8cea2cc9e62bdf4ac6f0cf784a18a4854ee32444f3357bd60b263ed8ddc5288e"
     },
     "api_swagger.json": {
-      "bytes": 818828,
+      "bytes": 820215,
       "executable": false,
-      "sha256": "92b9ebb657af40e63f152b137861cbb4566fa7c9e5b32a40f8cdc934a1287074"
+      "sha256": "d22c4054cac687ad6b0dc6191f6676e2a68d5bd4fd6c59b5839714d74406f8ee"
     },
     "optiply/__init__.py": {
       "bytes": 330,
@@ -89,7 +89,7 @@
     "optiply/external_surface.json": {
       "bytes": 23563,
       "executable": false,
-      "sha256": "e2091e5308f41db5a8e0a0643951fe15c4a050634f53c99f3544519c9890eaea"
+      "sha256": "fdc61152468c7f132360fae9ec88d65c7438854dcf2c608c78f68a4985b2e430"
     },
     "optiply/identifiers.py": {
       "bytes": 3276,
@@ -107,9 +107,9 @@
       "sha256": "bed32f5235f3bbb1eba09b5a03929f9d96b4c8290902b4df78920cc967f1047e"
     },
     "optiply/params.py": {
-      "bytes": 44265,
+      "bytes": 52669,
       "executable": false,
-      "sha256": "1c7d0e2eebc36c90c6390870aa55cae2b80e119e61fd93aba65a677f65be348d"
+      "sha256": "0559b132ce962aad659575cd6ddb88a048ef459cb919bc68170d69c4cb6ea4fb"
     },
     "optiply/production_surface.json": {
       "bytes": 73848,
@@ -200,6 +200,11 @@
       "bytes": 11736,
       "executable": false,
       "sha256": "424f34d6347574530e67b5483c4fbd03f030ca94c14d7ab50b8bb6da86eb5c55"
+    },
+    "tests/test_trace_review_contracts.py": {
+      "bytes": 6728,
+      "executable": false,
+      "sha256": "6f5d989bd066415a42480c481d4f479e5cc5a4c88610e15321f8bbb868603be9"
     },
     "tools/check_production_parity.py": {
       "bytes": 6118,
@@ -608,7 +613,7 @@
       "operation_id": "DeliveryServiceV2_saveDeliveries"
     },
     "https://api.optiply.com POST /api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/complete": {
-      "contract_sha256": "d2446cb1a198849c70359a2c1b5c3a5fe446e39fa67d90dc24584e04486c5b09",
+      "contract_sha256": "4d2d9d7e2de873a1cd8936dfea90cdb1ce6e66cf1f85d0cfc1c8d38557a4bddf",
       "operation_id": "DeliveryServiceV2_saveAndCompleteOrder"
     },
     "https://api.optiply.com POST /api/buy-order/v2/{webshopUuid}/delivery/buy-order/{buyOrderUuid}/delivered": {
@@ -1216,7 +1221,7 @@
   "raw_rest_operation_count": 249,
   "rollback_revision": "93313f84fda3e1dfcbe931c3fe81cda94757ad41",
   "sdk_version": "0.3.1",
-  "source_tree_sha256": "569a3baa523738e26bebc437a746f8135773079d48e9c4cea26b849a5a763611",
-  "spec_sha256": "1172b819cf88900d7711bf1b82540d9ad1f7e3df46d1e2555bb9c5feb5df3905",
+  "source_tree_sha256": "932daaa3b04142719e962c42e2f8e5905c05046647a61d91d7bd33728ccfd290",
+  "spec_sha256": "f126ebe322162111ffd7c95a18ccd798bb495211c044f83ab38a80c65b766401",
   "unique_operation_count": 249
 }
