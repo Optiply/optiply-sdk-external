@@ -1823,7 +1823,7 @@
           {
             "name": "body",
             "in": "body",
-            "required": true,
+            "required": false,
             "schema": {
               "$ref": "#/definitions/DeliveryServiceV2saveAndCompleteOrderBody"
             }
@@ -12616,7 +12616,7 @@
             "type": "object",
             "$ref": "#/definitions/v2ItemDeliveryUpdateRequest"
           },
-          "title": "ALWAYS. The list of order deliveries to update"
+          "title": "OPTIONAL. May be omitted or empty; supplied items record per-receipt quantities before completion."
         }
       },
       "title": "Definition for an order update and complete request"
@@ -13146,7 +13146,7 @@
       "properties": {
         "supplierUuid": {
           "type": "string",
-          "title": "supplier uuid"
+          "title": "OPTIONAL ON WIRE BUT IGNORED. The reviewed update mapper does not read supplierUuid."
         },
         "planningTrigger": {
           "type": "boolean",
@@ -13159,7 +13159,7 @@
         "factor": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of factor, this requires re-valuating of entire order and update all quantities and prices.\nIgnored when sessionUuid is null"
+          "title": "OPTIONAL. Mutually exclusive with containerSimulation. Rebuilds adjusted lines only when orderType is PROPOSED."
         },
         "orderType": {
           "$ref": "#/definitions/v2OrderType",
@@ -13167,7 +13167,7 @@
         },
         "containerSimulation": {
           "$ref": "#/definitions/v2ContainerSimulation",
-          "description": "OPTIONAL. Definition of a container simulation to apply to the concept's order lines.\nApply-only: when present, replenishmentPeriod must be supplied and is applied as-is."
+          "description": "OPTIONAL. Mutually exclusive with factor and valid only for orderType PROPOSED; replenishmentPeriod is required."
         }
       },
       "title": "definition of a buy order concept request"
@@ -13979,7 +13979,7 @@
       "properties": {
         "sessionUuid": {
           "type": "string",
-          "title": "SOMETIMES. Definition of a session uuid"
+          "title": "ALWAYS. Valid order-editor session uuid; generate a CONCEPT session first."
         },
         "queryData": {
           "$ref": "#/definitions/v1QueryData",
@@ -14706,7 +14706,7 @@
       "properties": {
         "queryData": {
           "$ref": "#/definitions/v1QueryData",
-          "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
+          "title": "ALWAYS. queryData must contain a PLANNED_DATE value or same-calendar-year range; a NullFilter on ORDER_MOMENT_ID is the unplanned exemption. page is ignored/replaced."
         }
       }
     },
@@ -15004,7 +15004,8 @@
         "delivered": {
           "type": "integer",
           "format": "int32",
-          "title": "ALWAYS. Updated number delivered"
+          "title": "ALWAYS. Positive quantity received in this receipt, not a running total.",
+          "minimum": 1
         }
       },
       "title": "Definition for an item delivery request"
@@ -15111,11 +15112,13 @@
         },
         "startDate": {
           "type": "string",
-          "title": "ALWAYS. Definition of a promotion start date. Must be greater than today's date"
+          "title": "ALWAYS. Definition of a promotion start date. Must be greater than today's date Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "format": "date"
         },
         "endDate": {
           "type": "string",
-          "title": "ALWAYS. Definition of a promotion end date. Must be greater than today's date and not less than startDate"
+          "title": "ALWAYS. Definition of a promotion end date. Must be greater than today's date and not less than startDate Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "format": "date"
         },
         "uplift": {
           "$ref": "#/definitions/apiv2CreateRequestUplift",
@@ -15272,7 +15275,8 @@
         "size": {
           "type": "integer",
           "format": "int64",
-          "description": "How many items to return. Must be bigger than zero."
+          "description": "How many items to return. Must be bigger than zero. Standard buy-order-service paging accepts 1 through 201; compact overview methods ignore and replace page. Other services may have different maxima.",
+          "minimum": 1
         },
         "pageById": {
           "type": "boolean",
@@ -15693,12 +15697,16 @@
         "quantity": {
           "type": "integer",
           "format": "int32",
-          "title": "ALWAYS. Definition of a buy order line's quantity"
+          "title": "ALWAYS. Definition of a buy order line's quantity",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "price": {
           "type": "number",
           "format": "double",
-          "title": "ALWAYS. Definition of a buy order line's price"
+          "title": "ALWAYS. Definition of a buy order line's price",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "webshopProductUuid": {
           "type": "string",
@@ -16831,7 +16839,9 @@
             "type": "object",
             "$ref": "#/definitions/SimulateDesiredServiceLevelRequestCategoryServiceLevel"
           },
-          "title": "ALWAYS. Definition of the category service level inputs\nfor simple categorization, always 3 values [A, B, C]\nfor advanced categorization, always 9 values [AX to CZ]"
+          "title": "ALWAYS. Exactly 3 entries [A, B, C] for simple categorisation or exactly 9 entries [AX through CZ] for advanced categorisation.",
+          "minItems": 3,
+          "maxItems": 9
         }
       }
     },
@@ -17552,7 +17562,10 @@
           "format": "int32"
         },
         "null": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "NULL_VALUE"
+          ]
         }
       },
       "description": "This message is used to represent a int value that can be nullable, meaning it can either contain a int value or be null."
@@ -18683,7 +18696,9 @@
             "type": "object",
             "$ref": "#/definitions/v2MultipleBuyOrderLineUpdateRequestBuyOrderLine"
           },
-          "title": "ALWAYS. List of buy order lines to update"
+          "title": "ALWAYS. List of 1 through 199 buy order lines to update.",
+          "minItems": 1,
+          "maxItems": 199
         }
       }
     },
@@ -19067,11 +19082,13 @@
         },
         "startDate": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion start date. Must be greater than today's date"
+          "title": "OPTIONAL. Definition of a promotion start date. Must be greater than today's date Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "format": "date"
         },
         "endDate": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion end date. Must be greater than today's date and not less than startDate"
+          "title": "OPTIONAL. Definition of a promotion end date. Must be greater than today's date and not less than startDate Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "format": "date"
         },
         "increase": {
           "type": "integer",
@@ -19080,7 +19097,12 @@
         },
         "upliftType": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
+          "title": "OPTIONAL. Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'",
+          "enum": [
+            "ABSOLUTE",
+            "RELATIVE",
+            "CLOSE_OUT"
+          ]
         },
         "enabled": {
           "type": "boolean",
@@ -20227,7 +20249,7 @@
       "properties": {
         "sessionUuid": {
           "type": "string",
-          "title": "SOMETIMES. Definition of a session uuid"
+          "title": "ALWAYS. Valid order-editor session uuid; generate a CONCEPT session first."
         },
         "queryData": {
           "$ref": "#/definitions/v1QueryData",
@@ -20419,7 +20441,8 @@
             "type": "object",
             "$ref": "#/definitions/v2ItemDeliveryUpdateRequest"
           },
-          "title": "ALWAYS. List of order deliveries to update"
+          "title": "ALWAYS. Non-empty list of order deliveries to record.",
+          "minItems": 1
         }
       },
       "title": "Definition for an order delivery update"
@@ -20531,7 +20554,7 @@
         "replenishmentPeriodUserSpecified": {
           "type": "integer",
           "format": "int32",
-          "description": "OPTIONAL. Definition of a supplier replenishment period user specified."
+          "description": "OPTIONAL. Supplier review period write field. Do not send userReplenishmentPeriod; that is a read-side name."
         },
         "resetEmails": {
           "type": "boolean",
@@ -21033,7 +21056,7 @@
         },
         "buyOrderConceptUuid": {
           "type": "string",
-          "title": "SOMETIMES. definition of a buy order concept uuid, should be filled if applicable"
+          "title": "ALWAYS when orderType is CONCEPT; ignored for MANUAL. Definition of a buy order concept uuid."
         }
       }
     },
@@ -22074,7 +22097,7 @@
       "properties": {
         "queryData": {
           "$ref": "#/definitions/v1QueryData",
-          "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
+          "title": "ALWAYS. queryData must contain an EXPECTED_DELIVERY_DATE value or same-calendar-year range. page is ignored/replaced."
         }
       }
     },
@@ -22516,7 +22539,7 @@
             "type": "object",
             "$ref": "#/definitions/v1CreatePromotionWebshopProductsRequestPromotionWebshopProduct"
           },
-          "title": "Definition of a list of promotion webshop products to be created"
+          "title": "ALWAYS. List of promotion webshop products. The body field is products, not promotionProducts."
         }
       },
       "title": "Definition of an create promotion webshop products request"
@@ -22602,7 +22625,7 @@
       "properties": {
         "queryData": {
           "$ref": "#/definitions/v1QueryData",
-          "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
+          "title": "ALWAYS. queryData must contain a PLANNED_DATE value or same-calendar-year range; ORDER_MOMENT_ID null or STATUS=UNPLANNED are exemptions. page is ignored/replaced."
         },
         "timeZoneId": {
           "type": "string",

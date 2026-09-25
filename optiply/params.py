@@ -187,10 +187,13 @@ def param_contract(operation_id: str, param_name: str) -> dict[str, object] | No
 # line editing as an HTTP request.
 NON_REST_NOTES: dict[str, str] = {
     "_concept_lines": (
-        "Buy-order concept line editing is performed over WebSocket, not REST. The "
-        "editor sends `edit` / `BULK_EDIT` messages carrying supplierProductUuid, "
-        "status and changed values. Quantity 0 means REMOVED — it is not an update "
-        "to a quantity of zero. Do not model line edits as HTTP calls."
+        "Concept-line editing is WebSocket-only. Generate a MANUAL session, connect to "
+        "wss://app.optiply.com/api/buy-order/v1/{webshopUuid}/edit/{sessionUuid}/manual "
+        "in production or wss://dashboard.acceptance.optiply.com/api/buy-order/edge/"
+        "{webshopUuid}/edit/{sessionUuid}/manual in acceptance, send authenticated `edit`/"
+        "`BULK_EDIT` messages carrying supplierProductUuid, status and changed values, then "
+        "create the MANUAL concept with that sessionUuid. Quantity 0 means REMOVED. "
+        "Do not model line edits as HTTP calls."
     ),
 }
 
@@ -648,6 +651,148 @@ BODY_CONTRACTS["SupplierProductService_delete"]["recreate_caution"] = (
 )
 
 
+# Seven-day SDK trace review received 2026-09-25. Static semantics were
+# reconciled against buy-order backend ae789512 and frontend 4cc6ebad; HTTP
+# outcomes and simulator limits remain scoped operator-reported live evidence.
+TRACE_REVIEW_BODY_CONTRACTS: dict[str, dict[str, object]] = {
+    "BuyOrderConceptServiceV2_findAllCompactBuyOrderConceptOverviews": {
+        "compact_overview": {
+            "required_filter": "PLANNED_DATE value or RangedValueFilter whose bounds are in one calendar year",
+            "exemption": "NullFilter on ORDER_MOMENT_ID",
+            "paging": "queryData.page is ignored/replaced; the backend fetches from=0, size=Short.MAX_VALUE",
+            "cross_year": "Split ranges that cross a calendar year.",
+        },
+    },
+    "ProposedBuyOrderServiceV2_findAllCompactProposedOrdersOverviews": {
+        "compact_overview": {
+            "required_filter": "PLANNED_DATE value or RangedValueFilter whose bounds are in one calendar year",
+            "exemptions": ["NullFilter on ORDER_MOMENT_ID", "STATUS=UNPLANNED"],
+            "paging": "queryData.page is ignored/replaced; the backend fetches from=0, size=Short.MAX_VALUE",
+            "cross_year": "Split ranges that cross a calendar year.",
+        },
+    },
+    "DeliveryServiceV2_findCompactDeliveryOverviews": {
+        "compact_overview": {
+            "required_filter": "EXPECTED_DELIVERY_DATE value or RangedValueFilter whose bounds are in one calendar year",
+            "exemptions": [],
+            "paging": "queryData.page is ignored/replaced; the backend fetches from=0, size=Short.MAX_VALUE",
+            "cross_year": "Split ranges that cross a calendar year.",
+        },
+    },
+    "BuyOrderConceptServiceV2_findConceptOrderLines": {
+        "required": ["sessionUuid", "queryData"],
+        "session_recipe": (
+            "First call OrderEditorSessionServiceV2_generateSession with context orderType=CONCEPT, "
+            "supplierUuid and buyOrderConceptUuid. The controller parses sessionUuid without a presence check."
+        ),
+    },
+    "BuyOrderConceptServiceV2_findConceptOrderAvailableProducts": {
+        "required": ["sessionUuid", "queryData"],
+        "session_recipe": (
+            "First call OrderEditorSessionServiceV2_generateSession with context orderType=CONCEPT, "
+            "supplierUuid and buyOrderConceptUuid. The controller parses sessionUuid without a presence check."
+        ),
+    },
+    "OrderEditorSessionServiceV2_generateSession": {
+        "context_contract": {
+            "CONCEPT": "supplierUuid and buyOrderConceptUuid are required; orderMomentUuid is optional.",
+            "MANUAL": "supplierUuid is required.",
+        },
+    },
+    "BuyOrderConceptServiceV2_create": {
+        "manual_line_workflow": {
+            "steps": [
+                "Generate a MANUAL session with supplierUuid.",
+                "Send authenticated edit messages to {base}/{webshopUuid}/edit/{sessionUuid}/manual.",
+                "Create with orderType=MANUAL, sessionUuid, supplierUuid, planningTrigger=false and assembly=false.",
+            ],
+            "production_ws_base": "wss://app.optiply.com/api/buy-order/v1",
+            "acceptance_ws_base": "wss://dashboard.acceptance.optiply.com/api/buy-order/edge",
+            "edit": {"type": "edit", "data": {"status": "ADDED", "supplierProductUuid": "<uuid>", "quantity": "positive integer"}},
+        },
+        "numberOfProducts": "Counts total units (sum of positive line quantities), not distinct lines.",
+    },
+    "BuyOrderConceptServiceV2_update": {
+        "defaults": {"orderType": "CONCEPT", "sessionUuid": "server generates one when omitted"},
+        "semantics": {
+            "planningTrigger": "Absent means no planning-trigger update; present false/true is persisted.",
+            "factor/containerSimulation": (
+                "Mutually exclusive. They recalculate/rebuild proposed lines only when orderType=PROPOSED; "
+                "otherwise they do not adjust quantities from proposed lines."
+            ),
+            "supplierUuid": "Present on the wire but not read by the reviewed mapper.",
+            "empty_body": "No intentional caller-visible field change; do not use {} as an update recipe.",
+        },
+        "response": "google.rpc.Status is an acknowledgement, not a changed-row count; read back intended fields.",
+    },
+    "PromotionServiceV2_create": {
+        "dates": "startDate and endDate are plain YYYY-MM-DD strings, not ISO datetimes.",
+        "tenant_field": "webshopUUID (exact casing)",
+        "uplift_types": ["ABSOLUTE", "RELATIVE", "CLOSE_OUT"],
+    },
+    "PromotionServiceV2_update": {
+        "dates": "startDate and endDate are plain YYYY-MM-DD strings, not ISO datetimes; send only when changing them.",
+        "frontend_required": ["webshopUUID", "name", "enabled"],
+        "uplift": {
+            "increase_set": {"value": "integer"},
+            "increase_clear": {"null": "NULL_VALUE"},
+            "types": ["ABSOLUTE", "RELATIVE", "CLOSE_OUT"],
+            "legacy_flat_type_field": "upliftType uses the same enum when the flat legacy fields are used.",
+            "warning": "A bare nested increase number does not match the nullable wrapper.",
+        },
+    },
+    "PromotionService_createPromotionWebshopProducts": {
+        "required_body_field": "products",
+        "wrong_field": "promotionProducts is not read; unknown field names may be silently ignored.",
+    },
+    "DeliveryServiceV2_saveDeliveries": {
+        "required": ["deliveries"],
+        "deliveries": "One or more items; each delivered value must be a positive integer.",
+        "delivered_semantics": "Quantity received in this receipt, not a running total; each call inserts receipt rows.",
+    },
+    "DeliveryServiceV2_saveAndCompleteOrder": {
+        "optional_body": True,
+        "deliveries": "May be omitted or empty; if supplied, delivered values are positive per-receipt quantities.",
+        "effect": "An empty request can still complete the order. Read back order and line status.",
+    },
+    "BuyOrderService_createBuyOrderLine": {
+        "buyOrderLine": {"price": "Must be > 0", "quantity": "Must be > 0", "webshopProductUuid": "required"},
+    },
+    "BuyOrderService_multipleBuyOrderLinesUpdate": {
+        "lines": "Must contain 1 through 199 entries; 200 is rejected by the current validator.",
+    },
+    "WebshopSimulatorService_BootstrapSimulator": {
+        "body": {},
+        "sequence": "bootstrap {} -> simulate -> list active simulations",
+    },
+    "WebshopSimulatorService_SimulateDesiredServiceLevel": {
+        "categories": {
+            "simple": ["A", "B", "C"],
+            "advanced": ["AX", "AY", "AZ", "BX", "BY", "BZ", "CX", "CY", "CZ"],
+            "warning": "Advanced categorisation requires all nine entries; three produced a reported HTTP 500.",
+        },
+        "lifecycle": (
+            "Use the active-list response uuid for delete, not the immediate simulate response uuid. "
+            "At most three active simulations; reported to expire daily. What-if only: does not apply settings."
+        ),
+    },
+    "WebshopSimulatorService_SimulateCategoryClassification": {
+        "required": ["abc"],
+        "optional": ["xyz"],
+        "lifecycle": (
+            "bootstrap {} -> simulate -> list; use the list response uuid for delete. "
+            "At most three active simulations; reported to expire daily. What-if only: does not apply settings."
+        ),
+    },
+    "SupplierService_update": {
+        "replenishment_period_write_field": "replenishmentPeriodUserSpecified",
+        "wrong_write_field": "userReplenishmentPeriod is read-side and is silently ignored in an update body.",
+    },
+}
+for _operation, _contract in TRACE_REVIEW_BODY_CONTRACTS.items():
+    BODY_CONTRACTS.setdefault(_operation, {}).update(_contract)
+
+
 def body_contract(operation_id: str) -> dict[str, object] | None:
     return BODY_CONTRACTS.get(operation_id)
 
@@ -676,6 +821,13 @@ QUERY_DATA_CONTRACT: dict[str, object] = {
     },
     "response_shape": {"meta": {"page": {"current": "string", "size": "int", "totalElements": "int | null"}}},
 }
+
+_max_page_size = QUERY_DATA_CONTRACT["max_page_size"]
+assert isinstance(_max_page_size, dict)
+_max_page_size["buy-order service"] = (
+    "Standard paged buy-order endpoints accept size 1..201 at the reviewed source revision. "
+    "Compact overview endpoints ignore/replace page instead of paginating."
+)
 
 
 def query_data_contract(body_field_names: list[str]) -> dict[str, object] | None:

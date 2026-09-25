@@ -193,6 +193,15 @@ acceptance evidence: `PROPOSED` copied 27 of 27 products, while a missing/invali
 create `orderType` silently made an empty draft. No API surface, authentication,
 tenant policy or production claim changes.
 
+## Trace-review contract follow-up (2026-09-25)
+
+Adds operation-specific `BODY_CONTRACTS` and corrected Swagger annotations for
+compact overview date filters, concept sessions/WebSocket edits, concept updates,
+promotions, delivery receipts/completion, placed-order lines/paging, simulators
+and supplier replenishment-period writes. Offline regressions verify the corrected
+requiredness, bounds and aliases. The source update is not package publication,
+consumer installation, mutation authorization or production-wide certification.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`
