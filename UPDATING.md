@@ -221,6 +221,15 @@ Three QA-reported defects, no API surface, authentication or tenant change:
   returns only these and logs the raw error. `str(exc)` and `body` are
   unchanged, so library consumers that classify or log raw errors keep working.
 
+## Manual-agenda replan precondition (2026-09-28)
+
+`OrderMomentService_userManualReplanAgenda` must not be called when the supplier
+field `agendaManagedManually` is true (`supplier.agenda_managed_manually` in the
+buy-order database). The current backend rejects that case before order-moment
+or replan-audit writes. Its HTTP 500 message means nothing was done; treat it as
+a business precondition, not a server fault to retry. Raw 5xx text is diagnostic
+only and is not customer-safe.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

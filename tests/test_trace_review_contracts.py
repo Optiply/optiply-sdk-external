@@ -117,6 +117,18 @@ class TraceReviewContractTests(unittest.TestCase):
         self.assertIn("replenishmentPeriodUserSpecified", fields)
         self.assertNotIn("userReplenishmentPeriod", fields)
 
+    def test_manual_agenda_replan_precondition_is_explicit(self):
+        contract = self.contract("OrderMomentService_userManualReplanAgenda")
+        precondition = contract["precondition"]
+        self.assertEqual(precondition["field"], "supplier.agendaManagedManually")
+        self.assertEqual(precondition["database_column"], "supplier.agenda_managed_manually")
+        self.assertIs(precondition["required_value"], False)
+        self.assertIn("Do not call", precondition["behavior"])
+        rejection = contract["manual_agenda_rejection"]
+        self.assertIn("nothing was done", rejection)
+        self.assertIn("FAILED_PRECONDITION", rejection)
+        self.assertIn("not customer-safe", rejection)
+
 
 if __name__ == "__main__":
     unittest.main()

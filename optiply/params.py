@@ -452,7 +452,27 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
         ),
     },
     "OrderMomentService_userManualReplanAgenda": {
-        "confirmed": "Confirmed working — returns a timestamp confirming the replan was recorded. Recompute-style, not a destructive data change.",
+        "confirmed": (
+            "Confirmed working for an automatically managed supplier agenda — returns a "
+            "timestamp confirming the replan was recorded. Recompute-style, not a destructive "
+            "data change."
+        ),
+        "precondition": {
+            "field": "supplier.agendaManagedManually",
+            "database_column": "supplier.agenda_managed_manually",
+            "required_value": False,
+            "behavior": (
+                "Do not call this operation when the supplier agenda is managed manually. The "
+                "field belongs to the supplier, not to an order moment."
+            ),
+        },
+        "manual_agenda_rejection": (
+            "Source-confirmed 2026-09-28: the current backend guard runs before deleting unused "
+            "order moments, inserting replacements, or recording the user-triggered replan. Its "
+            "HTTP 500 message says nothing was done; treat that case as a no-op business "
+            "precondition (the backend should expose FAILED_PRECONDITION/4xx), not as a server "
+            "fault to retry. Raw 5xx message text is diagnostic-only and not customer-safe."
+        ),
     },
     "BuyOrderService_update": {
         "confirmed": (
