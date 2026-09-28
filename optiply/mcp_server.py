@@ -14,17 +14,30 @@ Run:
 from __future__ import annotations
 
 import argparse
+import json
+import logging
 import os
 import base64
-from typing import Any
+from typing import Any, NoReturn
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.exceptions import ToolError
 
 from . import params as param_map
 from .auth import AuthError
-from .client import ConfirmationRequired, KnownBroken, OptiplyClient, OptiplyError, TenantMismatch
+from .client import (
+    DEFAULT_MAX_RESPONSE_CHARS,
+    ConfirmationRequired,
+    KnownBroken,
+    OptiplyClient,
+    OptiplyError,
+    TenantMismatch,
+)
+
+logger = logging.getLogger(__name__)
 
 mcp = FastMCP("optiply")
+
 _client: OptiplyClient | None = None
 
 
@@ -35,6 +48,9 @@ def client() -> OptiplyClient:
 
 
 def _error(exc: Exception) -> dict[str, Any]:
+    """The structured error an MCP client sees. API errors carry the SDK's
+    public message and body, which leave out backend internals (class names,
+    SQL); the raw error is logged server-side instead."""
     if isinstance(exc, TenantMismatch):
         return {"error": "tenant_mismatch", "message": str(exc)}
     if isinstance(exc, ConfirmationRequired):
@@ -44,8 +60,26 @@ def _error(exc: Exception) -> dict[str, Any]:
     if isinstance(exc, AuthError):
         return {"error": "auth_expired", "message": str(exc)}
     if isinstance(exc, OptiplyError):
-        return {"error": "api_error", "message": str(exc), "status": exc.status, "body": exc.body}
+        if exc.public_message != str(exc) or exc.body != exc.public_body:
+            logger.warning("Optiply API error (raw, not returned to the client): %s | body=%s",
+                           exc, exc.body)
+        out: dict[str, Any] = {"error": "api_error", "message": exc.public_message, "status": exc.status}
+        if exc.public_body is not None:
+            out["body"] = exc.public_body
+        return out
+    logger.exception("Unexpected error in an Optiply MCP tool")
     return {"error": "unexpected", "message": str(exc)}
+
+
+def _fail(payload: dict[str, Any]) -> NoReturn:
+    """Fail the tool call. Raising is what makes FastMCP set isError=true on
+    the result; returning an error dict reported every failure as a success.
+    The JSON payload is the tool result's text content."""
+    raise ToolError(json.dumps(payload, default=str))
+
+
+def _raise(exc: Exception) -> NoReturn:
+    _fail(_error(exc))
 
 
 # --------------------------------------------------------------------------
@@ -92,7 +126,7 @@ def optiply_list_operations(service: str, risk: str | None = None) -> dict[str, 
     """
     ops = client().spec.by_service(service)
     if not ops:
-        return {"error": "unknown_service", "message": f"No service matching '{service}'."}
+        _fail({"error": "unknown_service", "message": f"No service matching '{service}'."})
     if risk:
         ops = [o for o in ops if o.risk == risk]
     return {"service": service, "operations": [op.brief() for op in ops]}
@@ -108,10 +142,10 @@ def optiply_describe_operation(operation_id: str, schema_depth: int = 2) -> dict
     spec = client().spec
     op = spec.get(operation_id)
     if op is None:
-        return {
+        _fail({
             "error": "unknown_operation",
             "suggestions": [o.operation_id for o in spec.search(operation_id, limit=5)],
-        }
+        })
     result_note = param_map.NON_REST_NOTES.get("_concept_lines") if "concept" in op.path and "line" in op.path else None
     return {
         **op.brief(),
@@ -192,8 +226,8 @@ def optiply_call(
             files=encoded_files or None,
         )
         return result.to_dict()
-    except Exception as exc:  # surfaced to the agent as structured data
-        return _error(exc)
+    except Exception as exc:  # surfaced to the agent as a failed tool call
+        _raise(exc)
 
 
 # --------------------------------------------------------------------------
@@ -210,7 +244,7 @@ def _paged_list(operation_id: str, page: int, size: int) -> dict[str, Any]:
         result = client().call(operation_id, body={"queryData": {"page": {"size": size, "from": str(page)}}})
         return result.to_dict()
     except Exception as exc:
-        return _error(exc)
+        _raise(exc)
 
 
 @mcp.tool()
@@ -259,7 +293,7 @@ def optiply_list_product_issues() -> dict[str, Any]:
     try:
         return client().call("WebshopProductService_findProductsIssues").to_dict()
     except Exception as exc:
-        return _error(exc)
+        _raise(exc)
 
 
 @mcp.tool()
@@ -280,7 +314,7 @@ def optiply_get_purchase_advice(webshop_product_uuid: str, order_moment_type: st
         )
         return result.to_dict()
     except Exception as exc:
-        return _error(exc)
+        _raise(exc)
 
 
 @mcp.tool()
@@ -300,7 +334,7 @@ def optiply_get_stock_forecast(webshop_product_uuid: str, horizon: str | None = 
         )
         return result.to_dict()
     except Exception as exc:
-        return _error(exc)
+        _raise(exc)
 
 
 @mcp.tool()
@@ -322,7 +356,7 @@ def optiply_get_sales_history(webshop_product_uuid: str, filter: str | None = No
         )
         return result.to_dict()
     except Exception as exc:
-        return _error(exc)
+        _raise(exc)
 
 
 # --------------------------------------------------------------------------
@@ -348,7 +382,7 @@ def optiply_list_webshops() -> dict[str, Any]:
         )
         return result
     except Exception as exc:
-        return _error(exc)
+        _raise(exc)
 
 
 @mcp.tool()
@@ -369,7 +403,10 @@ def optiply_describe_effect(operation_id: str) -> dict[str, Any]:
     which body fields are required. Makes no request — call it to render an
     approval prompt before optiply_call.
     """
-    return client().effect(operation_id)
+    effect = client().effect(operation_id)
+    if "error" in effect:
+        _fail(effect)
+    return effect
 
 
 @mcp.tool()
@@ -448,6 +485,10 @@ def main() -> None:
                         help="Also require confirm=True on writes (agent normally owns this).")
     parser.add_argument("--strict-tenant", action="store_true", default=True,
                         help="Reject calls targeting a webshop other than the bound one.")
+    parser.add_argument("--max-response-chars", type=int,
+                        default=int(os.environ.get("OPTIPLY_MAX_RESPONSE_CHARS", DEFAULT_MAX_RESPONSE_CHARS)),
+                        help="Serialized size above which a response's longest list is trimmed "
+                             f"to what fits (default {DEFAULT_MAX_RESPONSE_CHARS}).")
     args = parser.parse_args()
 
     _client = OptiplyClient(
@@ -458,6 +499,7 @@ def main() -> None:
         allow_destructive=not (args.read_only or args.no_destructive),
         require_confirmation=args.require_confirmation,
         strict_tenant=args.strict_tenant,
+        max_response_chars=args.max_response_chars,
     )
     mcp.run()
 

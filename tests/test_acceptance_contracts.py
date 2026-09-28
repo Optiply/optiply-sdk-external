@@ -4,6 +4,7 @@ import os
 import unittest
 from unittest.mock import patch
 import httpx
+from mcp.server.fastmcp.exceptions import ToolError
 from optiply import OptiplyClient
 from optiply.client import OptiplyError
 from optiply import params, mcp_server
@@ -105,11 +106,14 @@ class AcceptanceContractTests(unittest.TestCase):
 
     def test_mcp_preserves_unknown_write_disclosure(self):
         self.send.side_effect = httpx.ReadTimeout("synthetic timeout")
-        result = mcp_server.optiply_call("PromotionServiceV2_create", body={"webshopUUID": UUID,
-                                       "name": "synthetic", "startDate": "2099-01-01", "endDate": "2099-01-02"})
+        # Failures are raised as ToolError so MCP reports isError=true; the
+        # disclosure travels in the error's JSON text.
+        with self.assertRaises(ToolError) as caught:
+            mcp_server.optiply_call("PromotionServiceV2_create", body={"webshopUUID": UUID,
+                                    "name": "synthetic", "startDate": "2099-01-01", "endDate": "2099-01-02"})
         self.assertEqual(self.send.call_count, 1)
-        self.assertIn('"outcome": "unknown"', json.dumps(result))
-        self.assertIn('"retry_safe": false', json.dumps(result))
+        self.assertIn('"outcome": "unknown"', str(caught.exception))
+        self.assertIn('"retry_safe": false', str(caught.exception))
 
     def test_read_timeout_does_not_claim_unknown_write(self):
         self.send.side_effect = httpx.ReadTimeout("synthetic timeout")

@@ -29,11 +29,60 @@ DEFAULT_BASE_URL = "https://api.optiply.com"
 DEFAULT_MAX_RESPONSE_CHARS = 60_000
 
 
+# Room left in the budget for the `_truncated` marker itself.
+_TRUNCATION_MARKER_RESERVE = 600
+
+# Backend error messages regularly carry internals: Java exception and class
+# names, SQL, stack frames (e.g. "Can't convert key of class java.util.UUID to
+# class io.confluent.kafka.serializers.protobuf.KafkaProtobufSerializer",
+# "IllegalArgumentException: Invalid UUID string"). A message matching any of
+# these is withheld from `public_message`.
+_INTERNAL_DETAIL_PATTERNS = (
+    # Fully qualified class names: java.util.UUID, org.hibernate.X
+    re.compile(r"\b(?:[a-z][a-z0-9_]*\.){2,}[A-Z]\w*"),
+    # CamelCase exception/error class names: IllegalArgumentException
+    re.compile(r"\b[A-Z][a-z]\w*(?:Exception|Error)\b"),
+    # Stack frames: at com.x.Y.method(Y.java:12)
+    re.compile(r"\(\w+\.(?:java|kt|go|py):\d+\)"),
+    re.compile(
+        r"\b(?:select\b.{0,300}?\bfrom|insert\s+into|delete\s+from|update\b.{0,100}?\bset)\b"
+        r"|\bsql\s*state\b|\bsqlstate\b|\bjdbc\b|\bhibernate\b|\bsql\s+(?:error|exception|syntax)\b"
+        r"|\bviolates\s+(?:foreign\s+key|unique|not-null|check)\b|\bduplicate\s+key\s+value\b"
+        r"|\brelation\s+\"|\bstack\s*trace\b|\bnull\s*pointer\b|\bnil\s+pointer\b|\bpanic:",
+        re.IGNORECASE | re.DOTALL,
+    ),
+)
+
+
+def shows_internal_details(text: str) -> bool:
+    """True when an error message exposes backend internals (class names,
+    SQL, stack frames) that should never be shown to a person."""
+    return any(p.search(text) for p in _INTERNAL_DETAIL_PATTERNS)
+
+
+_SAME_AS_BODY = object()
+
+
 class OptiplyError(RuntimeError):
-    def __init__(self, message: str, status: int | None = None, body: Any = None) -> None:
+    """`str(exc)` and `body` keep the backend's error verbatim, for code that
+    classifies or logs failures. Anything shown to a person (an MCP client,
+    an end user) uses `public_message` and `public_body` instead, which leave
+    out backend internals — see `shows_internal_details`. Both default to the
+    raw values; only backend error responses (`_shape`) set them apart."""
+
+    def __init__(
+        self,
+        message: str,
+        status: int | None = None,
+        body: Any = None,
+        public_message: str | None = None,
+        public_body: Any = _SAME_AS_BODY,
+    ) -> None:
         super().__init__(message)
         self.status = status
         self.body = body
+        self.public_message = message if public_message is None else public_message
+        self.public_body = body if public_body is _SAME_AS_BODY else public_body
 
 
 class ConfirmationRequired(OptiplyError):
@@ -113,7 +162,7 @@ class OptiplyClient:
         strict_tenant: bool = True,
         timeout: float = 60.0,
         max_response_chars: int = DEFAULT_MAX_RESPONSE_CHARS,
-        truncate_list_to: int = 25,
+        truncate_list_to: int | None = None,
         app_bearer_token: str | None = None,
         user_uuid: str | None = None,
     ) -> None:
@@ -708,10 +757,14 @@ class OptiplyClient:
         if response.status_code >= 400:
             if sensitive:
                 raise OptiplyError("Sensitive integration request failed; response body withheld", status=response.status_code)
+            status = response.status_code
+            withheld = self._message_withheld(status, data)
             raise OptiplyError(
-                self._describe_error(op, response.status_code, data),
-                status=response.status_code,
+                self._describe_error(op, status, data),
+                status=status,
                 body=data,
+                public_message=self._describe_error(op, status, data, public=True),
+                public_body=None if withheld or status >= 500 else data,
             )
 
         if op.response_mode == "binary":
@@ -729,19 +782,34 @@ class OptiplyClient:
         return CallResult(op.operation_id, response.status_code, data, truncated, sensitive=sensitive)
 
     @staticmethod
-    def _describe_error(op: Operation, status: int, data: Any) -> str:
+    def _message_withheld(status: int, data: Any) -> bool:
+        message = data.get("message") if isinstance(data, dict) else data
+        return isinstance(message, str) and shows_internal_details(message)
+
+    @classmethod
+    def _describe_error(cls, op: Operation, status: int, data: Any, public: bool = False) -> str:
         """Unpack a google.rpc.Status envelope into a one-line explanation.
 
         The gateway returns {code, message, details:[ErrorInfo{reason, domain,
         metadata:{error_code, group, service}}]}. Surfacing `reason` and
         `error_code` beats handing an agent a raw envelope to parse.
+
+        `public=True` builds the version safe to show a person: a message that
+        exposes backend internals is replaced by a generic line, and the
+        internal service name is left out of server errors. `reason` and
+        `error_code` stay — they are stable codes, not internals.
         """
         base = f"{op.operation_id} returned {status}"
         if not isinstance(data, dict):
+            if public and status >= 500:
+                return f"{base}: internal server error"
             return base
         parts = []
         if data.get("message"):
-            parts.append(str(data["message"]))
+            if public and cls._message_withheld(status, data):
+                parts.append("internal server error (backend details withheld)")
+            else:
+                parts.append(str(data["message"]))
         for detail in data.get("details") or []:
             if not isinstance(detail, dict):
                 continue
@@ -750,38 +818,71 @@ class OptiplyClient:
             code = meta.get("error_code")
             if reason:
                 parts.append(f"{reason}" + (f" [{code}]" if code else ""))
-            if meta.get("service"):
+            if meta.get("service") and not (public and status >= 500):
                 parts.append(f"service={meta['service']}")
         return f"{base}: " + " | ".join(dict.fromkeys(parts)) if parts else base
 
     def _truncate(self, data: Any, serialized: str) -> Any:
         """Trim a long list rather than slicing the JSON in half.
 
+        Keeps as many items as fit in max_response_chars. It used to keep a
+        fixed 25, so a request for 200 supplier products came back with 25
+        even when far more would have fit, and the page size the caller asked
+        for looked ignored. `truncate_list_to`, when set, still caps the count.
+
         Always reports the ORIGINAL count. An earlier version returned the kept
         items with no total, so a caller counting the list saw 5 and believed
         that was all there was.
         """
-        keep = self.truncate_list_to
+        budget = self.max_response_chars - _TRUNCATION_MARKER_RESERVE
         if isinstance(data, dict):
-            for key, value in data.items():
-                if isinstance(value, list) and len(value) > keep:
+            lists = {k: v for k, v in data.items() if isinstance(v, list) and v}
+            if lists:
+                # Trim the list that takes the most room; the rest stays whole.
+                key = max(lists, key=lambda k: len(json.dumps(lists[k], default=str)))
+                value = lists[key]
+                rest = {k: v for k, v in data.items() if k != key}
+                kept = self._fit(value, budget - len(json.dumps(rest, default=str)) - len(key))
+                if 0 < kept < len(value):
                     return {
-                        **{k: v for k, v in data.items() if k != key},
-                        key: value[:keep],
-                        "_truncated": {
-                            "field": key,
-                            "total_items": len(value),
-                            "items_returned": keep,
-                            "note": "Page through the API for the rest; do not treat "
-                                    "the returned count as the total.",
-                        },
+                        **rest,
+                        key: value[:kept],
+                        "_truncated": self._truncation_marker(len(value), kept, field=key),
                     }
-        if isinstance(data, list) and len(data) > keep:
-            return {
-                "items": data[:keep],
-                "_truncated": {"total_items": len(data), "items_returned": keep},
-            }
+        if isinstance(data, list):
+            kept = self._fit(data, budget)
+            if 0 < kept < len(data):
+                return {
+                    "items": data[:kept],
+                    "_truncated": self._truncation_marker(len(data), kept),
+                }
         return {"preview": serialized[: self.max_response_chars]}
+
+    def _fit(self, items: list[Any], budget: int) -> int:
+        """How many leading items serialize within `budget` characters."""
+        used = 2  # the list's brackets
+        kept = 0
+        for item in items:
+            if self.truncate_list_to is not None and kept >= self.truncate_list_to:
+                break
+            used += len(json.dumps(item, default=str)) + 2  # ", " separator
+            if used > budget:
+                break
+            kept += 1
+        return kept
+
+    def _truncation_marker(self, total: int, kept: int, field: str | None = None) -> dict[str, Any]:
+        return {
+            **({"field": field} if field else {}),
+            "total_items": total,
+            "items_returned": kept,
+            "note": (
+                f"The response exceeded the {self.max_response_chars}-character limit, so only "
+                f"the first {kept} of {total} items are included. Request a page size of "
+                f"{kept} or less and page through for the rest; do not treat the returned "
+                "count as the total."
+            ),
+        }
 
     def close(self) -> None:
         self._http.close()

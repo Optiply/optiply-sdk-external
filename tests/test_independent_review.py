@@ -5,6 +5,7 @@ from unittest.mock import patch
 import httpx
 from optiply import OptiplyClient,OptiplyError
 from optiply.client import TenantMismatch
+from mcp.server.fastmcp.exceptions import ToolError
 from optiply.auth import Credentials,TokenManager,AuthError,DEFAULT_TOKEN_URL
 from optiply.spec import Spec
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -92,7 +93,8 @@ class IndependentReviewRegression(unittest.TestCase):
             self.assertEqual(preview.data['query']['config'],'true')
             with self.assertRaises(OptiplyError): c.call(op,path_params=args,query={'config':False},dry_run=True)
             with patch.object(mcp_server,'_client',c):
-                self.assertIn('error',mcp_server.optiply_call(op,path_params=args))
+                with self.assertRaises(ToolError) as caught: mcp_server.optiply_call(op,path_params=args)
+                self.assertIn('"error"',str(caught.exception))
         c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(lambda r:httpx.Response(200,json={'config':{'opaque':'offline-value'}})))
         result=c.call('Frontend_integrations_v1_retrieveLinkedSources_get',path_params=args)
         self.assertEqual(result.data['config']['opaque'],'offline-value')
