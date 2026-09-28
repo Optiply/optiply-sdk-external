@@ -202,6 +202,25 @@ and supplier replenishment-period writes. Offline regressions verify the correct
 requiredness, bounds and aliases. The source update is not package publication,
 consumer installation, mutation authorization or production-wide certification.
 
+## QA follow-up: MCP errors, list truncation, backend details (2026-09-28)
+
+Three QA-reported defects, no API surface, authentication or tenant change:
+
+- MCP tools now fail as tool errors (`isError=true`) instead of returning an
+  error dict that MCP reported as success. The JSON error payload is unchanged
+  and is the error's text content, including the unknown-write-outcome
+  disclosure (`retry_safe: false`).
+- An over-limit list response keeps as many items as fit `max_response_chars`
+  instead of a fixed 25; `truncate_list_to` now defaults to `None` and only
+  caps the count when set. The MCP server takes `--max-response-chars` /
+  `OPTIPLY_MAX_RESPONSE_CHARS`. The `_truncated` marker still reports the
+  original total.
+- `OptiplyError` adds `public_message`/`public_body`: a backend message that
+  exposes internals (class names, SQL, stack frames) is withheld there, and
+  server-error bodies and internal service names are dropped. The MCP server
+  returns only these and logs the raw error. `str(exc)` and `body` are
+  unchanged, so library consumers that classify or log raw errors keep working.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

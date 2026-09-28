@@ -52,9 +52,9 @@
       "sha256": "d897b83994bdce01332749e1aefcebf05b5659fa898ba6c45ee099ec492a01bd"
     },
     "UPDATING.md": {
-      "bytes": 12797,
+      "bytes": 13914,
       "executable": false,
-      "sha256": "8cea2cc9e62bdf4ac6f0cf784a18a4854ee32444f3357bd60b263ed8ddc5288e"
+      "sha256": "524340b4fca2fb8e1e590dc93f1d02604ccb594a46f6017823e99b73f934ed92"
     },
     "api_swagger.json": {
       "bytes": 820215,
@@ -77,9 +77,9 @@
       "sha256": "5121a0380997a3896df819b8efab6fd7e2c2ac76ad54a3bdfde56734ffa13ac6"
     },
     "optiply/client.py": {
-      "bytes": 39093,
+      "bytes": 43996,
       "executable": false,
-      "sha256": "17f15c2ca8174c02daeca5692eb0be6bc2e7000cb9cadcf77ea1e64e31f6794c"
+      "sha256": "534d09bc896aec812abbdd5421e64e454e8ed7e9161e78a52702f01f34175ce8"
     },
     "optiply/environments.py": {
       "bytes": 4132,
@@ -102,9 +102,9 @@
       "sha256": "1ab6c2a6ca3f215ac6d559232bb3db0b4d282c8e867523377fd2eb973358f31c"
     },
     "optiply/mcp_server.py": {
-      "bytes": 18894,
+      "bytes": 20481,
       "executable": false,
-      "sha256": "bed32f5235f3bbb1eba09b5a03929f9d96b4c8290902b4df78920cc967f1047e"
+      "sha256": "b69fa228feae294c7ed78d5349b959f56b714b4dcbcfb912586a1bebbafb3087"
     },
     "optiply/params.py": {
       "bytes": 52669,
@@ -147,9 +147,9 @@
       "sha256": "305939e4638fa316be4260bf163ca6f183d884c29e2d57613234933cb31141bf"
     },
     "tests/test_acceptance_contracts.py": {
-      "bytes": 7813,
+      "bytes": 8047,
       "executable": false,
-      "sha256": "2ea6ca83be8083e61486dd18d953f8da5b50694270d1da65c34622ad52c7d3d5"
+      "sha256": "613ced512c2b6ebad414b950cabe8217f168b84cdbb1c215ffc1e219bc575161"
     },
     "tests/test_auth_endpoints.py": {
       "bytes": 5355,
@@ -172,9 +172,14 @@
       "sha256": "6169402133bd7871518195bf3e9b4b9907cd543fecdc01a5acdc9186eaa65313"
     },
     "tests/test_independent_review.py": {
-      "bytes": 9530,
+      "bytes": 9667,
       "executable": false,
-      "sha256": "38e6b33b42cec62d717e10c00dd7530bdc8fc2c8c616fa7383b3698693563f81"
+      "sha256": "4169e1bdf1d7c20fc8c87f97fd197edcef19dc1283065fbd6247b9ffd4517d54"
+    },
+    "tests/test_mcp_errors_and_truncation.py": {
+      "bytes": 7922,
+      "executable": false,
+      "sha256": "1fb647b4a2fa39e108ac1069e8fabbdcd0e3d102ef4e97f823451b6bd56efc17"
     },
     "tests/test_operator_scope.py": {
       "bytes": 5736,
@@ -1221,7 +1226,7 @@
   "raw_rest_operation_count": 249,
   "rollback_revision": "93313f84fda3e1dfcbe931c3fe81cda94757ad41",
   "sdk_version": "0.3.1",
-  "source_tree_sha256": "932daaa3b04142719e962c42e2f8e5905c05046647a61d91d7bd33728ccfd290",
+  "source_tree_sha256": "07deed5042809ac23c70d3a3baec2a13b44f2b4f0614dc44719ce3af445bd060",
   "spec_sha256": "f126ebe322162111ffd7c95a18ccd798bb495211c044f83ab38a80c65b766401",
   "unique_operation_count": 249
 }
