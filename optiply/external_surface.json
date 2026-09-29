@@ -251,5 +251,5 @@
     "https://app.optiply.com PUT /api/email/v1/{webshopUuid}/email/supplier/{supplierUuid}/template",
     "https://app.optiply.com PUT /api/email/v1/{webshopUuid}/email/template/admin"
   ],
-  "spec_sha256": "f126ebe322162111ffd7c95a18ccd798bb495211c044f83ab38a80c65b766401"
+  "spec_sha256": "ed960e0d6167ff4b03c4fbcbeb6b3155feac07ab589a8bb8b8e31b712d992ed1"
 }

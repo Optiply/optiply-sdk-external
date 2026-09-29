@@ -757,7 +757,13 @@ TRACE_REVIEW_BODY_CONTRACTS: dict[str, dict[str, object]] = {
             "increase_set": {"value": "integer"},
             "increase_clear": {"null": "NULL_VALUE"},
             "types": ["ABSOLUTE", "RELATIVE", "CLOSE_OUT"],
-            "legacy_flat_type_field": "upliftType uses the same enum when the flat legacy fields are used.",
+            "deprecated_flat_fields": (
+                "The top-level `increase` and `upliftType` are deprecated server-side: QA, "
+                "2026-09-29, live — a flat increase {\"value\": N} answers 400 and a flat "
+                "increase/upliftType answers 500 \"deprecated\". Only the nested "
+                "uplift: {\"increase\": {\"value\": N}, \"type\": ...} works. The SDK refuses "
+                "the flat fields before sending."
+            ),
             "warning": "A bare nested increase number does not match the nullable wrapper.",
         },
     },

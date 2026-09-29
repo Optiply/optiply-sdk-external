@@ -28,6 +28,7 @@ from .auth import AuthError
 from .client import (
     DEFAULT_MAX_RESPONSE_CHARS,
     ConfirmationRequired,
+    InvalidBody,
     KnownBroken,
     OptiplyClient,
     OptiplyError,
@@ -59,6 +60,8 @@ def _error(exc: Exception) -> dict[str, Any]:
         return {"error": "known_broken", "message": str(exc)}
     if isinstance(exc, AuthError):
         return {"error": "auth_expired", "message": str(exc)}
+    if isinstance(exc, InvalidBody):
+        return {"error": "invalid_body", "message": str(exc)}
     if isinstance(exc, OptiplyError):
         if exc.public_message != str(exc) or exc.body != exc.public_body:
             logger.warning("Optiply API error (raw, not returned to the client): %s | body=%s",

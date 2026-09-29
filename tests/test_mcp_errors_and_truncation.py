@@ -62,13 +62,15 @@ def _payload(result) -> dict:
 
 class McpProtocolErrorTests(unittest.IsolatedAsyncioTestCase):
     async def test_api_error_is_reported_as_tool_error(self):
-        client = _client(lambda req: httpx.Response(400, json={"code": 3, "message": "Page size must be greater than 0"}))
-        result = await _call_tool(client, "optiply_list_suppliers", {"size": 0})
+        client = _client(lambda req: httpx.Response(400, json={"code": 3, "message": "Invalid filter field"}))
+        # size=0 is refused before sending since 2026-09-29 (spec minimum 1),
+        # so this uses a valid size and lets the API answer 400.
+        result = await _call_tool(client, "optiply_list_suppliers", {"size": 25})
         self.assertIs(result.isError, True)
         payload = _payload(result)
         self.assertEqual(payload["error"], "api_error")
         self.assertEqual(payload["status"], 400)
-        self.assertIn("Page size must be greater than 0", payload["message"])
+        self.assertIn("Invalid filter field", payload["message"])
 
     async def test_sdk_refusal_is_reported_as_tool_error(self):
         client = _client(lambda req: httpx.Response(200, json={}), allow_writes=False)
