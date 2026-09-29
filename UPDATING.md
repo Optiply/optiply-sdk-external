@@ -249,6 +249,14 @@ No API surface, authentication or tenant change; the spec gains annotations only
   dated 2020, `orderType: "BOGUS"` creating an empty draft). Today itself is
   accepted. MCP reports these as `invalid_body` tool errors.
 
+## Live-sweep follow-up: object where a plain value is expected (2026-09-29)
+
+`body_value_problems` also refuses an object or list sent to a field the spec types
+as a plain integer, number, boolean or string. Found by the optiply-agent live
+contract sweep: `PromotionServiceV2_create`'s `uplift.increase` is a plain int32
+(unlike the `{"value": N}` wrapper on update), and a wrapper there answers an opaque
+400 proto error. No spec or surface change.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

@@ -128,6 +128,7 @@ class InvalidBody(OptiplyError):
 
 
 _AMSTERDAM = ZoneInfo("Europe/Amsterdam")
+_SCALAR_TYPES = ("integer", "number", "boolean", "string")
 _ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -181,6 +182,14 @@ def _value_problems(
                 if "minimum" in meta and "value" in value:
                     problems += _below_minimum(f"{path}.value", value.get("value"), meta["minimum"])
                 problems += _value_problems(spec, props, value, f"{path}.", today, depth + 1)
+            continue
+        scalar = meta.get("type")
+        if scalar in _SCALAR_TYPES and isinstance(value, (dict, list)):
+            # e.g. PromotionServiceV2_create's uplift.increase is a plain int32,
+            # unlike the {"value": N} wrapper on update: the API answers an
+            # opaque proto error (live sweep, 2026-09-29).
+            kind = "an object" if isinstance(value, dict) else "a list"
+            problems.append(f"{path} must be a plain {scalar} here, not {kind}")
             continue
         allowed = _allowed_values(spec, meta)
         if allowed and isinstance(value, str) and value not in allowed:

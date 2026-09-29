@@ -139,6 +139,14 @@ class BodyValues(_Base):
             with self.subTest(operation_id=operation_id):
                 self.assertEqual(self.problems(client, operation_id, body), [])
 
+    def test_an_object_where_the_spec_wants_a_plain_number_is_refused(self):
+        client = self.client()
+        problems = self.problems(client, "PromotionServiceV2_create",
+                                 {"uplift": {"increase": {"value": 20}, "type": "RELATIVE"}})
+        self.assertEqual(problems, ["uplift.increase must be a plain integer here, not an object"])
+        self.assertEqual(self.problems(client, "PromotionServiceV2_create",
+                                       {"uplift": {"increase": 20, "type": "RELATIVE"}}), [])
+
     def test_a_nullable_wrapper_is_held_to_its_minimum(self):
         client = self.client()
         problems = self.problems(client, "SupplierService_create", {"deliveryTime": {"value": -3}})
