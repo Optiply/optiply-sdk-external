@@ -11,8 +11,10 @@ import os
 import re
 import base64
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 from urllib.parse import quote, unquote, urlsplit
 
 import httpx
@@ -113,6 +115,121 @@ class KnownBroken(OptiplyError):
     fails server-side (gRPC UNIMPLEMENTED or a reproducible 500), so agents don't
     burn a round trip on a call the SDK already knows will fail. See
     param_map.LIVE_READ_VERDICTS and optiply_audit_status for what was found."""
+
+
+class InvalidBody(OptiplyError):
+    """Raised before sending when body values break the spec's own constraints:
+    a deprecated field, a value outside an enum, a number below its minimum, or
+    a date the field's description says must not be in the past. The API
+    accepts several of these with a 200 and stores them (QA, 2026-09-29: MOV
+    -5, lead time -3, promotions dated 2020, orderType "BOGUS" creating an
+    empty draft; the flat promotion `increase`/`upliftType` answer 500
+    "deprecated")."""
+
+
+_AMSTERDAM = ZoneInfo("Europe/Amsterdam")
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _definition(spec: Any, meta: dict[str, Any]) -> dict[str, Any] | None:
+    ref = str(meta.get("$ref") or "")
+    return (spec.definitions.get(ref.rsplit("/", 1)[-1]) or None) if ref else None
+
+
+def _object_properties(spec: Any, meta: dict[str, Any]) -> dict[str, Any] | None:
+    """Properties of an object schema, referenced or inline; None otherwise."""
+    target = _definition(spec, meta) or meta
+    props = target.get("properties")
+    return props if isinstance(props, dict) else None
+
+
+def _allowed_values(spec: Any, meta: dict[str, Any]) -> list[str] | None:
+    for source in (meta, _definition(spec, meta) or {}):
+        if isinstance(source.get("enum"), list):
+            return [str(v) for v in source["enum"]]
+    return None
+
+
+def _hint(meta: dict[str, Any]) -> str:
+    return f"{meta.get('title') or ''} {meta.get('description') or ''}".strip()
+
+
+def _below_minimum(path: str, value: Any, minimum: Any) -> list[str]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return []
+    return [f"{path}={value} is below the minimum {minimum}"] if value < minimum else []
+
+
+def _value_problems(
+    spec: Any, properties: dict[str, Any], body: Any, prefix: str, today: str, depth: int = 0
+) -> list[str]:
+    if depth > 6 or not isinstance(body, dict):
+        return []
+    problems: list[str] = []
+    for name, value in body.items():
+        meta = properties.get(name)
+        if not isinstance(meta, dict) or value is None:
+            continue
+        path = f"{prefix}{name}"
+        if meta.get("deprecated"):
+            problems.append(f"{path} is deprecated and must not be sent: {_hint(meta)}")
+            continue
+        props = _object_properties(spec, meta)
+        if props is not None and meta.get("type") != "array":
+            if isinstance(value, dict):
+                # A nullable wrapper's bound sits on the property, next to its $ref.
+                if "minimum" in meta and "value" in value:
+                    problems += _below_minimum(f"{path}.value", value.get("value"), meta["minimum"])
+                problems += _value_problems(spec, props, value, f"{path}.", today, depth + 1)
+            continue
+        allowed = _allowed_values(spec, meta)
+        if allowed and isinstance(value, str) and value not in allowed:
+            problems.append(f"{path}={value!r} is not an allowed value ({', '.join(allowed)})")
+        if "minimum" in meta:
+            problems += _below_minimum(path, value, meta["minimum"])
+        if (
+            isinstance(value, str)
+            and _ISO_DATE_RE.match(value)
+            and "greater than today" in _hint(meta).lower()
+            and value < today
+        ):
+            problems.append(f"{path}={value} is in the past; it must be today or later")
+        items = meta.get("items") if meta.get("type") == "array" else None
+        if isinstance(items, dict) and isinstance(value, list):
+            item_props = _object_properties(spec, items)
+            if item_props is not None:
+                for index, item in enumerate(value):
+                    problems += _value_problems(
+                        spec, item_props, item, f"{path}[{index}].", today, depth + 1
+                    )
+    return problems
+
+
+def body_value_problems(spec: Any, op: Operation, body: Any) -> list[str]:
+    """Why `body`'s values break `op`'s own schema, found without a request.
+    Empty when sendable. Shared with consuming agents, which run it before
+    asking a customer to approve a write, so both refuse the same calls."""
+    body_ref = getattr(op, "body_ref", None)
+    definitions = getattr(spec, "definitions", None)
+    if not body_ref or not isinstance(definitions, dict) or not isinstance(body, dict):
+        return []
+    schema = definitions.get(body_ref) or {}
+    properties = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
+    today = datetime.now(_AMSTERDAM).date().isoformat()
+    return _value_problems(spec, properties, body, "", today)
+
+
+def _requested_page(body: Any) -> tuple[int, int] | None:
+    """(size, page index) of a queryData.page request, or None."""
+    query = body.get("queryData") if isinstance(body, dict) else None
+    page = query.get("page") if isinstance(query, dict) else None
+    if not isinstance(page, dict):
+        return None
+    try:
+        size, index = int(page.get("size")), int(page.get("from") or 0)
+    except (TypeError, ValueError):
+        return None
+    return (size, index) if size > 0 and index >= 0 else None
 
 
 @dataclass
@@ -550,6 +667,9 @@ class OptiplyClient:
                 f"current token fixes this. See params.PAPIV2_REQUIRED."
             )
         self._check_body(op, body)
+        problems = body_value_problems(self.spec, op, body)
+        if problems:
+            raise InvalidBody(f"{op.operation_id} was not sent: " + "; ".join(problems) + ".")
         if param_map.verification(operation_id) == "live-broken":
             raise KnownBroken(
                 f"{operation_id} is known broken: {param_map.audit_gap(operation_id)} "
@@ -577,7 +697,7 @@ class OptiplyClient:
             except AuthError:
                 pass
 
-        result = self._shape(op, response)
+        result = self._shape(op, response, body)
         result.risk = op.risk
         warnings = []
         pending = getattr(self, "_pending_warning", None)
@@ -628,6 +748,9 @@ class OptiplyClient:
             raise OptiplyError(op.transport_blocker)
         self._check_permission(op, confirm)
         self._check_body(op, body)
+        problems = body_value_problems(self.spec, op, body)
+        if problems:
+            raise InvalidBody(f"{op.operation_id} was not sent: " + "; ".join(problems) + ".")
         self._check_transport(op, body, files)
         url = self._build_url(op, path_params or {})
         kwargs = self._request_kwargs(op, url, self._build_query(op, query), body, files)
@@ -747,7 +870,7 @@ class OptiplyClient:
                 ) from exc
             raise OptiplyError(f"Request to {url} failed: {exc}") from exc
 
-    def _shape(self, op: Operation, response: httpx.Response) -> CallResult:
+    def _shape(self, op: Operation, response: httpx.Response, body: Any = None) -> CallResult:
         sensitive = bool(self.spec.raw_operation(op).get("x-optiply-sensitive-result"))
         try:
             data: Any = response.json()
@@ -777,7 +900,7 @@ class OptiplyClient:
         serialized = json.dumps(data, default=str)
         if len(serialized) > self.max_response_chars:
             truncated = True
-            data = self._truncate(data, serialized)
+            data = self._truncate(data, serialized, _requested_page(body))
 
         return CallResult(op.operation_id, response.status_code, data, truncated, sensitive=sensitive)
 
@@ -822,13 +945,22 @@ class OptiplyClient:
                 parts.append(f"service={meta['service']}")
         return f"{base}: " + " | ".join(dict.fromkeys(parts)) if parts else base
 
-    def _truncate(self, data: Any, serialized: str) -> Any:
+    def _truncate(
+        self, data: Any, serialized: str, page: tuple[int, int] | None = None
+    ) -> Any:
         """Trim a long list rather than slicing the JSON in half.
 
         Keeps as many items as fit in max_response_chars. It used to keep a
         fixed 25, so a request for 200 supplier products came back with 25
         even when far more would have fit, and the page size the caller asked
         for looked ignored. `truncate_list_to`, when set, still caps the count.
+
+        For a paged request (`page` = requested size and page index) the kept
+        count is aligned so the returned rows are exactly one page of a
+        smaller size, `meta.page` is rewritten to that size, and the marker
+        names the next page. Otherwise a caller asking for page 2 at the size
+        it requested skips every row that did not fit (QA, 2026-09-29: size
+        200 returned 36 rows while meta.page.size still said 200).
 
         Always reports the ORIGINAL count. An earlier version returned the kept
         items with no total, so a caller counting the list saw 5 and believed
@@ -844,11 +976,10 @@ class OptiplyClient:
                 rest = {k: v for k, v in data.items() if k != key}
                 kept = self._fit(value, budget - len(json.dumps(rest, default=str)) - len(key))
                 if 0 < kept < len(value):
-                    return {
-                        **rest,
-                        key: value[:kept],
-                        "_truncated": self._truncation_marker(len(value), kept, field=key),
-                    }
+                    marker = self._truncation_marker(len(value), kept, field=key)
+                    if page is not None:
+                        kept, rest, marker = self._align_page(page, kept, rest, len(value), key)
+                    return {**rest, key: value[:kept], "_truncated": marker}
         if isinstance(data, list):
             kept = self._fit(data, budget)
             if 0 < kept < len(data):
@@ -857,6 +988,38 @@ class OptiplyClient:
                     "_truncated": self._truncation_marker(len(data), kept),
                 }
         return {"preview": serialized[: self.max_response_chars]}
+
+    def _align_page(
+        self, page: tuple[int, int], kept: int, rest: dict[str, Any], total: int, key: str
+    ) -> tuple[int, dict[str, Any], dict[str, Any]]:
+        """Shrink `kept` to a page size that divides the requested offset, so the
+        rows returned are page `offset // kept` at size `kept` and the next page
+        continues without a gap."""
+        size, index = page
+        offset = size * index
+        kept = next(k for k in range(kept, 0, -1) if offset % k == 0)
+        current = offset // kept
+        meta = rest.get("meta")
+        if isinstance(meta, dict) and isinstance(meta.get("page"), dict):
+            meta_page = {**meta["page"], "size": kept}
+            if "current" in meta_page:
+                meta_page["current"] = str(current)
+            rest = {**rest, "meta": {**meta, "page": meta_page}}
+        marker = {
+            "field": key,
+            "total_items": total,
+            "items_returned": kept,
+            "requested_page": {"size": size, "from": str(index)},
+            "effective_page": {"size": kept, "from": str(current)},
+            "next_page": {"size": kept, "from": str(current + 1)},
+            "note": (
+                f"Only {kept} of the {size} rows requested fit the "
+                f"{self.max_response_chars}-character limit, so this is page {current} at "
+                f"size {kept} (meta.page is rewritten to match). Continue with queryData.page "
+                f"= next_page; requesting from={index + 1} at size {size} would skip rows."
+            ),
+        }
+        return kept, rest, marker
 
     def _fit(self, items: list[Any], budget: int) -> int:
         """How many leading items serialize within `budget` characters."""

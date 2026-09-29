@@ -230,6 +230,25 @@ or replan-audit writes. Its HTTP 500 message means nothing was done; treat it as
 a business precondition, not a server fault to retry. Raw 5xx text is diagnostic
 only and is not customer-safe.
 
+## QA follow-up: paging, deprecated promotion fields, body values (2026-09-29)
+
+No API surface, authentication or tenant change; the spec gains annotations only
+(`external_surface.json` spec digest updated with it).
+
+- A trimmed `queryData.page` response is aligned to a smaller page: `meta.page.size`
+  and `meta.page.current` are rewritten to the rows actually returned, and
+  `_truncated.next_page` is the exact page to request next. Requesting the next
+  page at the original size used to skip every row that did not fit.
+- The flat `increase`/`upliftType` on `PromotionServiceV2_update` and
+  `_updatePromotions` are marked `deprecated` (live: 400/500 "deprecated"); the
+  nested `uplift: {increase: {value}, type}` is the working shape.
+- New `client.body_value_problems` and `InvalidBody`: deprecated fields, enum
+  values (nested too), `minimum` (MOV and lead time now `minimum: 0`), and dates
+  whose description says they must be after today are refused before sending.
+  The API accepted all of these with a 200 (QA: MOV -5, lead time -3, promotions
+  dated 2020, `orderType: "BOGUS"` creating an empty draft). Today itself is
+  accepted. MCP reports these as `invalid_body` tool errors.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

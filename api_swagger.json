@@ -13253,12 +13253,14 @@
         "deliveryTime": {
           "type": "integer",
           "format": "int32",
-          "description": "OPTIONAL. Definition of a supplier delivery time."
+          "description": "OPTIONAL. Definition of a supplier delivery time.",
+          "minimum": 0
         },
         "minimumOrderValue": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier minimum order value."
+          "description": "OPTIONAL. Definition of a supplier minimum order value.",
+          "minimum": 0
         },
         "replenishmentPeriodUserSpecified": {
           "type": "integer",
@@ -16427,7 +16429,8 @@
         "deliveryTime": {
           "type": "integer",
           "format": "int32",
-          "description": "OPTIONAL. Definition of the supplier product delivery time."
+          "description": "OPTIONAL. Definition of the supplier product delivery time.",
+          "minimum": 0
         },
         "freeStock": {
           "type": "integer",
@@ -17493,7 +17496,8 @@
         "deliveryTime": {
           "type": "integer",
           "format": "int32",
-          "description": "OPTIONAL. Definition of a supplier product delivery time."
+          "description": "OPTIONAL. Definition of a supplier product delivery time.",
+          "minimum": 0
         },
         "stockPosition": {
           "type": "integer",
@@ -18551,12 +18555,14 @@
         },
         "deliveryTime": {
           "$ref": "#/definitions/v1NullableInt32Value",
-          "title": "OPTIONAL. Nullable field. Definition of the supplier delivery time"
+          "title": "OPTIONAL. Nullable field. Definition of the supplier delivery time",
+          "minimum": 0
         },
         "minimumOrderValue": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of the supplier minimum order value"
+          "title": "OPTIONAL. Definition of the supplier minimum order value",
+          "minimum": 0
         },
         "fixedCosts": {
           "$ref": "#/definitions/v1NullableDoubleValue",
@@ -19093,16 +19099,18 @@
         "increase": {
           "type": "integer",
           "format": "int32",
-          "title": "OPTIONAL. Definition of a promotion uplift expected increase\nWhen upliftType is 'CLOSE_OUT', any value in this field will be ignored and overridden to 0"
+          "title": "DEPRECATED — the server answers 500 \"deprecated\". Send the nested uplift: {\"increase\": {\"value\": N}, \"type\": \"ABSOLUTE\" | \"RELATIVE\" | \"CLOSE_OUT\"} instead. OPTIONAL. Definition of a promotion uplift expected increase\nWhen upliftType is 'CLOSE_OUT', any value in this field will be ignored and overridden to 0",
+          "deprecated": true
         },
         "upliftType": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'",
+          "title": "DEPRECATED — the server answers 500 \"deprecated\". Send the nested uplift: {\"increase\": {\"value\": N}, \"type\": \"ABSOLUTE\" | \"RELATIVE\" | \"CLOSE_OUT\"} instead. OPTIONAL. Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'",
           "enum": [
             "ABSOLUTE",
             "RELATIVE",
             "CLOSE_OUT"
-          ]
+          ],
+          "deprecated": true
         },
         "enabled": {
           "type": "boolean",
@@ -20544,12 +20552,14 @@
         "deliveryTime": {
           "type": "integer",
           "format": "int32",
-          "description": "OPTIONAL. Definition of a supplier delivery time."
+          "description": "OPTIONAL. Definition of a supplier delivery time.",
+          "minimum": 0
         },
         "minimumOrderValue": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier minimum order value."
+          "description": "OPTIONAL. Definition of a supplier minimum order value.",
+          "minimum": 0
         },
         "replenishmentPeriodUserSpecified": {
           "type": "integer",
@@ -20823,7 +20833,8 @@
         "deliveryTime": {
           "type": "integer",
           "format": "int32",
-          "description": "OPTIONAL. Definition of a supplier product delivery time."
+          "description": "OPTIONAL. Definition of a supplier product delivery time.",
+          "minimum": 0
         },
         "resetDeliveryTime": {
           "type": "boolean",
@@ -22054,7 +22065,8 @@
         },
         "deliveryTime": {
           "$ref": "#/definitions/v1NullableInt32Value",
-          "title": "OPTIONAL. Definition of the new delivery time"
+          "title": "OPTIONAL. Definition of the new delivery time",
+          "minimum": 0
         },
         "freeStock": {
           "$ref": "#/definitions/v1NullableInt32Value",
@@ -22211,11 +22223,13 @@
         "increase": {
           "type": "integer",
           "format": "int32",
-          "title": "OPTIONAL. Definition of a promotion uplift expected increase\nWhen upliftType is 'CLOSE_OUT', any value in this field will be ignored and overridde1n to 0"
+          "title": "DEPRECATED — the server answers 500 \"deprecated\". Send the nested uplift: {\"increase\": {\"value\": N}, \"type\": \"ABSOLUTE\" | \"RELATIVE\" | \"CLOSE_OUT\"} instead. OPTIONAL. Definition of a promotion uplift expected increase\nWhen upliftType is 'CLOSE_OUT', any value in this field will be ignored and overridde1n to 0",
+          "deprecated": true
         },
         "upliftType": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
+          "title": "DEPRECATED — the server answers 500 \"deprecated\". Send the nested uplift: {\"increase\": {\"value\": N}, \"type\": \"ABSOLUTE\" | \"RELATIVE\" | \"CLOSE_OUT\"} instead. OPTIONAL. Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'",
+          "deprecated": true
         },
         "enabled": {
           "type": "boolean",
