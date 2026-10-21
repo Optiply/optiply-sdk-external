@@ -7,6 +7,7 @@ base URL and auth are supplied by the caller (see `optiply.client`).
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -350,30 +351,43 @@ class Spec:
         predecessor is `predecessorUuid` on `WebshopProductService_update`, which
         has no summary — so a search that cannot see field names reports such a
         capability as absent. camelCase in the query is split ("updateSupplier"
-        finds SupplierService_update). A term scores 3 when it is in the
-        operation id, otherwise 1 when it is anywhere else; a multi-word token
-        that appears whole in the id or as a field name scores 2 more. Results
-        reached through fields carry `matched_fields` so the caller sees why.
+        finds SupplierService_update), and a trailing "s" is dropped so
+        "predecessors" finds predecessorUuid. A term scores 2 in the operation
+        id, 1.5 in a field name, 1 anywhere else, times its rarity across
+        operations: "link" names 12 operations and "predecessor" 3, so without
+        rarity "link predecessor" ranked every *LinkedSource op above the
+        predecessor writes. A multi-word token that appears whole in the id or
+        as a field name scores 2 more. Results reached through fields carry
+        `matched_fields` so the caller sees why.
         """
         tokens = [t for t in re.split(r"[^A-Za-z0-9]+", query) if t]
-        token_words = [_words(t) for t in tokens]
+        token_words = [
+            [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in _words(t)] for t in tokens
+        ]
         terms = list(dict.fromkeys(w for words in token_words for w in words))
         if not terms:
             return []
-        scored: list[tuple[int, Operation]] = []
-        for op in self.operations.values():
+        searchable = [
+            (op, " ".join((op.operation_id, op.path, op.service, op.summary)).lower(), self._field_names(op))
+            for op in self.operations.values()
+        ]
+        idf = {}
+        for t in terms:
+            hits = sum(t in base or any(t in name.lower() for name in fields) for _, base, fields in searchable)
+            idf[t] = math.log(len(searchable) / hits) if hits else 0.0
+        scored: list[tuple[float, Operation]] = []
+        for op, base, fields in searchable:
             op_id = op.operation_id.lower()
-            fields = self._field_names(op)
             # A field matches a token when it contains every word of it, so
             # "predecessorUuid" matches predecessorUuid but not supplierUuid.
             matched = tuple(
                 name for name in fields
                 if any(words and all(w in name.lower() for w in words) for words in token_words)
             )
-            base = " ".join((op.operation_id, op.path, op.service, op.summary)).lower()
             field_text = " ".join(matched).lower()
             score = sum(
-                3 if t in op_id else 1 for t in terms if t in base or t in field_text
+                idf[t] * (2 if t in op_id else 1.5 if t in field_text else 1)
+                for t in terms if t in base or t in field_text
             )
             for token, words in zip(tokens, token_words):
                 whole = "".join(words)

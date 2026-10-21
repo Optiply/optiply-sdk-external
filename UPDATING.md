@@ -271,6 +271,15 @@ else, as before; a multi-word token found whole in the id or as a field name sco
 `Operation.matched_fields` is excluded from equality. No spec, surface, risk or
 transport change.
 
+## Search follow-up: term rarity (2026-10-21)
+
+On top of field-name search, each term now weighs by its rarity across operations
+(operation id 2, field name 1.5, elsewhere 1), and a trailing "s" is dropped.
+"link predecessor", the query the agent ran for Proforto on 2026-10-16, ranked
+every `*LinkedSource` operation above the predecessor writes because "link"
+names 12 operations; `WebshopProductService_update` and `_multipleUpdate` now rank
+2nd and 3rd. No spec or surface change.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

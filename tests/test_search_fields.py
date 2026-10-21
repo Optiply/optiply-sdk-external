@@ -35,6 +35,15 @@ class RealSpecSearchTests(unittest.TestCase):
             "WebshopProductService_update", _ids(self.spec.search("combinePredecessorStock", limit=5))
         )
 
+    def test_common_word_does_not_bury_a_rare_field_match(self):
+        # 2026-10-16 Proforto: the agent searched "link predecessor". "link"
+        # names 12 operations, "predecessor" 3; only rarity ranks the writes up.
+        for query in ("link predecessor", "bulk link predecessors"):
+            with self.subTest(query=query):
+                top = _ids(self.spec.search(query, limit=5))
+                self.assertIn("WebshopProductService_update", top)
+                self.assertIn("WebshopProductService_multipleUpdate", top)
+
     def test_camelcase_query_is_split(self):
         self.assertIn("SupplierService_update", _ids(self.spec.search("updateSupplier", limit=10)))
 
