@@ -257,6 +257,29 @@ contract sweep: `PromotionServiceV2_create`'s `uplift.increase` is a plain int32
 (unlike the `{"value": N}` wrapper on update), and a wrapper there answers an opaque
 400 proto error. No spec or surface change.
 
+## Search sees request field names and splits camelCase (2026-10-18)
+
+`Spec.search` also matches the names of an operation's query parameters and
+request-body fields (nested objects as dotted paths; nullable wrappers are leaves),
+and splits camelCase in the query. Found by the optiply-agent trace audit
+(2026-10-10..17): a product's predecessor exists only as `predecessorUuid` /
+`combinePredecessorStock` on `WebshopProductService_update`, which has no summary,
+so a search for "predecessor" missed it and the agent told a customer product
+replacement does not exist. A term scores 3 in the operation id and 1 anywhere
+else, as before; a multi-word token found whole in the id or as a field name scores
+2 more. Results found through fields carry `matched_fields` in `brief()`.
+`Operation.matched_fields` is excluded from equality. No spec, surface, risk or
+transport change.
+
+## Search follow-up: term rarity (2026-10-21)
+
+On top of field-name search, each term now weighs by its rarity across operations
+(operation id 2, field name 1.5, elsewhere 1), and a trailing "s" is dropped.
+"link predecessor", the query the agent ran for Proforto on 2026-10-16, ranked
+every `*LinkedSource` operation above the predecessor writes because "link"
+names 12 operations; `WebshopProductService_update` and `_multipleUpdate` now rank
+2nd and 3rd. No spec or surface change.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

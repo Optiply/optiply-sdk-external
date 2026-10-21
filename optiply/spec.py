@@ -7,8 +7,9 @@ base URL and auth are supplied by the caller (see `optiply.client`).
 from __future__ import annotations
 
 import json
+import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterator, Literal
@@ -68,6 +69,9 @@ class Operation:
     response_mode: str = "json"
     transport_blocker: str | None = None
     mcp_blocker: str | None = None
+    # Set only on search results: the request fields whose names matched the
+    # query. Excluded from equality so a search hit still equals spec.get(id).
+    matched_fields: tuple[str, ...] = field(default=(), compare=False)
 
     @property
     def path_params(self) -> tuple[str, ...]:
@@ -147,6 +151,8 @@ class Operation:
             "verification": _params.verification(self.operation_id),
             "summary": self.summary,
         }
+        if self.matched_fields:
+            out["matched_fields"] = list(self.matched_fields)
         effects = _params.side_effects(self.operation_id)
         if effects:
             out["side_effects"] = effects
@@ -231,6 +237,7 @@ class Spec:
         self._raw_operations: dict[str, dict[str, Any]] = {}
         self.configured_resources: dict[str, dict[str, Any]] = {}
         self._by_service: dict[str, list[str]] = {}
+        self._fields_cache: dict[str, tuple[str, ...]] = {}
         self._index()
 
     # ---------- construction ----------
@@ -337,20 +344,93 @@ class Spec:
                 "transport_ready": bool(ops) and not any(op.transport_blocker for op in ops)}
 
     def search(self, query: str, limit: int = 25) -> list[Operation]:
-        """Token-overlap search over operation id, path, service and summary."""
-        terms = [t for t in re.split(r"[^a-z0-9]+", query.lower()) if t]
+        """Token-overlap search over operation id, path, service, summary and
+        the names of the operation's request fields.
+
+        Many capabilities exist only as a field on a generic update — a product's
+        predecessor is `predecessorUuid` on `WebshopProductService_update`, which
+        has no summary — so a search that cannot see field names reports such a
+        capability as absent. camelCase in the query is split ("updateSupplier"
+        finds SupplierService_update), and a trailing "s" is dropped so
+        "predecessors" finds predecessorUuid. A term scores 2 in the operation
+        id, 1.5 in a field name, 1 anywhere else, times its rarity across
+        operations: "link" names 12 operations and "predecessor" 3, so without
+        rarity "link predecessor" ranked every *LinkedSource op above the
+        predecessor writes. A multi-word token that appears whole in the id or
+        as a field name scores 2 more. Results reached through fields carry
+        `matched_fields` so the caller sees why.
+        """
+        tokens = [t for t in re.split(r"[^A-Za-z0-9]+", query) if t]
+        token_words = [
+            [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in _words(t)] for t in tokens
+        ]
+        terms = list(dict.fromkeys(w for words in token_words for w in words))
         if not terms:
             return []
-        scored: list[tuple[int, Operation]] = []
-        for op in self.operations.values():
-            haystack = " ".join(
-                (op.operation_id, op.path, op.service, op.summary)
-            ).lower()
-            score = sum(3 if t in op.operation_id.lower() else 1 for t in terms if t in haystack)
+        searchable = [
+            (op, " ".join((op.operation_id, op.path, op.service, op.summary)).lower(), self._field_names(op))
+            for op in self.operations.values()
+        ]
+        idf = {}
+        for t in terms:
+            hits = sum(t in base or any(t in name.lower() for name in fields) for _, base, fields in searchable)
+            idf[t] = math.log(len(searchable) / hits) if hits else 0.0
+        scored: list[tuple[float, Operation]] = []
+        for op, base, fields in searchable:
+            op_id = op.operation_id.lower()
+            # A field matches a token when it contains every word of it, so
+            # "predecessorUuid" matches predecessorUuid but not supplierUuid.
+            matched = tuple(
+                name for name in fields
+                if any(words and all(w in name.lower() for w in words) for words in token_words)
+            )
+            field_text = " ".join(matched).lower()
+            score = sum(
+                idf[t] * (2 if t in op_id else 1.5 if t in field_text else 1)
+                for t in terms if t in base or t in field_text
+            )
+            for token, words in zip(tokens, token_words):
+                whole = "".join(words)
+                if len(words) > 1 and (
+                    whole in op_id or any(name.lower().rsplit(".", 1)[-1] == whole for name in matched)
+                ):
+                    score += 2
             if score:
-                scored.append((score, op))
+                # Only the fields that found a term nothing else did — listing
+                # every supplierUuid on a "supplier" search would be noise.
+                only_in_fields = [t for t in terms if t not in base]
+                via_fields = tuple(
+                    name for name in matched if any(t in name.lower() for t in only_in_fields)
+                )
+                scored.append((score, replace(op, matched_fields=via_fields) if via_fields else op))
         scored.sort(key=lambda pair: (-pair[0], pair[1].is_legacy, pair[1].operation_id))
         return [op for _, op in scored[:limit]]
+
+    def _field_names(self, op: Operation) -> tuple[str, ...]:
+        """Query parameter and request-body field names, nested objects as
+        dotted paths. Nullable wrappers (`{"value": ...}`) are leaves: their
+        inner `value`/`null` say nothing about the capability."""
+        cached = self._fields_cache.get(op.operation_id)
+        if cached is not None:
+            return cached
+        names: list[str] = [p.name for p in op.params if p.location == "query"]
+
+        def walk(definition: str | None, prefix: str, depth: int, seen: frozenset[str]) -> None:
+            schema = self.definitions.get(definition or "") or {}
+            for name, meta in (schema.get("properties") or {}).items():
+                path = f"{prefix}{name}"
+                names.append(path)
+                if not isinstance(meta, dict) or depth <= 0:
+                    continue
+                ref = _ref_name(meta) or _ref_name(meta.get("items"))
+                if ref and "Nullable" not in ref and ref not in seen:
+                    walk(ref, f"{path}.", depth - 1, seen | {ref})
+
+        if op.body_ref:
+            walk(op.body_ref, "", 2, frozenset({op.body_ref}))
+        result = tuple(dict.fromkeys(names))
+        self._fields_cache[op.operation_id] = result
+        return result
 
     # ---------- schema resolution ----------
 
