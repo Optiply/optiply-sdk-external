@@ -848,14 +848,19 @@ ORDER_EDITOR_SESSION_CONTRACT: dict[str, object] = {
         "PROPOSED": "supplierUuid; orderMomentUuid optional.",
     },
     "scope": (
-        "One session per order being viewed or edited (one supplier, order type and "
-        "draft), reused for every call on that order in the same flow, as the app does "
-        "when it opens the order editor. Generate a new session for another order, "
-        "another flow, conversation or run."
+        "Reads: one generated session can serve every session-bound read in a user "
+        "session or conversation, across suppliers, drafts and order types (verified "
+        "2026-11-13: a session generated for one supplier returned results identical to "
+        "each order's own session). Edits: building a manual draft (WebSocket line edits, "
+        "then BuyOrderConceptServiceV2_create with orderType=MANUAL) or placing an order "
+        "needs a fresh session dedicated to that order, because the session keeps its "
+        "line edits and a later create copies them. Generate a new session per "
+        "conversation or run; the app generates one each time it opens an order editor."
     ),
     "never": (
-        "Never hardcode, invent, copy from an example or reuse a sessionUuid across "
-        "flows. The API accepts any UUID with 200, so a wrong value fails silently: an "
+        "Never hardcode, invent or copy a sessionUuid, never reuse one across "
+        "conversations or runs, and never build a new draft in a session that already "
+        "holds edits. The API accepts any UUID with 200, so a wrong value fails silently: an "
         "unknown UUID reads as a session with no edits (saved lines only), and a reused "
         "one carries the earlier flow's line edits into reads and into "
         "BuyOrderConceptServiceV2_create."
