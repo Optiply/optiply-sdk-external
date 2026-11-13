@@ -20,7 +20,7 @@ The client accepts the canonical name, or either spelling the spec uses.
 | `promotion_uuid` | uuid | A promotion UUID |
 | `order_moment_uuid` | uuid | An order moment UUID |
 | `assembly_product_uuid` | uuid | An assembly product UUID |
-| `session_uuid` | uuid | An order editor session UUID |
+| `session_uuid` | uuid | An order editor session UUID; always from OrderEditorSessionServiceV2_generateSession, never hardcoded or reused |
 | `simulation_uuid` | uuid | A simulator run UUID |
 | `embeddable_id` | id | An embeddable ID |
 | `key` | name | A persistence element key |

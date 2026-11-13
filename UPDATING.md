@@ -280,6 +280,31 @@ every `*LinkedSource` operation above the predecessor writes because "link"
 names 12 operations; `WebshopProductService_update` and `_multipleUpdate` now rank
 2nd and 3rd. No spec or surface change.
 
+## Order-editor sessions: always generate, never hardcode (2026-11-13)
+
+Every operation that takes a `sessionUuid` (path, query, body or
+`purchaseSettings.sessionUuid`; 22 in this edition) now carries
+`order_editor_session` in its `wire_semantics`/body contract: where the value goes,
+which `OrderEditorSessionServiceV2_generateSession` context to open
+(MANUAL: `supplierUuid`; CONCEPT: `supplierUuid` + `buyOrderConceptUuid`;
+PROPOSED: `supplierUuid`) and the rule: one generated session per order flow, never
+hardcoded, invented or reused. `generateSession` carries the full lifecycle as
+`params.ORDER_EDITOR_SESSION_CONTRACT`; the operation list is
+`params.SESSION_BOUND_OPERATIONS`, and a test fails when the spec gains a
+`sessionUuid` that is not listed.
+
+Verified live on 2026-11-13 against the production API on the test webshop with
+both editions: generation works for all three contexts and a generated session
+works on every session-bound read. The API does not validate the value: a random or
+all-zero UUID also answers 200 and reads as a session with no edits. Sessions do
+hold state: a line added over the manual WebSocket to session A showed in A
+(3 units) and not in a fresh session B, and passing A again returned it again,
+so a reused value carries one flow's edits into another flow's reads and drafts.
+This edition has no session delete operation (the app never deletes either);
+placing an order with `purchaseSettings.sessionUuid` clears the session's edits.
+The all-zero live-read verdict now says a 200 is not proof of a valid session.
+No spec, surface, risk or transport change.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`

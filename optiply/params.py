@@ -40,7 +40,10 @@ ENTITIES: dict[str, Entity] = {
     "promotion": Entity("promotion_uuid", "A promotion UUID"),
     "order_moment": Entity("order_moment_uuid", "An order moment UUID"),
     "assembly_product": Entity("assembly_product_uuid", "An assembly product UUID"),
-    "order_session": Entity("session_uuid", "An order editor session UUID"),
+    "order_session": Entity(
+        "session_uuid",
+        "An order editor session UUID; always from OrderEditorSessionServiceV2_generateSession, never hardcoded or reused",
+    ),
     "simulation": Entity("simulation_uuid", "A simulator run UUID"),
     "embeddable": Entity("embeddable_id", "An embeddable ID", id_kind="id"),
     "persistence_key": Entity("key", "A persistence element key", id_kind="name"),
@@ -819,6 +822,124 @@ for _operation, _contract in TRACE_REVIEW_BODY_CONTRACTS.items():
     BODY_CONTRACTS.setdefault(_operation, {}).update(_contract)
 
 
+# Order-editor sessions. Verified live 2026-11-13 against the production API on
+# the test webshop, with both SDK editions: generateSession answered 200 for
+# MANUAL, CONCEPT and PROPOSED contexts and each generated session worked on
+# every session-bound read. The API does NOT validate the value: a random or
+# all-zero sessionUuid also answered 200 everywhere and read as an unedited
+# session. A session does carry state: after one line was added to session A
+# over the manual WebSocket, A's session products/overview showed that line
+# (3 units, 37.23) while a fresh session B was empty, and passing A again
+# returned the line again. So a hardcoded or reused sessionUuid silently
+# carries another flow's edits into reads and into a concept created with it.
+# Backend source (optiply-ms-buy-order-service OrderEditorSessionService):
+# generateSession stores a random UUID plus session_metadata; delete removes
+# the session's order_line_session_change rows; placing an order with
+# purchaseSettings.sessionUuid triggers that delete. No expiry job was found.
+ORDER_EDITOR_SESSION_CONTRACT: dict[str, object] = {
+    "generate": (
+        "Call OrderEditorSessionServiceV2_generateSession with "
+        '{"context": {"orderType": ..., "supplierUuid": ..., ...}} and use the returned '
+        "sessionUuid. This is the only valid source of a sessionUuid."
+    ),
+    "context_by_order_type": {
+        "MANUAL": "supplierUuid (a new manual order for that supplier).",
+        "CONCEPT": "supplierUuid and buyOrderConceptUuid; orderMomentUuid optional.",
+        "PROPOSED": "supplierUuid; orderMomentUuid optional.",
+    },
+    "scope": (
+        "One session per order being viewed or edited (one supplier, order type and "
+        "draft), reused for every call on that order in the same flow, as the app does "
+        "when it opens the order editor. Generate a new session for another order, "
+        "another flow, conversation or run."
+    ),
+    "never": (
+        "Never hardcode, invent, copy from an example or reuse a sessionUuid across "
+        "flows. The API accepts any UUID with 200, so a wrong value fails silently: an "
+        "unknown UUID reads as a session with no edits (saved lines only), and a reused "
+        "one carries the earlier flow's line edits into reads and into "
+        "BuyOrderConceptServiceV2_create."
+    ),
+    "state": (
+        "Session state is the line edits sent over the order-editor WebSocket "
+        "(manual flow, see BuyOrderConceptServiceV2_create manual_line_workflow). Reads "
+        "of persisted proposed/draft lines return the same data with any fresh session."
+    ),
+    "cleanup": (
+        "This edition has no session delete operation, like the app itself. Placing an "
+        "order with purchaseSettings.sessionUuid clears the session's edits server-side; "
+        "no expiry was found in the backend source, which is why one must never be reused."
+    ),
+    "verified": "2026-11-13, production API, test webshop, both SDK editions.",
+}
+
+# Every operation that takes a sessionUuid, where it goes, and which session
+# context to generate for it. tests/test_order_editor_session.py fails when the
+# spec gains a sessionUuid parameter or body field that is not listed here.
+SESSION_BOUND_OPERATIONS: dict[str, dict[str, str]] = {
+    "ManualOrderServiceV2_findManualOrderOverview": {"in": "path", "context": "MANUAL"},
+    "ManualOrderServiceV2_findManualOrderSessionProducts": {"in": "path", "context": "MANUAL"},
+    "ManualOrderServiceV2_findAvailableProducts": {"in": "body", "context": "MANUAL"},
+    "ComposedAssemblyOrderService_findManualAssemblyOrderSessionProducts": {"in": "path", "context": "MANUAL"},
+    "ComposedAssemblyOrderService_findManualAssemblyAvailableProducts": {"in": "body", "context": "MANUAL"},
+    "BuyOrderConceptServiceV2_create": {
+        "in": "body", "context": "MANUAL",
+        "note": "Needed only for a MANUAL concept: the concept copies the session's lines. "
+                "A PROPOSED copy needs no session.",
+    },
+    "BuyOrderConceptServiceV2_update": {"in": "body", "context": "CONCEPT"},
+    "BuyOrderConceptServiceV2_findConceptOrderLines": {"in": "body", "context": "CONCEPT"},
+    "BuyOrderConceptServiceV2_findConceptOrderAvailableProducts": {"in": "body", "context": "CONCEPT"},
+    "BuyOrderConceptServiceV2_findBuyOrderConceptOverview": {"in": "query", "context": "CONCEPT"},
+    "ComposedAssemblyOrderService_findConceptAssemblyOrderLines": {"in": "body", "context": "CONCEPT"},
+    "ComposedAssemblyOrderService_findConceptAssemblyAvailableProducts": {"in": "body", "context": "CONCEPT"},
+    "ProposedBuyOrderServiceV2_findProposedBuyOrderLines": {"in": "body", "context": "PROPOSED"},
+    "ProposedBuyOrderServiceV2_findProposedBuyOrderAvailableProducts": {"in": "body", "context": "PROPOSED"},
+    "ProposedBuyOrderServiceV2_findProposedBuyOrderOverview": {"in": "query", "context": "PROPOSED"},
+    "ProposedBuyOrderServiceV2_estimateFillMyContainerReplenishmentPeriod": {"in": "query", "context": "PROPOSED"},
+    "ComposedAssemblyOrderService_findProposedAssemblyOrderLines": {"in": "body", "context": "PROPOSED"},
+    "ComposedAssemblyOrderService_findProposedAssemblyAvailableProducts": {"in": "body", "context": "PROPOSED"},
+    "PurchaseServiceV2_placeOrder": {
+        "in": "body.purchaseSettings", "context": "the session the order was edited in",
+        "note": "Pass the session used for this order; placement clears its edits.",
+    },
+    "PurchaseServiceV2_buyAndPlan": {
+        "in": "body.purchaseSettings", "context": "the session the order was edited in",
+        "note": "Pass the session used for this order; placement clears its edits.",
+    },
+    "PurchaseServiceV2_buyManual": {
+        "in": "body.purchaseSettings", "context": "MANUAL",
+        "note": "Pass the manual session the lines were added in; placement clears its edits.",
+    },
+    "OrderEditorSessionServiceV2_update": {"in": "path (uuid)", "context": "the session to change"},
+}
+
+
+def session_contract(operation_id: str) -> dict[str, object] | None:
+    """How to obtain and pass the sessionUuid for `operation_id`, or None."""
+    if operation_id == "OrderEditorSessionServiceV2_generateSession":
+        return dict(ORDER_EDITOR_SESSION_CONTRACT)
+    bound = SESSION_BOUND_OPERATIONS.get(operation_id)
+    if bound is None:
+        return None
+    return {
+        "sessionUuid_in": bound["in"],
+        "generate_with": (
+            f'OrderEditorSessionServiceV2_generateSession, context orderType={bound["context"]}'
+            if bound["context"] in ORDER_EDITOR_SESSION_CONTRACT["context_by_order_type"]  # type: ignore[operator]
+            else f"the sessionUuid OrderEditorSessionServiceV2_generateSession returned for {bound['context']}"
+        ),
+        "context_fields": ORDER_EDITOR_SESSION_CONTRACT["context_by_order_type"].get(bound["context"]),  # type: ignore[union-attr]
+        **({"note": bound["note"]} if "note" in bound else {}),
+        "rule": ORDER_EDITOR_SESSION_CONTRACT["never"],
+        "scope": ORDER_EDITOR_SESSION_CONTRACT["scope"],
+    }
+
+
+for _operation in ("OrderEditorSessionServiceV2_generateSession", *SESSION_BOUND_OPERATIONS):
+    BODY_CONTRACTS.setdefault(_operation, {})["order_editor_session"] = session_contract(_operation)
+
+
 def body_contract(operation_id: str) -> dict[str, object] | None:
     return BODY_CONTRACTS.get(operation_id)
 
@@ -895,7 +1016,7 @@ LIVE_READ_VERDICTS: dict[str, dict[str, str]] = {
     "StockForecastService_GetProductStockForecastTimeSeries": {
         "verdict": "live-confirmed", "detail": "200. The bare `uuid` path parameter is a webshop_product_uuid."},
     "ComposedAssemblyOrderService_findManualAssemblyAvailableProducts": {
-        "verdict": "live-confirmed", "detail": "200, even with an all-zero placeholder sessionUuid."},
+        "verdict": "live-confirmed", "detail": "200, even with an all-zero placeholder sessionUuid: the API does not validate it, so a 200 does not prove a valid session. Use a generated session (ORDER_EDITOR_SESSION_CONTRACT)."},
     "ComposedAssemblyOrderService_findProposedAssemblyAvailableProducts": {
         "verdict": "live-confirmed", "detail": "200."},
     "ComposedAssemblyOrderService_findProposedAssemblyOrderLines": {
