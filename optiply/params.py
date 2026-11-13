@@ -868,7 +868,7 @@ ORDER_EDITOR_SESSION_CONTRACT: dict[str, object] = {
     "cleanup": (
         "This edition has no session delete operation, like the app itself. Placing an "
         "order with purchaseSettings.sessionUuid clears the session's edits server-side; "
-        "otherwise the session persists, which is why one must never be reused."
+        "no expiry was found in the backend source, which is why one must never be reused."
     ),
     "verified": "2026-11-13, production API, test webshop, both SDK editions.",
 }
