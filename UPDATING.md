@@ -305,6 +305,18 @@ placing an order with `purchaseSettings.sessionUuid` clears the session's edits.
 The all-zero live-read verdict now says a 200 is not proof of a valid session.
 No spec, surface, risk or transport change.
 
+## Order-editor sessions: reads vs edits scope (2026-11-13)
+
+Follow-up to the entry above. Live the same day: one session generated for a MANUAL
+context on supplier C returned results byte-identical to each order's own fresh
+session for proposed lines and overview (two other suppliers), draft lines and
+overview, and the manual overview of another supplier. The session context does not
+scope reads. `ORDER_EDITOR_SESSION_CONTRACT["scope"]` now says one session may serve
+every read in a user session or conversation, while a manual draft or placement still
+needs a fresh session dedicated to that order (the session keeps WebSocket line edits
+and a later create copies them). The `never` rule names those two cases. No spec,
+surface, risk or transport change.
+
 ## Maintainer validation
 
 Run `python -m unittest discover -s tests`, then `python tools/sdk_update.py --write`
