@@ -10,5 +10,5 @@
   "compatibility": "0.3.1 review candidate: production and acceptance selected by exact API base_url; paired FE configuration catalogs map API and app paths, including acceptance edge routes. Explicit matching M2M tenant endpoints and separate app tokens; no arbitrary destinations or credential fallback. Canonical 249 operation contracts, tenant/write and no-redirect guards retained. Offline validation only; no live deployment, registry release or consumer rollout claim. See UPDATING.md.",
   "duplicate_operation_ids": {},
   "format_version": 1,
-  "rollback_revision": "934bb13b0c6fbb6374b5d7398cfbacf412b42bc6"
+  "rollback_revision": "86619411b9c8e3aba3fd49b4eb43f2c813eb089c"
 }

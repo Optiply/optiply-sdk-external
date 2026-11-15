@@ -18,6 +18,16 @@ checks are explicitly operator-reported, not replayed. No transport, API surface
 authentication, risk policy or production mutation changes. Consume the complete
 manifest-verified SDK revision; downstream installation is not implied.
 
+## Safe line-read paging follow-up (2026-11-15)
+
+`findConceptOrderLines` now carries a paging note next to its session recipe:
+size at most 25, zero-based `from` at that requested size, empty-page/totalElements
+termination, and no early stop on a short nonempty page. The 66-line observation
+retains the operator's November 13 date. The same conservative traversal recipe
+is exposed for the six source-traced purchase-editor line/product reads, without
+claiming the sibling reads have a verified 28–30-line server cap. SDK truncation
+continuation is separate. No automatic transport or paging behavior changed.
+
 ## Contract
 
 Read `UPDATE_MANIFEST.json` at an immutable Git commit in this SDK repository.

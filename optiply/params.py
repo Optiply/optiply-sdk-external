@@ -704,6 +704,15 @@ TRACE_REVIEW_BODY_CONTRACTS: dict[str, dict[str, object]] = {
     },
     "BuyOrderConceptServiceV2_findConceptOrderLines": {
         "required": ["sessionUuid", "queryData"],
+        "paging_note": (
+            "Request queryData.page.size at most 25; from is the zero-based page index at that requested size "
+            "(use size=25, from='0', '1', '2', ...), not an item offset or an index at the returned length. "
+            "Stop on an empty page or once collected unique lines reach meta.page.totalElements; "
+            "a short nonempty page is not a stop condition. If an empty page arrives before the total, "
+            "report an incomplete read, never missing order lines. Operator-reported 2026-11-13: "
+            "a 66-line draft returned 28 lines for requested size 50 or 201; size 25 returned 25+25+16. "
+            "This observation is not a source-proven fixed backend cap. See line_read_paging for SDK truncation."
+        ),
         "session_recipe": (
             "First call OrderEditorSessionServiceV2_generateSession with context orderType=CONCEPT, "
             "supplierUuid and buyOrderConceptUuid. The controller parses sessionUuid without a presence check."
@@ -1064,11 +1073,36 @@ BODY_CONTRACTS.setdefault("ProposedBuyOrderServiceV2_findProposedBuyOrderOvervie
     "selection": "Use the matching list row's orderMoment.uuid, as the app does; keep the order-moment type distinct from the CONCEPT/PROPOSED session orderType.",
 }
 
+# Conservative traversal guidance, not a backend page-size validation limit.
+# These six purchase reads delegate the requested from/size to SeekPagingStrategy.
+# The production short-page observation applies only to findConceptOrderLines.
+_ORDER_LINE_PAGING_READS = (
+    "BuyOrderConceptServiceV2_findConceptOrderLines",
+    "BuyOrderConceptServiceV2_findConceptOrderAvailableProducts",
+    "ProposedBuyOrderServiceV2_findProposedBuyOrderLines",
+    "ProposedBuyOrderServiceV2_findProposedBuyOrderAvailableProducts",
+    "ManualOrderServiceV2_findManualOrderSessionProducts",
+    "ManualOrderServiceV2_findAvailableProducts",
+)
+for _operation in _ORDER_LINE_PAGING_READS:
+    BODY_CONTRACTS.setdefault(_operation, {})["line_read_paging"] = {
+        "recommended_max_page_size": 25,
+        "first_page": {"size": 25, "from": "0"},
+        "next_page": "Keep the requested size fixed; from is the zero-based page index, increment by 1, not by returned row count.",
+        "stop": "Stop on an empty page or when collected unique lines reach meta.page.totalElements. Do not stop on a short nonempty page.",
+        "completeness": "An empty page before the reported total is an incomplete read, not evidence of missing order lines. Keep the same session, filters and ordering across pages; changed data is not a snapshot guarantee.",
+        "sdk_truncation": "If data._truncated is present, obey its next_page size/from instead of blindly incrementing the original page index. If no continuation exists, treat the read as incomplete. A recommendation of 25 does not guarantee every payload fits the SDK response budget.",
+        "evidence": "Requested from/size reach SeekPagingStrategy in pinned buy-order backend e7fed052. Operator-reported 2026-11-13 short pages and complete size-25 traversal apply only to concept lines; sibling short-page behavior has not been live-tested. No source-proven fixed 28-30 cap; composed-assembly reads are outside this trace.",
+    }
+
+
 _max_page_size = QUERY_DATA_CONTRACT["max_page_size"]
 assert isinstance(_max_page_size, dict)
 _max_page_size["buy-order service"] = (
     "Standard paged buy-order endpoints accept size 1..201 at the reviewed source revision. "
-    "Compact overview endpoints ignore/replace page instead of paginating."
+    "Compact overview endpoints ignore/replace page instead of paginating. "
+    "For purchase-editor line/product reads use size at most 25 and line_read_paging; "
+    "an accepted larger request size does not establish a complete page."
 )
 
 

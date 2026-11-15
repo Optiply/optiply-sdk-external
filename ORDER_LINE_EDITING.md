@@ -120,6 +120,31 @@ purchaseSettings.sessionUuid clears edits; otherwise abandon non-placement
 sessions and never reuse them. Never reuse either editing or read sessions
 across conversations/runs.
 
+## Read every line when verifying a save
+
+For `BuyOrderConceptServiceV2_findConceptOrderLines`, request
+`queryData.page = {"size":25,"from":"0"}` and keep size at most 25.
+`from` is the **zero-based page index at the size requested**, not a row offset
+and not an index at the number returned. Continue with `"1"`, `"2"`, etc.
+Do not stop on a short nonempty page. Stop on an empty page or after collecting
+`meta.page.totalElements` unique lines. If the total is not reached, the result is
+incomplete: never report lines missing from the order based on a partial read.
+Keep session, filters and ordering unchanged; this is not snapshot isolation.
+
+The operator's **2026-11-13** production test of a 66-line draft returned only 28
+lines for requested sizes 50 and 201; size 25 returned 25 + 25 + 16. With size 50,
+`from="1"` starts at line 51, so blindly advancing after 28 results skips lines.
+Atlas has not replayed that test and does not infer a fixed backend cap from it.
+
+The same conservative size-25 traversal guidance is exposed on concept available
+products, proposed lines/available products and manual session products/available
+products: these six purchase reads pass requested from/size to the same imported
+`SeekPagingStrategy` in the pinned backend. Their equivalent production short-page
+behavior is **not verified**. Composed-assembly reads are outside this source trace.
+If the SDK adds `data._truncated`, follow its `next_page` size/from instead of the
+original index; if no continuation exists, treat the read as incomplete. Size 25
+is guidance, not a backend validation maximum or a guarantee against SDK trimming.
+
 ## Evidence and limits
 
 - Backend: `Optiply/optiply-ms-buy-order-service@e7fed0525711f823891d41a97e35b973b7069789`,
