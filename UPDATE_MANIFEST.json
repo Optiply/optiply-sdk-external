@@ -27,9 +27,9 @@
       "sha256": "0dec28b4613cd8a398c39b42272bb382e33aa659ba8f303cd9f02f59af1b966e"
     },
     "CLAUDE.md": {
-      "bytes": 13135,
+      "bytes": 4846,
       "executable": false,
-      "sha256": "5a0424b5c87742649851bfda754cff77760da7a5fbb2afea3a25cc2315c31c56"
+      "sha256": "fcf05ca510c148b47a16e6192b102340de2b873f7b49d8e54a059d77df0f977a"
     },
     "IDENTIFIERS.md": {
       "bytes": 17288,
@@ -65,6 +65,11 @@
       "bytes": 821267,
       "executable": false,
       "sha256": "ea4f0d14b2dde5e9c638337a785336b03a65d57f80213e503e9f0c706033fc6a"
+    },
+    "docs/HISTORY.md": {
+      "bytes": 12277,
+      "executable": false,
+      "sha256": "58e06d039acf54711fb11e89de93c215d96d49edbf339b8db72b05302486d346"
     },
     "optiply/__init__.py": {
       "bytes": 330,
@@ -144,7 +149,7 @@
     "sdk-maintenance.json": {
       "bytes": 1031,
       "executable": false,
-      "sha256": "4476060f7c59b4b27eb1b2dd81be75d79b52af3ac5fe8b49b4681a578d21d8da"
+      "sha256": "c4e9d2c7480b400026d17cf06a92be7fd7f26b1a2c9d0a3aae6e50a73b667e76"
     },
     "smoke_test.py": {
       "bytes": 6869,
@@ -1254,9 +1259,9 @@
   },
   "owner": "Atlas",
   "raw_rest_operation_count": 249,
-  "rollback_revision": "86619411b9c8e3aba3fd49b4eb43f2c813eb089c",
+  "rollback_revision": "940b5cce80e2d08dd74d412a1c269ec5b03874dc",
   "sdk_version": "0.3.1",
-  "source_tree_sha256": "6ab7bd59f4d23f7136e18e50ab785295c9ecc19fee90e539cf3372f57fa3781d",
+  "source_tree_sha256": "58a99eb70a9cf767e73bcc08898be432c36d5451b214481fc727f53c94ec0bfa",
   "spec_sha256": "ed960e0d6167ff4b03c4fbcbeb6b3155feac07ab589a8bb8b8e31b712d992ed1",
   "unique_operation_count": 249
 }
