@@ -190,12 +190,12 @@ def param_contract(operation_id: str, param_name: str) -> dict[str, object] | No
 # line editing as an HTTP request.
 NON_REST_NOTES: dict[str, str] = {
     "_concept_lines": (
-        "Concept-line editing is WebSocket-only. Generate a MANUAL session, connect to "
-        "wss://app.optiply.com/api/buy-order/v1/{webshopUuid}/edit/{sessionUuid}/manual "
-        "in production or wss://dashboard.acceptance.optiply.com/api/buy-order/edge/"
-        "{webshopUuid}/edit/{sessionUuid}/manual in acceptance, send authenticated `edit`/"
-        "`BULK_EDIT` messages carrying supplierProductUuid, status and changed values, then "
-        "create the MANUAL concept with that sessionUuid. Quantity 0 means REMOVED. "
+        "Order-line editing is WebSocket-only: /manual, /concept/{draftUuid}, or /proposed "
+        "under {base}/{webshopUuid}/edit/{sessionUuid}. Generate a fresh session per edit "
+        "flow, never the read session. Send authenticated edit/BULK_EDIT messages; use "
+        "REMOVED instead of quantity 0. Edits remain session-local until REST saves them: "
+        "MANUAL create, CONCEPT update, or PROPOSED create, always with the editing sessionUuid. "
+        "See order_line_editor in the operation body contract and ORDER_LINE_EDITING.md. "
         "Do not model line edits as HTTP calls."
     ),
 }
@@ -720,6 +720,7 @@ TRACE_REVIEW_BODY_CONTRACTS: dict[str, dict[str, object]] = {
         "context_contract": {
             "CONCEPT": "supplierUuid and buyOrderConceptUuid are required; orderMomentUuid is optional.",
             "MANUAL": "supplierUuid is required.",
+            "PROPOSED": "supplierUuid; include orderMomentUuid for the intended scheduled proposal.",
         },
     },
     "BuyOrderConceptServiceV2_create": {
@@ -731,7 +732,7 @@ TRACE_REVIEW_BODY_CONTRACTS: dict[str, dict[str, object]] = {
             ],
             "production_ws_base": "wss://app.optiply.com/api/buy-order/v1",
             "acceptance_ws_base": "wss://dashboard.acceptance.optiply.com/api/buy-order/edge",
-            "edit": {"type": "edit", "data": {"status": "ADDED", "supplierProductUuid": "<uuid>", "quantity": "positive integer"}},
+            "edit": {"type": "edit", "token": "<JWT>", "data": {"status": "ADDED", "supplierProductUuid": "<uuid>", "quantity": 1}},
         },
         "numberOfProducts": "Counts total units (sum of positive line quantities), not distinct lines.",
     },
@@ -836,6 +837,53 @@ for _operation, _contract in TRACE_REVIEW_BODY_CONTRACTS.items():
 # generateSession stores a random UUID plus session_metadata; delete removes
 # the session's order_line_session_change rows; placing an order with
 # purchaseSettings.sessionUuid triggers that delete. No expiry job was found.
+# Source-reviewed 2026-11-15; runtime observations were operator-reported 2026-11-14.
+# This is protocol guidance, not a WebSocket transport or authorization to mutate.
+ORDER_LINE_EDITOR_CONTRACT: dict[str, object] = {
+    "source": (
+        "Optiply/optiply-ms-buy-order-service@e7fed0525711f823891d41a97e35b973b7069789: "
+        "endpoints/interfaces/websocket handlers and model/request/*EditRequest; "
+        "OrderEditorSessionService.upsertFromConcept/upsertFromProposed/bulkUpsert; "
+        "BuyOrderConceptService.create/update. "
+        "Optiply/optiply-frontend-v2@676d7c07411d2297482e9f021f466e9c064522e8: "
+        "shared/components/orderlines/state/concept-orderlines.state.ts and proposed-orderlines.state.ts."
+    ),
+    "production_ws_base": "wss://app.optiply.com/api/buy-order/v1",
+    "acceptance_ws_base": "wss://dashboard.acceptance.optiply.com/api/buy-order/edge",
+    "channels": {
+        "MANUAL": "/{webshopUuid}/edit/{sessionUuid}/manual",
+        "CONCEPT": "/{webshopUuid}/edit/{sessionUuid}/concept/{draftUuid}[?orderMomentType=T]",
+        "PROPOSED": "/{webshopUuid}/edit/{sessionUuid}/proposed[?orderMomentType=T]",
+    },
+    "edit": {
+        "type": "edit", "token": "<JWT from caller's existing auth; never log>",
+        "data": {"status": "EXISTING", "supplierProductUuid": "<uuid>", "quantity": 5},
+    },
+    "status": {"ADDED": "Add a product not on the order", "EXISTING": "Change an order line", "REMOVED": "Remove a line; omit quantity rather than sending zero"},
+    "optional_single_fields": ["quantity", "price", "weight", "volume", "factor", "notBeingBought"],
+    "validation": "Supplied quantity is a positive integer; weight, volume and factor positive; price nonnegative, at most two fractional digits. Backend lot rules also apply. Present-key validation is not a guarantee of reliable missing-key errors.",
+    "channel_differences": "The app sends factor on proposed edits; concept/manual do not use it to scale lines. notBeingBought is snooze, not deletion; manual single edits reject notBeingBought=true. Do not infer identical behavior across channels.",
+    "replies": {
+        "concept": "[Buy Order Concept Line Added|Updated|Removed] order line ...",
+        "proposed": "[Proposed Order Line Added|Updated|Removed] order line ...",
+        "snooze": "notBeingBought=true can produce a Line Snoozed event instead.",
+        "error": "Handled validation/lot errors produce a Line Error event with errorMessage; not every failure is guaranteed a structured reply.",
+        "filtered": "A filtered-out resulting line produces no reply even after the session upsert. A receive timeout alone is not failure proof; read the editing session before deciding what happened, never blindly retry.",
+        "quantity": 'Order-line response quantity is a JSON string, e.g. "5" (int64); request quantity is an integer.',
+    },
+    "bulk_edit": {
+        "type": "BULK_EDIT", "token": "<JWT>",
+        "data": {"status": "EXISTING", "orderLines": [{"supplierProductUuid": "<uuid>", "quantity": 5}]},
+        "min_lines": 1, "max_lines": 200,
+        "semantics": "One top-level status applies to every line; do not mix add/update/remove in one batch. Bulk line DTOs have quantity/price/weight/volume, not single-edit factor. Optional top-level notBeingBought applies to all lines.",
+        "reply": "JSON object with type and status OK/FAILED; no per-line payloads. Handled errors can instead be Line Error with errorMessage. Read back lines, do not treat OK as a persisted draft.",
+    },
+    "persistence": "WebSocket edits stay in the session until a REST save using that exact sessionUuid. A fresh session reads the saved draft unchanged before save. After save read back with a separate fresh session to verify persistence.",
+    "session_isolation": "Generate a fresh dedicated session for each edit flow, never the read session and never another flow's session. This external edition has no session-delete operation; do not place an order just to clean up. Placement with purchaseSettings.sessionUuid clears edits; otherwise abandon the session and never reuse it.",
+    "runtime_evidence": "Operator-reported 2026-11-14 production test-webshop checks: quantity change, removal and addition persisted for concept update and proposed create; test drafts deleted, no orders placed. Not independently replayed by Atlas; not general production certification.",
+    "scope": "Purchase-order editor only; not composed-assembly channels. Python call() and MCP optiply_call remain REST-only; use an approved external WebSocket transport. No new live test, auth, retry or mutation approval is implied.",
+}
+
 ORDER_EDITOR_SESSION_CONTRACT: dict[str, object] = {
     "generate": (
         "Call OrderEditorSessionServiceV2_generateSession with "
@@ -852,8 +900,9 @@ ORDER_EDITOR_SESSION_CONTRACT: dict[str, object] = {
         "session or conversation, across suppliers, drafts and order types (verified "
         "2026-11-13: a session generated for one supplier returned results identical to "
         "each order's own session). Edits: building a manual draft (WebSocket line edits, "
-        "then BuyOrderConceptServiceV2_create with orderType=MANUAL) or placing an order "
-        "needs a fresh session dedicated to that order, because the session keeps its "
+        "then BuyOrderConceptServiceV2_create with orderType=MANUAL), editing an existing "
+        "CONCEPT draft, editing PROPOSED advice, or placing an order needs a fresh session "
+        "dedicated to that order, never the read session, because the session keeps its "
         "line edits and a later create copies them. Generate a new session per "
         "conversation or run; the app generates one each time it opens an order editor."
     ),
@@ -862,12 +911,11 @@ ORDER_EDITOR_SESSION_CONTRACT: dict[str, object] = {
         "conversations or runs, and never build a new draft in a session that already "
         "holds edits. The API accepts any UUID with 200, so a wrong value fails silently: an "
         "unknown UUID reads as a session with no edits (saved lines only), and a reused "
-        "one carries the earlier flow's line edits into reads and into "
-        "BuyOrderConceptServiceV2_create."
+        "one carries the earlier flow's line edits into reads, create and update saves."
     ),
     "state": (
         "Session state is the line edits sent over the order-editor WebSocket "
-        "(manual flow, see BuyOrderConceptServiceV2_create manual_line_workflow). Reads "
+        "(manual, concept and proposed flows; see order_line_editor and the save workflows). Reads "
         "of persisted proposed/draft lines return the same data with any fresh session."
     ),
     "cleanup": (
@@ -888,9 +936,9 @@ SESSION_BOUND_OPERATIONS: dict[str, dict[str, str]] = {
     "ComposedAssemblyOrderService_findManualAssemblyOrderSessionProducts": {"in": "path", "context": "MANUAL"},
     "ComposedAssemblyOrderService_findManualAssemblyAvailableProducts": {"in": "body", "context": "MANUAL"},
     "BuyOrderConceptServiceV2_create": {
-        "in": "body", "context": "MANUAL",
-        "note": "Needed only for a MANUAL concept: the concept copies the session's lines. "
-                "A PROPOSED copy needs no session.",
+        "in": "body", "context": "MANUAL or PROPOSED",
+        "note": "MANUAL creation copies the editing session's lines. A PROPOSED copy needs no "
+                "session only when unedited; pass the dedicated PROPOSED sessionUuid to carry its edits.",
     },
     "BuyOrderConceptServiceV2_update": {"in": "body", "context": "CONCEPT"},
     "BuyOrderConceptServiceV2_findConceptOrderLines": {"in": "body", "context": "CONCEPT"},
@@ -931,10 +979,10 @@ def session_contract(operation_id: str) -> dict[str, object] | None:
         "sessionUuid_in": bound["in"],
         "generate_with": (
             f'OrderEditorSessionServiceV2_generateSession, context orderType={bound["context"]}'
-            if bound["context"] in ORDER_EDITOR_SESSION_CONTRACT["context_by_order_type"]  # type: ignore[operator]
+            if bound["context"] == "MANUAL or PROPOSED" or bound["context"] in ORDER_EDITOR_SESSION_CONTRACT["context_by_order_type"]  # type: ignore[operator]
             else f"the sessionUuid OrderEditorSessionServiceV2_generateSession returned for {bound['context']}"
         ),
-        "context_fields": ORDER_EDITOR_SESSION_CONTRACT["context_by_order_type"].get(bound["context"]),  # type: ignore[union-attr]
+        "context_fields": ({key: ORDER_EDITOR_SESSION_CONTRACT["context_by_order_type"][key] for key in ("MANUAL", "PROPOSED")} if bound["context"] == "MANUAL or PROPOSED" else ORDER_EDITOR_SESSION_CONTRACT["context_by_order_type"].get(bound["context"])),  # type: ignore[union-attr]
         **({"note": bound["note"]} if "note" in bound else {}),
         "rule": ORDER_EDITOR_SESSION_CONTRACT["never"],
         "scope": ORDER_EDITOR_SESSION_CONTRACT["scope"],
@@ -972,6 +1020,48 @@ QUERY_DATA_CONTRACT: dict[str, object] = {
         "default": "unconfirmed for services other than SupplierService_findAll — do not assume 201 or 200 elsewhere without testing.",
     },
     "response_shape": {"meta": {"page": {"current": "string", "size": "int", "totalElements": "int | null"}}},
+}
+
+
+# Shared protocol is visible through the existing describe-operation/effect surfaces.
+for _operation in (
+    "OrderEditorSessionServiceV2_generateSession",
+    "BuyOrderConceptServiceV2_create", "BuyOrderConceptServiceV2_update",
+    "BuyOrderConceptServiceV2_findConceptOrderLines",
+    "BuyOrderConceptServiceV2_findConceptOrderAvailableProducts",
+    "ProposedBuyOrderServiceV2_findProposedBuyOrderLines",
+    "ProposedBuyOrderServiceV2_findProposedBuyOrderAvailableProducts",
+):
+    BODY_CONTRACTS.setdefault(_operation, {})["order_line_editor"] = ORDER_LINE_EDITOR_CONTRACT
+
+BODY_CONTRACTS["BuyOrderConceptServiceV2_update"]["draft_line_workflow"] = {
+    "steps": [
+        "Generate a fresh CONCEPT session with supplierUuid and buyOrderConceptUuid, never the read session.",
+        "Send authenticated edit/BULK_EDIT messages on /concept/{draftUuid} using that sessionUuid.",
+        "Save with BuyOrderConceptServiceV2_update on the existing draft, using the body below. The app updates before Place too.",
+        "Read back saved lines in a separate fresh session. This edition has no session delete; abandon non-placement sessions, never reuse them.",
+    ],
+    "save_body": {"orderType": "CONCEPT", "sessionUuid": "<editing session>", "planningTrigger": "<current boolean>"},
+    "placement": "Separate explicit approval: PurchaseServiceV2_placeOrder on the saved draft, purchaseSettings.sessionUuid = editing session. Do not place just to test a save.",
+}
+BODY_CONTRACTS["BuyOrderConceptServiceV2_create"]["proposed_line_workflow"] = {
+    "steps": [
+        "Get orderMoment.uuid from ProposedBuyOrderServiceV2_findAllProposedBuyOrdersOverviews for the intended supplier/proposal; do not invent it.",
+        "Generate a fresh PROPOSED session with supplierUuid and that orderMomentUuid, never the read session.",
+        "Read ProposedBuyOrderServiceV2_findProposedBuyOrderOverview with sessionUuid and orderMomentUuid query parameters; preserve current planningTrigger and factor.",
+        "Send authenticated edit/BULK_EDIT messages on /proposed, using that sessionUuid; include factor on single proposed edits as the app does.",
+        "Save with BuyOrderConceptServiceV2_create using the body below: the new draft contains advice plus the session edits, including additions/removals.",
+        "Read back the returned draft in a fresh CONCEPT session. This edition has no session delete; abandon non-placement sessions, never reuse them.",
+    ],
+    "save_body": {"orderType": "PROPOSED", "sessionUuid": "<editing session>", "supplierUuid": "<supplier>", "orderMomentUuid": "<selected order moment>", "factor": 1, "planningTrigger": "<current boolean>", "assembly": False},
+    "scope": "Purchase flow, assembly=false. factor=1 is the unscaled example, not a requirement to overwrite an existing adjustment. Preserve the selected factor; factor and containerSimulation are mutually exclusive.",
+    "unedited_copy": "An unedited PROPOSED copy can omit sessionUuid; to carry session edits, supply it.",
+    "placement": "Separate explicit approval: PurchaseServiceV2_placeOrder on the newly saved draft with purchaseSettings.sessionUuid = editing session. Save alone never places an order.",
+}
+BODY_CONTRACTS.setdefault("ProposedBuyOrderServiceV2_findProposedBuyOrderOverview", {})["order_moment_lookup"] = {
+    "query": "Pass orderMomentUuid alongside sessionUuid to get the selected orderMoment. Without orderMomentUuid the overview returns orderMoment: null; do not interpret that as no scheduled proposal.",
+    "source_operation": "ProposedBuyOrderServiceV2_findAllProposedBuyOrdersOverviews",
+    "selection": "Use the matching list row's orderMoment.uuid, as the app does; keep the order-moment type distinct from the CONCEPT/PROPOSED session orderType.",
 }
 
 _max_page_size = QUERY_DATA_CONTRACT["max_page_size"]

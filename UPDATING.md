@@ -2,6 +2,22 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Order-line editor channels and saving (2026-11-15)
+
+See [ORDER_LINE_EDITING.md](ORDER_LINE_EDITING.md) for manual, existing-draft
+and proposed editing. Existing describe-operation/effect wire semantics now carry
+all three WebSocket channels, authenticated edit/bulk messages, filtered/no-reply
+behavior, 1–200-line bulk acknowledgements and string response quantities.
+CONCEPT edits save through update; PROPOSED edits save through create with the
+editing sessionUuid. The no-session PROPOSED copy is only an unedited copy.
+Every edit flow needs a fresh dedicated session, never the shared read session.
+Proposed overview needs orderMomentUuid; select it from the proposal-overviews list.
+
+Source-reviewed against pinned backend/frontend revisions; November 14 runtime
+checks are explicitly operator-reported, not replayed. No transport, API surface,
+authentication, risk policy or production mutation changes. Consume the complete
+manifest-verified SDK revision; downstream installation is not implied.
+
 ## Contract
 
 Read `UPDATE_MANIFEST.json` at an immutable Git commit in this SDK repository.
