@@ -353,10 +353,12 @@ class Spec:
         capability as absent. camelCase in the query is split ("updateSupplier"
         finds SupplierService_update), and a trailing "s" is dropped so
         "predecessors" finds predecessorUuid. A term scores 2 in the operation
-        id, 1.5 in a field name, 1 anywhere else, times its rarity across
-        operations: "link" names 12 operations and "predecessor" 3, so without
-        rarity "link predecessor" ranked every *LinkedSource op above the
-        predecessor writes. A multi-word token that appears whole in the id or
+        id, 1.5 in a field name, 1 anywhere else, times its squared rarity
+        across operations: "link" names 8-12 operations and "predecessor" 3, so
+        without rarity "link predecessor" ranked every *LinkedSource op above
+        the predecessor writes. Plain (unsquared) rarity left the two within
+        0.01 of each other, and removing one *LinkedSource operation on
+        2026-11-16 flipped the order; squaring makes the rarer term decide. A multi-word token that appears whole in the id or
         as a field name scores 2 more. Results reached through fields carry
         `matched_fields` so the caller sees why.
         """
@@ -374,7 +376,7 @@ class Spec:
         idf = {}
         for t in terms:
             hits = sum(t in base or any(t in name.lower() for name in fields) for _, base, fields in searchable)
-            idf[t] = math.log(len(searchable) / hits) if hits else 0.0
+            idf[t] = math.log(len(searchable) / hits) ** 2 if hits else 0.0
         scored: list[tuple[float, Operation]] = []
         for op, base, fields in searchable:
             op_id = op.operation_id.lower()

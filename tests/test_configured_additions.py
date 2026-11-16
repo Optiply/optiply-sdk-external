@@ -83,11 +83,12 @@ class ConfiguredAdditionTests(unittest.TestCase):
             self.assertEqual(r.headers['x-user-uuid'],IMPORT)
             return httpx.Response(200,json={})
         c=self.client(handle,app_bearer_token='offline-app-fixture',user_uuid=IMPORT)
-        c.call_resource('agents.v1.addStep',path_params={'planId':'fixture'},body={})
+        path={'planId':'fixture','stepId':'fixture-step'}
+        c.call_resource('agents.v1.updateStep',path_params=path,body={})
         self.assertEqual(len(seen),1)
         c.user_uuid=None
         with self.assertRaisesRegex(OptiplyError,'user_uuid'):
-            c.call_resource('agents.v1.addStep',path_params={'planId':'fixture'},body={})
+            c.call_resource('agents.v1.updateStep',path_params=path,body={})
 
     def test_fe_exact_additions_match_the_fe_call_sites(self):
         # FE 7237259e agent-homepage/agent-feedback/imports services; risk follows the method.
@@ -167,7 +168,7 @@ class ConfiguredAdditionTests(unittest.TestCase):
             self.assertIn(b'fixture-invoice',r.read())
             return httpx.Response(200,json={})
         c=self.client(handle,app_bearer_token='offline-app-fixture')
-        c.call_resource('invoiceMatching.v1.match',body={'webshop_uuid':SHOP,'bo_ids':'1','mode':'two_way','ingested_invoice_id':'fixture-invoice'})
+        c.call_resource('invoiceMatching.v1.matchAsync',body={'webshop_uuid':SHOP,'bo_ids':'1','mode':'two_way','ingested_invoice_id':'fixture-invoice'})
 
     def test_configured_query_literal_is_sent_and_cannot_be_overridden(self):
         def handle(r):

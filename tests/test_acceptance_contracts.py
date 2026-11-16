@@ -29,8 +29,10 @@ class AcceptanceContractTests(unittest.TestCase):
 
     def test_report_scope_and_all_operation_descriptions(self):
         matrix = params.ACCEPTANCE_WRITE_REPORT
-        self.assertEqual(len(matrix), 18)
-        self.assertEqual(sum(x["result"] == "reported-pass" for x in matrix.values()), 14)
+        # 18 / 14 until 2026-11-16, when the v1 supplier-product batch update left
+        # the SDK (the FE production build never sends it).
+        self.assertEqual(len(matrix), 17)
+        self.assertEqual(sum(x["result"] == "reported-pass" for x in matrix.values()), 13)
         for operation, observation in matrix.items():
             self.assertIsNotNone(self.client.spec.get(operation))
             info = mcp_server.optiply_describe_operation(operation)
@@ -64,11 +66,6 @@ class AcceptanceContractTests(unittest.TestCase):
     def test_supplier_product_request_and_response_contract(self):
         definitions = self.client.spec.document["definitions"]
         self.assertEqual(set(definitions["v1CreateSupplierProductResponse"]["properties"]), {"result"})
-        products = definitions["v1MultipleSupplierProductUpdateRequest"]["properties"]["products"]
-        self.assertEqual(products["items"]["$ref"], "#/definitions/apiv1SupplierProduct")
-        body = {"webshopId": "1", "products": [{"id": "2", "name": "synthetic-preserved-field"}]}
-        self.assertEqual(self.client.call("SupplierProductService_multipleUpdate", body=body,
-                                         dry_run=True).data["body"], body)
         # Synthetic transport response: no fabricated identifier added by the SDK.
         response = httpx.Response(200, json={"result": True})
         result = self.client._shape(self.client.spec.get("SupplierProductService_create"), response)

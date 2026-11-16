@@ -21,9 +21,9 @@ build calls none of them, so they leave the SDK.
 ## Exact scope
 
 - Preserve all 265 FE configuration entries (247 distinct origin/path templates)
-  as source accounting. The effective target is 240 entries / 223 templates;
-  reports show the 25 exceptions separately, never erased.
-- 239 operations. Every non-excluded entry is bound to an operation the build
+  as source accounting. The effective target is 227 entries / 213 templates;
+  reports show the 38 exceptions separately, never erased.
+- 227 operations. Every non-excluded entry is bound to an operation the build
   sends; every excluded entry has none, and `call_resource` on it raises.
 - Exclusions, each with its reason in both surface files:
   - `auth.v2.token`: legacy password authentication, owner exclusion.
@@ -50,6 +50,23 @@ build calls none of them, so they leave the SDK.
     its own spec; templates moved to `emails.v1`. Code that is never imported
     sends nothing, so "the build sends it" means a reachable call site, not a
     wired service method.
+  - Unreachable in the build (reachability analysis, 2026-11-16): a TypeScript
+    type-checker trace from every `getEndpointForResource` call through service
+    methods, NGXS action dispatch sites, routed and rendered components and
+    injected context actions found these with no reachable path:
+    `agents.v1.addStep`, `agents.v1.reorderSteps`, `agents.v1.deleteStep` (plan
+    step actions never dispatched; step update stays), `metrics.v1.timeSeries`
+    (service never imported), `emails.v1.updateDefaultTemplate` (no caller),
+    `integrations.v1.updateLinkedSource` (never dispatched; the linked-sources
+    read and create stay), `webshopLegacy.v1.dashboardCache` (state provided,
+    load never dispatched), `supplyGRPC.v1.updateMultiple` (only the unused
+    multi-supplier editor), `supplyGRPC.v2.batchCreateSupplierProducts` (no
+    caller; the app links through `supplyGRPC.v1.createSupplierProduct`),
+    `invoiceMatching.v1.match` and `invoiceMatching.v1.parseInvoice` (the app
+    uses `matchAsync` and the file/header parse calls), `webshopGRPC.v1.associate`
+    and `accountWebshop.v1.findAll` (never dispatched / no call site). The
+    analysis does not evaluate guards, roles or feature flags; it proves a code
+    path exists or not.
 - Some kept operations also carry a resource alias the build never calls (for
   example `account.v2.findOneAccount` on the account update PATCH). The build
   sends that method + URL through the other alias, so the operation stays.

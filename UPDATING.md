@@ -2,6 +2,32 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Unreachable FE endpoints excluded (2026-11-16, reachability analysis)
+
+A type-checker reachability trace of the production build (FE `7237259e`) found
+13 configured resources with no reachable call path; the owner decided to drop
+them. 239 -> 227 operations; 38 exclusions; effective target 227 entries / 213
+templates. Each reason is in both surface files and `OPERATOR_SCOPE.md`.
+
+| Method | Host | Path | FE resource | Use instead |
+|---|---|---|---|---|
+| POST | app | `/api/agents/v1/{webshopUuid}/plans/{planId}/steps` | `agents.v1.addStep` | — |
+| PATCH | app | `…/plans/{planId}/steps/reorder` | `agents.v1.reorderSteps` | — |
+| DELETE | app | `…/plans/{planId}/steps/{stepId}` | `agents.v1.deleteStep` | step update (PATCH, same path) stays |
+| GET | API | `/api/dashboard/v1/{webshopUuid}/graph/categories` | `metrics.v1.timeSeries` | — |
+| PUT | app | `/api/email/v1/{webshopUuid}/email/template/admin` | `emails.v1.updateDefaultTemplate` | — |
+| PATCH | app | `…/sources/{flowID}/{webshopID}/linkedSources` | `integrations.v1.updateLinkedSource` | read and create on the same path stay |
+| GET | app | `/api/legacy/webshops/{id}/dashboardcache` | `webshopLegacy.v1.dashboardCache` | — |
+| POST | API | `/api/supply/v1/supplier/products` | `supplyGRPC.v1.updateMultiple` | `SupplierProductService_batchUpdateSupplierProducts` |
+| POST | API | `/api/supply/v2/{webshopUuid}/supplier-products/create` | `supplyGRPC.v2.batchCreateSupplierProducts` | `SupplierProductService_create`, one per link, as the app does |
+| POST | app | `/api/waymatch/v1/{webshopUuid}/api/v1/match` | `invoiceMatching.v1.match` | `Frontend_invoiceMatching_v1_matchAsync_post` |
+| POST | app | `/api/waymatch/v1/{webshopUuid}/api/v1/parse-invoice` | `invoiceMatching.v1.parseInvoice` | the parse-file / parse-header calls |
+| POST | API | `/api/webshop/v1/{webshopUuid}/accounts` | `webshopGRPC.v1.associate`, `accountWebshop.v1.findAll` | — |
+
+Search ranking: `Spec.search` now weighs each term by its squared
+rarity. With plain rarity, "link predecessor" ranked the predecessor writes
+within 0.01 of the linked-source operations, and this removal flipped the order.
+
 ## Legacy v1 email templates excluded (2026-11-16, later the same day)
 
 Owner decision: an endpoint wired only in FE code that nothing imports is not
