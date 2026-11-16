@@ -30,15 +30,17 @@ write-ups go there, not here.
 6. **Never substitute one host for another.** A coincident path on a different
    host (API vs app, or the legacy `app.optiply.com`) is not the same endpoint.
 
-## Scope and completion rule (2026-09-18)
+## Scope and completion rule (FE-exact, 2026-11-16)
 
-The **entire** pinned FE production configuration is the external inventory,
-including API and app hosts. Missing call sites are not exclusion evidence.
-Every resource stays accounted for; methods, identifiers and transport come from
-reviewed contracts. The owner explicitly excludes legacy authentication only and
-confirms continuity for the HubSpot/webshop entries plus inclusion of delivery
-issues. See `OPERATOR_SCOPE.md` for the current decisions and evidence boundary;
-the older gap dispositions in `docs/HISTORY.md` are historical. Merged-source
+The SDK exposes exactly the HTTP method + URL pairs the **current FE production
+build** sends, pinned to that build (API and app hosts). Keep an operation only
+if the build sends its method on one of its resources; add what the build sends
+and the SDK lacks; a configured entry the build does not call becomes an
+explicit scope exclusion with its reason. Every configuration entry stays
+accounted for; methods, identifiers and transport come from the FE call sites
+and reviewed contracts. Re-pin both surface files to the production build when
+it changes. See `OPERATOR_SCOPE.md` for the current decisions and exclusions;
+the older rules and dispositions in `docs/HISTORY.md` are historical. Merged-source
 availability does not prove live API availability or consumer installation.
 Consume the complete immutable merged revision with its manifest. Use an
 independent full catalog against installed runtime discovery and request
@@ -50,9 +52,10 @@ regressions.
   `tags` list pruned to what the retained operations reference. The internal
   operations' definitions do not exist in it at all; when regenerating, prune
   `tags` too (an earlier pass leaked every internal service name that way).
-- `optiply/production_surface.json` holds only the FE configuration references
-  the retained SDK needs, pinned to an FE revision. URL presence never approves
-  additional verbs or contracts.
+- `optiply/production_surface.json` (and `acceptance_surface.json`) hold the
+  whole FE configuration catalog plus the scope exclusions, pinned to an FE
+  revision; the routes are `production_surface.catalog()` of that file. URL
+  presence never approves additional verbs or contracts.
 - `optiply/params.py` was written for this repository: the identifier map, risk
   overrides and body contracts of the retained operations only.
 - `optiply/read_audit.py` is generated (filtered from the internal SDK's

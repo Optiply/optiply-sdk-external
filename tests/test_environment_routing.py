@@ -50,7 +50,7 @@ class EnvironmentRoutingTests(unittest.TestCase):
                     expected_token = 'offline-api' if op.origin==API_BASE_URLS['production'] else 'offline-app'
                     self.assertEqual(request.headers['Authorization'], 'Bearer '+expected_token)
                     self.assertEqual(str(request.url),url)
-            self.assertEqual(len(seen),244)  # 249 before the retired import service (5 operations) was excluded
+            self.assertEqual(len(seen),242)  # 244 before FE-exact: -18 not sent by the FE, +16 the FE sends
             self.assertEqual(resources, set(catalog)-set(EXCLUDED_RESOURCES))
 
     def test_public_api_app_and_environment_variable_selection(self):
@@ -60,12 +60,13 @@ class EnvironmentRoutingTests(unittest.TestCase):
         client=self.client(); seen=[]
         client._http.close(); client._http=httpx.Client(transport=httpx.MockTransport(lambda r:(seen.append(r) or httpx.Response(200,json={}))))
         client.call('WebshopService_findAll')
-        client.call('Frontend_webshop_v1_fetchAll_get')
+        # App-host GET moved from the removed app-host webshop list to the insights list.
+        client.call('Frontend_agents_v1_insights_get')
         self.assertEqual(str(seen[0].url),'https://api-accept.optiply.com/api/webshop/v1/webshops')
-        self.assertEqual(str(seen[1].url),'https://dashboard.acceptance.optiply.com/api/webshop/edge/webshops')
-        effect=client.effect('Frontend_webshop_v1_fetchAll_get')
+        self.assertEqual(str(seen[1].url),'https://dashboard.acceptance.optiply.com/api/agents/edge/shop-a/insights')
+        effect=client.effect('Frontend_agents_v1_insights_get')
         self.assertEqual(effect['origin'],APP_BASE_URLS['acceptance'])
-        self.assertEqual(effect['path'],'/api/webshop/edge/webshops')
+        self.assertEqual(effect['path'],'/api/agents/edge/{webshopUuid}/insights')
         self.assertEqual(effect['environment'],'acceptance')
 
     def test_mutation_cross_environment_and_bad_origins_fail_before_tokens(self):
@@ -112,7 +113,7 @@ class EnvironmentRoutingTests(unittest.TestCase):
         kwargs=client._request_kwargs(header_op,client._build_url(header_op,args),None,{})
         self.assertEqual(kwargs['headers']['X-Webshop-UUID'],'shop-a')
         no_app=self.client(app_bearer_token=None)
-        with self.assertRaises(OptiplyError): no_app.call('Frontend_webshop_v1_fetchAll_get')
+        with self.assertRaises(OptiplyError): no_app.call('Frontend_agents_v1_insights_get')
 
     def test_acceptance_redirects_upload_stream_and_wrong_path(self):
         client=self.client(); seen=[]

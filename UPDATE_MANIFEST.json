@@ -2,12 +2,12 @@
   "api_baseline": {
     "deployment_verification": "Pinned FE configuration and reviewed source contracts; no live-service or deployed-backend compatibility certification",
     "kind": "reviewed-whole-production-configuration",
-    "observed_at": "2026-09-18",
+    "observed_at": "2026-11-16",
     "repository": "Optiply/optiply-frontend-v2",
-    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
+    "revision": "7237259e1a83ed749bd4c4eca5773f75b186cc44"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "0.3.1 review candidate: production and acceptance selected by exact API base_url; paired FE configuration catalogs map API and app paths, including acceptance edge routes. Explicit matching M2M tenant endpoints and separate app tokens; no arbitrary destinations or credential fallback. Canonical 244 operation contracts (retired import service excluded 2026-11-16), tenant/write and no-redirect guards retained. Offline validation only; no live deployment, registry release or consumer rollout claim. See UPDATING.md.",
+  "compatibility": "0.3.1 review candidate: production and acceptance selected by exact API base_url; paired FE configuration catalogs map API and app paths, including acceptance edge routes. Explicit matching M2M tenant endpoints and separate app tokens; no arbitrary destinations or credential fallback. FE-exact: 242 operation contracts, exactly the method + URL pairs the FE production build 7237259e sends (22 configuration entries explicitly excluded, 2026-11-16), tenant/write and no-redirect guards retained. Offline validation only; no live deployment, registry release or consumer rollout claim. See UPDATING.md.",
   "consumer_acknowledgement_required": false,
   "customer_safe": false,
   "files": {
@@ -27,19 +27,19 @@
       "sha256": "0dec28b4613cd8a398c39b42272bb382e33aa659ba8f303cd9f02f59af1b966e"
     },
     "CLAUDE.md": {
-      "bytes": 4846,
+      "bytes": 5103,
       "executable": false,
-      "sha256": "fcf05ca510c148b47a16e6192b102340de2b873f7b49d8e54a059d77df0f977a"
+      "sha256": "58f8e6113bc5677d2decfd1fe07583defdf3fc908ef0e5514c931f0e5600f01d"
     },
     "IDENTIFIERS.md": {
-      "bytes": 17288,
+      "bytes": 17230,
       "executable": false,
-      "sha256": "3a35146a4e6839f2697bd99e8b2a969b25f7a946204ef1dde64b1585801a2f89"
+      "sha256": "179542a8f9d579495a9a2d6799ca687b945043b0a144ab1ca4cc6421703d305b"
     },
     "OPERATOR_SCOPE.md": {
-      "bytes": 3811,
+      "bytes": 4406,
       "executable": false,
-      "sha256": "c59f6b69854b42cb0b7b5f0fb58ee20a038b8a352b1c9ef7cf4d7bde90715e70"
+      "sha256": "c50ef1981a10922f02b6a773c0711a1f69c19d83ff888517d4ad87bb5300ad6d"
     },
     "ORDER_LINE_EDITING.md": {
       "bytes": 9545,
@@ -52,24 +52,24 @@
       "sha256": "92ada9c4c783e075f02e0150542913f567417b68750c9a04ff517d5295f7fafb"
     },
     "README.md": {
-      "bytes": 16394,
+      "bytes": 16546,
       "executable": false,
-      "sha256": "1c5b0ca4398dffd1583d499f7dd7d9f7c0cc719cf976aa3282743e1b898616a5"
+      "sha256": "e9a99b3a762aef8dd503ba5610734d1e1b0b502c3c350af2c30d8e83343c7084"
     },
     "UPDATING.md": {
-      "bytes": 22676,
+      "bytes": 27552,
       "executable": false,
-      "sha256": "190598f09d1f02117061044c0ecd29dd157a8c4f4f7db66fa85ca9ef0ffdaacc"
+      "sha256": "95d91e1624985998dc8d6916952c1b36630db28af89875453917280db27412af"
     },
     "api_swagger.json": {
-      "bytes": 810324,
+      "bytes": 784214,
       "executable": false,
-      "sha256": "fd08c2f6ff121c2ca1eae8c4b7a599551b500d3e4cbfff22eb5742099ebf48e4"
+      "sha256": "9f959881cb60b26a8edc737c23824aad7f8c3ebfdab84df785d0a75de167d35d"
     },
     "docs/HISTORY.md": {
-      "bytes": 12277,
+      "bytes": 14845,
       "executable": false,
-      "sha256": "58e06d039acf54711fb11e89de93c215d96d49edbf339b8db72b05302486d346"
+      "sha256": "1e4f5f6661b9c5e4d40ca275691928017049bf279f5e4cbc84b1507e140efd6a"
     },
     "optiply/__init__.py": {
       "bytes": 330,
@@ -77,9 +77,9 @@
       "sha256": "cd422dce57f8af4de75cf9574c30b538eb7621ca35228dbd51ebd01b7d126067"
     },
     "optiply/acceptance_surface.json": {
-      "bytes": 80008,
+      "bytes": 86493,
       "executable": false,
-      "sha256": "fc1a8d5ce60a0c12ac249f6a24de6a62fa332d44d61f55d5ec17cea64b50d588"
+      "sha256": "64308889b44fa09dfabc7354578ceab2c5bcbbce4a5dbc6a7bb351c45ddaf5ef"
     },
     "optiply/auth.py": {
       "bytes": 6451,
@@ -97,9 +97,9 @@
       "sha256": "09e969cc33168896e996e1392a5c10ed13bc685d8690db768791d92ce068d22a"
     },
     "optiply/external_surface.json": {
-      "bytes": 23142,
+      "bytes": 23105,
       "executable": false,
-      "sha256": "f1e8c686d214d1930b63d72f0d196883ccac27846c7974af2fbcd0b13e788455"
+      "sha256": "197fe8e5ae7c2e1a377cbbfbcb69184599beae2f4e3616da8ab4a86e768c6b7f"
     },
     "optiply/identifiers.py": {
       "bytes": 3276,
@@ -117,24 +117,24 @@
       "sha256": "5dac2b9395e1c8060393f014ad71193f45af24c292b5ccf4f1b3f491bd4f2924"
     },
     "optiply/params.py": {
-      "bytes": 73932,
+      "bytes": 73836,
       "executable": false,
-      "sha256": "449bd7df2ac60b09cea1afbb02507087de601658cdc58eb6e8b4cac7b709872f"
+      "sha256": "25914dc56f8023f030a3660810ee53d0035b6e684e5d1c6d567eb9c7d90c85ac"
     },
     "optiply/production_surface.json": {
-      "bytes": 75564,
+      "bytes": 84257,
       "executable": false,
-      "sha256": "7cd2228a528df127c48fbdf48f38fa1fb6786baaa44bd7d000ac832217d9c22e"
+      "sha256": "e094594255aefe78dcbc285b69186b93e50d2528ebb3f66740ed5530f4f71e97"
     },
     "optiply/production_surface.py": {
-      "bytes": 10429,
+      "bytes": 12408,
       "executable": false,
-      "sha256": "71cf73b112c5a3b25a9bd1d3f62e088ea799d3321c913b9c29fd7c7c4ffcb60d"
+      "sha256": "5a701b06498409bcaa17263c8913da1d370bb7728baf7fd9c922f4d5538eeff3"
     },
     "optiply/read_audit.py": {
-      "bytes": 17961,
+      "bytes": 17640,
       "executable": false,
-      "sha256": "87df52f73be72f34678979286107f01e862989aa31a25b7835ab27294fb6b72d"
+      "sha256": "15b59a419a7d1a4dde3392141583850a6ac97870f37cf81d5351f5f1605db9c6"
     },
     "optiply/spec.py": {
       "bytes": 24606,
@@ -147,9 +147,9 @@
       "sha256": "48c35708ee145856b8c9633e5aa338109d0fde93c7985bd1343c60a2f44b1437"
     },
     "sdk-maintenance.json": {
-      "bytes": 1076,
+      "bytes": 1161,
       "executable": false,
-      "sha256": "4744c76d3160ca4184860e876ddf6757a0dc8d2152f0a8597e5ff7383aebc888"
+      "sha256": "6b74c9eb10703d9226a6cd23e5f2b644ee72eba0dd0c682c3f2a05405adf856d"
     },
     "smoke_test.py": {
       "bytes": 6869,
@@ -167,9 +167,9 @@
       "sha256": "ffde7b1abba29a3d966ed3a837a978413c90b01918d8345ba08374e859910be8"
     },
     "tests/test_configured_additions.py": {
-      "bytes": 10859,
+      "bytes": 16963,
       "executable": false,
-      "sha256": "a9d82606858d35756c9beb7e78f2831d64b9adc3567b57f6de83eca1753f9c4c"
+      "sha256": "a625fd6ecfff702a48b66b8dac2281c58ec15d927428b12563568bb3a7d427cb"
     },
     "tests/test_delivery_status_docs.py": {
       "bytes": 695,
@@ -177,14 +177,14 @@
       "sha256": "e24ed7d9128e6f35eb80774210f697c09ecde77c6eeeb011ca448352eb0bc0a8"
     },
     "tests/test_environment_routing.py": {
-      "bytes": 8839,
+      "bytes": 8941,
       "executable": false,
-      "sha256": "44e5fb61a2a28f98cfb0ed25bfa81969d96127221253774eb60bc43570a225d3"
+      "sha256": "840f6a9ec1eca13c2add4d868876e5a5da671ccffb2b7db51f97d1e13f1c9895"
     },
     "tests/test_independent_review.py": {
-      "bytes": 9848,
+      "bytes": 10484,
       "executable": false,
-      "sha256": "308c0628ac6923697b5a134126aa0a5e2aca331775f94fbcef3370e33ff92cb2"
+      "sha256": "86f16937d42bb71ff76d0dad7b6fbe0b4ac693045726a0c27a0db05a97ed82a5"
     },
     "tests/test_mcp_errors_and_truncation.py": {
       "bytes": 9143,
@@ -192,9 +192,9 @@
       "sha256": "0797aa2bf39e45af662cda7c4287f766688c5a8c1fee44c80a7e247c30a6ee78"
     },
     "tests/test_operator_scope.py": {
-      "bytes": 5813,
+      "bytes": 7533,
       "executable": false,
-      "sha256": "b0bcfc3f69ec14dc8e62c81cac58543206a9e4f675424ba399145a9ad4d6918f"
+      "sha256": "17f88b93c8b39051902d5c52593d301d7eed6fb9fa8b84fb9638816c760a3090"
     },
     "tests/test_order_editor_session.py": {
       "bytes": 3856,
@@ -300,10 +300,6 @@
       "contract_sha256": "0ef6431493ebac6441d95be2cad5fe8c8144b3bc37ebc5163cd970ad0d57e3aa",
       "operation_id": "AccountWebshopService_delete"
     },
-    "https://api.optiply.com GET /api/account/v2/intercom/identity/{accountUuid}": {
-      "contract_sha256": "6cc8b36e214156801f4582647c62d650367b73c372daa8b44f32466e302eb347",
-      "operation_id": "IntercomService_getIdentity"
-    },
     "https://api.optiply.com GET /api/account/v2/settings/{uuid}": {
       "contract_sha256": "93022a68e79ca4b369a68c21489e00ecc7aaaf944c3d7c8304456b0b2be71551",
       "operation_id": "AccountSettingsService_find"
@@ -332,10 +328,6 @@
       "contract_sha256": "10fdcdb756cd83394598b88e8ea5abd6667845459ce0491410c1abc495c2d834",
       "operation_id": "BuyOrderConceptServiceV2_findBuyOrderConceptOverview"
     },
-    "https://api.optiply.com GET /api/buy-order/v2/{webshopUuid}/delivery/issues": {
-      "contract_sha256": "944a2cb76916cf336c51cf16917a767fc875f2b5a92f96abb6efd70b4ddbf4e6",
-      "operation_id": "DeliveryServiceV2_findIssues"
-    },
     "https://api.optiply.com GET /api/buy-order/v2/{webshopUuid}/delivery/overviews/summary": {
       "contract_sha256": "23ba0d9385ad9288b82c69fa82fa42c1c6b591cbfb17b9a08beccb3466ebe3ff",
       "operation_id": "DeliveryServiceV2_findDeliveriesOverviewSummary"
@@ -343,10 +335,6 @@
     "https://api.optiply.com GET /api/buy-order/v2/{webshopUuid}/delivery/{buyOrderUuid}/overview": {
       "contract_sha256": "71b1b8a824ed776c304350f7be52907b6898e1f975296e3f3351e05c0249f534",
       "operation_id": "DeliveryServiceV2_getOrderDeliveryDetails"
-    },
-    "https://api.optiply.com GET /api/buy-order/v2/{webshopUuid}/proposed/issues": {
-      "contract_sha256": "7a9dc633da3afbf7e953f08d0ac60a986122378c591134d601f434dd46d4ac58",
-      "operation_id": "ProposedBuyOrderServiceV2_findProposedOrdersIssues"
     },
     "https://api.optiply.com GET /api/buy-order/v2/{webshopUuid}/proposed/lines/overviews/summary": {
       "contract_sha256": "78fbd6dc127d4fe8b8b43ef44b20035809aa02727ce682253493346c13a814e1",
@@ -447,18 +435,6 @@
     "https://api.optiply.com GET /api/stock/v1/{webshopUuid}/webshop-product/{productUuid}/timeseries/stock-out": {
       "contract_sha256": "94904a06c10febfe0a451663eee5be0077751789d34dee230aa27c90a9fe1b74",
       "operation_id": "StockGraphService_GetProductStockOutGraph"
-    },
-    "https://api.optiply.com GET /api/supply/v1/supplier/products/links": {
-      "contract_sha256": "665c514623108965621b1ba3c2b08d6e35debdd1c767d91c3667cd08be3a7442",
-      "operation_id": "SupplierProductService_links"
-    },
-    "https://api.optiply.com GET /api/supply/v1/{webshopUUID}/suppliers/name": {
-      "contract_sha256": "315ab0f848fe000cc26835b21ec93c9021c8055dd4875bd7b9c68325d3dc3348",
-      "operation_id": "SupplierService_findNames"
-    },
-    "https://api.optiply.com GET /api/supply/v1/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected": {
-      "contract_sha256": "340cea16e6eb64d680daccffba64ac22161a5bd025c177a8665bcf8d1500da97",
-      "operation_id": "SupplierService_disconnectedWebshopProducts"
     },
     "https://api.optiply.com GET /api/supply/v2/{webshopUuid}/supplier-product/{uuid}": {
       "contract_sha256": "dd984a67264b826915c29248ff03f02b56c881429680b6e36e47bad6f84bec91",
@@ -568,17 +544,9 @@
       "contract_sha256": "fb143bb9eb514ae0d5f1e25ce57b461e5e9019c2f0b0811b3afc83c115ae8d6e",
       "operation_id": "AccountService_findOneByEmail"
     },
-    "https://api.optiply.com POST /api/account/v2/hubspot/identification-token": {
-      "contract_sha256": "edd38ab81ac237f81ea955c4a8f74bfea1396a62e33813139320210edf4d8095",
-      "operation_id": "Frontend_account_v2_getHubspotIdToken_post"
-    },
     "https://api.optiply.com POST /api/account/v2/hubspot/visitor-token": {
       "contract_sha256": "8919fcbc5339cdb348bf86a95aaa270b74c02aa9296208bf989eb2fb6a1cf7ce",
       "operation_id": "HubspotService_GenerateVisitorToken"
-    },
-    "https://api.optiply.com POST /api/account/v2/{accountUuid}/intercom/messenger/token": {
-      "contract_sha256": "b1879ca3e33434247f2bc65dd6d6666313cf69136e7869551278c9cf8afd36aa",
-      "operation_id": "IntercomService_generateToken"
     },
     "https://api.optiply.com POST /api/account/v2/{webshopUuid}/account/{uuid}/roles/assign": {
       "contract_sha256": "1d5d0ea18a1077988b5ad174d0609d0e4bd7253c256c875358c2efb9f15486fb",
@@ -744,10 +712,6 @@
       "contract_sha256": "edda78bb0f432a3ec9e783d4c0960d2f5de49ce4aa83b38cba45ebd2d41dbdf4",
       "operation_id": "EmbeddableService_generateSecurityContext"
     },
-    "https://api.optiply.com POST /api/product-import/v1/{webshopUuid}/import/{uuid}/errors": {
-      "contract_sha256": "1b63d037f86fe00ba5dfb72b8a4d4c0d89a47c997c2b3fce0e89423350644bf5",
-      "operation_id": "WebshopProductImportService_fetchErrorLines"
-    },
     "https://api.optiply.com POST /api/products/v3/{webshopUuid}/product/{uuid}/available/predecessors": {
       "contract_sha256": "277690a39a9ae6580720625b45e16f3266ef9aae2fecbdb261160a6dbcece41e",
       "operation_id": "WebshopProductService_findProductAvailablePredecessors"
@@ -816,10 +780,6 @@
       "contract_sha256": "723a03e7bccd3e40462c0daf84e5a44fe4324af0235ff3a536b3587c6fdb0d3c",
       "operation_id": "WebshopSimulatorService_BootstrapSimulator"
     },
-    "https://api.optiply.com POST /api/supply-import/v1/{webshopUuid}/import/{uuid}/errors": {
-      "contract_sha256": "ab3e33963310dc221a47cd46632a54488e6c8b8ff33fdf28531fae1def2f90c6",
-      "operation_id": "SupplyImportService_fetchErrorLines"
-    },
     "https://api.optiply.com POST /api/supply/v1/supplier/product": {
       "contract_sha256": "a176d2407ba8ff1b4698f1fa6378af3b0c1a81ad3cbf3054a1f58bf46e361289",
       "operation_id": "SupplierProductService_create"
@@ -827,10 +787,6 @@
     "https://api.optiply.com POST /api/supply/v1/supplier/products": {
       "contract_sha256": "9c1a52afe819bb02fcbf423fbddfc7463a8ee873146ba2c97f2da1f98d6483c6",
       "operation_id": "SupplierProductService_multipleUpdate"
-    },
-    "https://api.optiply.com POST /api/supply/v1/{webshopUuid}/supplier": {
-      "contract_sha256": "f523f6c792fba3a9a75eb08178c46a47815f310114dffaf84a5cf75b45b00b8c",
-      "operation_id": "Frontend_supplyGRPC_v1_createSupplier_post"
     },
     "https://api.optiply.com POST /api/supply/v2/{webshopUuid}/product/{webshopProductUuid}/supplier-products/links": {
       "contract_sha256": "9c5cee6b8102a398caf71aa538aed42639b014f3d44de5ee1678219b36eff031",
@@ -908,6 +864,14 @@
       "contract_sha256": "9db957de11a776876683de2d043b12b769b630fecf76587608eb9da606f4d643",
       "operation_id": "SupplierService_associateAccounts"
     },
+    "https://app.optiply.com DELETE /api/agents/v1/{webshopUuid}/feedback/{runId}": {
+      "contract_sha256": "f972c99a5a4311483a938c53db34a554e3b068924dbdb2be702432712ebc82ed",
+      "operation_id": "Frontend_agents_v1_feedbackRun_delete"
+    },
+    "https://app.optiply.com DELETE /api/agents/v1/{webshopUuid}/insights/mutes/{muteId}": {
+      "contract_sha256": "5d1bf1c91743cd98744e52f60c4ed5f290b484771334027422be7e206b3f7a91",
+      "operation_id": "Frontend_agents_v1_insightMuteDelete_delete"
+    },
     "https://app.optiply.com DELETE /api/agents/v1/{webshopUuid}/jobs/{jobId}": {
       "contract_sha256": "232d0fc57527a973ab4e12af897ef63784a1e5be8e6024cc2107693bbd5505e0",
       "operation_id": "Frontend_agents_v1_job_delete"
@@ -935,6 +899,26 @@
     "https://app.optiply.com GET /api/agents/v1/{webshopUuid}/conversations/{threadId}": {
       "contract_sha256": "f1477e90b7b16654d1b5aea63df413202f63d0fd12b422b17b43b48ab6acb02c",
       "operation_id": "Frontend_agents_v1_conversation_get"
+    },
+    "https://app.optiply.com GET /api/agents/v1/{webshopUuid}/insights": {
+      "contract_sha256": "1437638f52eb76edba088ad02e1ec80b231e4716216d4961c2d68a467c8a92a4",
+      "operation_id": "Frontend_agents_v1_insights_get"
+    },
+    "https://app.optiply.com GET /api/agents/v1/{webshopUuid}/insights/handled": {
+      "contract_sha256": "d1ac38e4d4534e5bf88045579f95fe0301fa09ec5cecf01819e45e95bef72fdb",
+      "operation_id": "Frontend_agents_v1_insightsHandled_get"
+    },
+    "https://app.optiply.com GET /api/agents/v1/{webshopUuid}/insights/mutes": {
+      "contract_sha256": "22bb148a104c499f9c542e571621a6093a0c88e8aa291e61916e65b9f2507f36",
+      "operation_id": "Frontend_agents_v1_insightMutes_get"
+    },
+    "https://app.optiply.com GET /api/agents/v1/{webshopUuid}/insights/{insightId}": {
+      "contract_sha256": "175d26c42db7625fba40ad645b42109593013c95770fbe087135bfb0ce69591c",
+      "operation_id": "Frontend_agents_v1_insight_get"
+    },
+    "https://app.optiply.com GET /api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/rows": {
+      "contract_sha256": "f9951f657070a42474ee691e609a2bc6726dab90e18890abe703ca1db9a38882",
+      "operation_id": "Frontend_agents_v1_insightSubCardRows_get"
     },
     "https://app.optiply.com GET /api/agents/v1/{webshopUuid}/jobs": {
       "contract_sha256": "9a6efa7e35debd6dc481640489f959a11fb2d140d572727eb5b0e418451ca6e9",
@@ -1000,29 +984,17 @@
       "contract_sha256": "6bc215abf242d33c0e3fb360497444ffe504b3be3c33f94afb6127be60241066",
       "operation_id": "Frontend_integrations_v1_retrieveImportsJobs_get"
     },
+    "https://app.optiply.com GET /api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/status": {
+      "contract_sha256": "ade0f3c76cb63daf3d358cc0507c1bcc2c1f6077cf1ab4a7c98b6fab19f70fa0",
+      "operation_id": "Frontend_integrations_v1_retrieveJobStatus_get"
+    },
     "https://app.optiply.com GET /api/legacy/webshops/{id}/dashboardcache": {
       "contract_sha256": "51da9aa6b5e52028870baf5d97e85e70c82083a8a724622f9a94bfa503031096",
       "operation_id": "Frontend_webshopLegacy_v1_dashboardCache_get"
     },
-    "https://app.optiply.com GET /api/legacy/webshops/{id}/servicelevelparameters": {
-      "contract_sha256": "376143b2e6216cf14059d0f552923a90d8e088b50231ee9bb2418289e4cdc5d9",
-      "operation_id": "Frontend_webshopLegacy_v1_parameters_get"
-    },
     "https://app.optiply.com GET /api/legacy/webshops/{webshopUUID}/emailtemplates": {
       "contract_sha256": "d6b902955070d1bccbca85538f71fea5847b3cc585e4d96d7a670ef1896668fb",
       "operation_id": "Frontend_webshopLegacy_v1_fetchEmailTemplates_get"
-    },
-    "https://app.optiply.com GET /api/legacy/webshops/{webshopUUID}/integrations/existingintegrations": {
-      "contract_sha256": "74d6f8410a213387baa82a25cc176529eb62fc54478ca653b4053ab2ed1e192a",
-      "operation_id": "Frontend_optiplyIntegrations_v1_retrieveLinkedSources_get"
-    },
-    "https://app.optiply.com GET /api/legacy/webshops/{webshopUUID}/integrations/integrationjobs": {
-      "contract_sha256": "759cf4eb67466da14e8806a799a08f437ccf2de900cf1e33573d25a4ce61a327",
-      "operation_id": "Frontend_optiplyIntegrations_v1_retrieveJobs_get"
-    },
-    "https://app.optiply.com GET /api/legacy/webshops/{webshopUUID}/integrations/supportedsources": {
-      "contract_sha256": "8d3551ca8f69c45399cd293ba5d333a0ebc396400c2e93004be7fc81b981cacf",
-      "operation_id": "Frontend_optiplyIntegrations_v1_retrieveSupportedSources_get"
     },
     "https://app.optiply.com GET /api/waymatch/v1/{webshopUuid}/api/v1/buy-order": {
       "contract_sha256": "d894006ac15a9f67eff06ccef245c145577078c373a0affcf8da29230fa47d43",
@@ -1064,14 +1036,6 @@
       "contract_sha256": "96f207f3dad9f230201c0eea589da3c2ae34ff2d1b7851635fd25443743f535d",
       "operation_id": "Frontend_invoiceMatching_v1_suppliers_get"
     },
-    "https://app.optiply.com GET /api/webshop/v1/webshop/{id}": {
-      "contract_sha256": "9e80c5dfd51ccbc7606f3cbc5a3ca8487b4e216f3520bcad6ea173b547694ad2",
-      "operation_id": "Frontend_webshop_v1_fetchOne_get"
-    },
-    "https://app.optiply.com GET /api/webshop/v1/webshops": {
-      "contract_sha256": "9d2ee787db41b31182a451f2e815b0e91d9929105efd584130e2e80abeed5ae0",
-      "operation_id": "Frontend_webshop_v1_fetchAll_get"
-    },
     "https://app.optiply.com PATCH /api/agents/v1/{webshopUuid}/jobs/{jobId}": {
       "contract_sha256": "d800a61f2894e298912d27c85a1847bccd6dc6e1aa8bf22aaf3a63e422987dce",
       "operation_id": "Frontend_agents_v1_job_patch"
@@ -1112,6 +1076,38 @@
       "contract_sha256": "340151749b0613ba0261b4ffbbdf2889573063f710c568c215f7e3150535400f",
       "operation_id": "Frontend_agents_v1_feedback_post"
     },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/act": {
+      "contract_sha256": "ccab76c96422fe3b5a707ee2f2e879819211e4cb13da4b0e950aa55c77366804",
+      "operation_id": "Frontend_agents_v1_insightAct_post"
+    },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/complete": {
+      "contract_sha256": "56758e88eb737d6288b7283690bc449fe694df1b769aa1a1916934e26dfe4671",
+      "operation_id": "Frontend_agents_v1_insightComplete_post"
+    },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/dismiss": {
+      "contract_sha256": "c2e8751f89ad652adf4cb03506e68623f88577721fc6c7d66906f6bbfd1b87d9",
+      "operation_id": "Frontend_agents_v1_insightDismiss_post"
+    },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/mute": {
+      "contract_sha256": "1afa7cf96bcbc98be98cde89ed78e7091375dd94747e0f18cdd8711d05d9d14b",
+      "operation_id": "Frontend_agents_v1_insightMute_post"
+    },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/restore": {
+      "contract_sha256": "e24ae1cf55913237aed02ecf2e91b1548c33032209853b99e68a29f97bc547ff",
+      "operation_id": "Frontend_agents_v1_insightRestore_post"
+    },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/complete": {
+      "contract_sha256": "d81b269f182b1757615e098a922cc51f0df806008910dcb9548224aa83bd4393",
+      "operation_id": "Frontend_agents_v1_insightSubCardComplete_post"
+    },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/dismiss": {
+      "contract_sha256": "a594b014ff7f412fd6a988b036e2d0628f9efde496c9c35cee5c913041bbc6c3",
+      "operation_id": "Frontend_agents_v1_insightSubCardDismiss_post"
+    },
+    "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/restore": {
+      "contract_sha256": "e551f19a8af24f87b00424b523f4aca600d178f7a747b0eeeea2c471df920b61",
+      "operation_id": "Frontend_agents_v1_insightSubCardRestore_post"
+    },
     "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/plans/{planId}/steps": {
       "contract_sha256": "9440f8c12b1e12740c086e5eb50dd7e0ae2360b41a34f6ca2d8a7fad2d179c60",
       "operation_id": "Frontend_agents_v1_addStep_post"
@@ -1151,10 +1147,6 @@
     "https://app.optiply.com POST /api/legacy/webshops/{webshopUUID}/emailtemplates": {
       "contract_sha256": "de16908caa31fd748e479ea368750976a095c657894ac3d87f4c24d273f011c9",
       "operation_id": "Frontend_webshopLegacy_v1_saveEmailTemplates_post"
-    },
-    "https://app.optiply.com POST /api/legacy/webshops/{webshopUUID}/integrations/create/{coupling}": {
-      "contract_sha256": "77a1f95de87bf7790a2fc6ca7dc6fd86a565b8417cf24f4410f161c37890078a",
-      "operation_id": "Frontend_optiplyIntegrations_v1_createLinkedSource_post"
     },
     "https://app.optiply.com POST /api/product/v3/{webshopUuid}/export/products": {
       "contract_sha256": "d90be30e49f70e72e5a963ddafe961a9603ec70fc04723931f48accadb47272c",
@@ -1238,10 +1230,10 @@
     }
   },
   "owner": "Atlas",
-  "raw_rest_operation_count": 244,
+  "raw_rest_operation_count": 242,
   "rollback_revision": "d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2",
   "sdk_version": "0.3.1",
-  "source_tree_sha256": "3cea4692a4bf945fd5bb9cd9aa655dbf85a18d0f5e5cbdbf9717ae1f12437e2c",
-  "spec_sha256": "b0082cb10261298eeddf38658c18a4b0137dd261d0fbe5218c1cb463803f2db2",
-  "unique_operation_count": 244
+  "source_tree_sha256": "88ffb0e1fd4dedd485b22eb34852d08df3032130f85b0b34dec757702d89d3d2",
+  "spec_sha256": "ce836497252775a8fbe575e857a83ffc977fcee1ff22822e03e274fad9bf0547",
+  "unique_operation_count": 242
 }

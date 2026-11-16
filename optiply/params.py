@@ -1154,9 +1154,6 @@ LIVE_READ_VERDICTS: dict[str, dict[str, str]] = {
         "verdict": "live-confirmed", "detail": "200, called with a real buy_order_uuid."},
     "ComposedAssemblyOrderService_findUndeliveredAssemblyOrderLines": {
         "verdict": "live-confirmed", "detail": "200, same buy_order_uuid."},
-    "DeliveryServiceV2_findIssues": {
-        "verdict": "live-broken",
-        "detail": "Historical gRPC UNIMPLEMENTED (HTTP 501); no current retest. See explicit operator dispatch override."},
 }
 
 LIVE_VERIFICATION_META = {
@@ -1193,9 +1190,10 @@ def side_effects(operation_id: str) -> str | None:
     return INFRASTRUCTURE_EFFECTS.get(operation_id)
 
 
-OPERATOR_DISPATCH_OVERRIDES = {
-    "DeliveryServiceV2_findIssues": "Owner explicitly requested inclusion. Historical 501 is advisory; current runtime has not been retested."
-}
+# Owner-directed dispatch of an operation whose live verdict is broken. Empty
+# since 2026-11-16: the one entry (the delivery-issues read) left the surface
+# because the FE production build does not call it (OPERATOR_SCOPE.md).
+OPERATOR_DISPATCH_OVERRIDES: dict[str, str] = {}
 
 
 def verification(operation_id: str) -> str:

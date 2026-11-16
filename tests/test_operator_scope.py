@@ -1,57 +1,67 @@
-"""Owner scope corrections: exact hosts, explicit exclusion, no live claims."""
+"""Owner scope: FE-exact surface, explicit exclusions, exact hosts, no live claims."""
 import copy,json,unittest
+from unittest.mock import patch
 import httpx
 from optiply import OptiplyClient,OptiplyError
 from optiply.client import KnownBroken
 from optiply import params
-from optiply.production_surface import compare,path_items,restrict_spec
+from optiply.production_surface import EXCLUDED_RESOURCES,compare,operations,path_items,restrict_spec
+from optiply.spec import Spec
+
+# Configured entries the FE production build at 7237259e never calls (owner
+# decision 2026-11-16, FE-exact). Legacy auth and the retired import service are
+# excluded for their own reasons and covered elsewhere.
+NOT_SENT_BY_FE=('account.v2.fetchIntercomData','account.v2.generateIntercomToken','account.v2.getHubspotIdToken',
+                'agents.v1.insightSnooze','agents.v1.insightSubCardSnooze','deliveriesGRPC.v2.findAllIssues',
+                'productImport.v1.fetchErrorLines','proposedBuyOrdersGRPC.v2.findAllIssues',
+                'supplyGRPC.v1.createSupplier','supplyGRPC.v1.disconnectedWebshopProducts',
+                'supplyGRPC.v1.fetchSuppliers','supplyGRPC.v1.links','supplyImport.v1.fetchErrorLines',
+                'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.parameters')
 
 class OperatorScopeTests(unittest.TestCase):
     def client(self, handler):
-        c=OptiplyClient(bearer_token='fixture-api',app_bearer_token='fixture-app',default_webshop_uuid='fixture-uuid')
+        c=OptiplyClient(bearer_token='fixture-api',app_bearer_token='fixture-app',default_webshop_uuid='fixture-uuid',user_uuid='fixture-user')
         c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(handler)); self.addCleanup(c.close)
         return c
 
-    def test_both_webshop_collection_origins_are_independently_callable(self):
-        seen=[]
-        def handle(request):
-            seen.append(request)
-            return httpx.Response(200,json={'webshops':[]})
-        c=self.client(handle)
-        c.call_resource('webshop.v1.fetchAll',method='GET')
-        c.call('WebshopService_findAll')
-        self.assertEqual([r.url.host for r in seen],['app.optiply.com','api.optiply.com'])
-        self.assertEqual([r.url.path for r in seen],['/api/webshop/v1/webshops']*2)
-        self.assertEqual([r.headers['authorization'] for r in seen],['Bearer fixture-app','Bearer fixture-api'])
-        self.assertEqual(len({c.spec.operations[x].operation_id for x in ('WebshopService_findAll','Frontend_webshop_v1_fetchAll_get')}),2)
+    def test_entries_the_fe_does_not_send_are_excluded_and_never_sent(self):
+        c=self.client(lambda r:self.fail('an excluded resource must not send'))
+        self.assertEqual(set(NOT_SENT_BY_FE)-set(EXCLUDED_RESOURCES),set())
+        for resource in NOT_SENT_BY_FE:
+            with self.subTest(resource=resource):
+                self.assertTrue(c.spec.resource(resource)['excluded'])
+                self.assertFalse(c.spec.resource(resource)['operations'])
+                with self.assertRaises(OptiplyError): c.call_resource(resource,dry_run=True)
+        # The API-host collection GET the FE does send stays; only the app-host twin left.
+        self.assertEqual({op.origin for op in c.spec if op.path=='/api/webshop/v1/webshops'},{'https://api.optiply.com'})
+        self.assertFalse([p for p in c.spec.document['paths'] if p.endswith('/delivery/issues') or p.endswith('/proposed/issues')])
 
-    def test_webshop_single_requires_explicit_numeric_id_not_bound_uuid(self):
-        seen=[]; c=self.client(lambda r:(seen.append(r) or httpx.Response(200,json={'id':42})))
-        with self.assertRaises(OptiplyError): c.call_resource('webshop.v1.fetchOne')
-        c.call_resource('webshop.v1.fetchOne',path_params={'id':42})
-        self.assertEqual(str(seen[0].url),'https://app.optiply.com/api/webshop/v1/webshop/42')
-        self.assertEqual(c.spec.operations['Frontend_webshop_v1_fetchOne_get'].params[0].type,'integer')
+    def test_numeric_id_must_be_explicit_not_the_bound_uuid(self):
+        # Moved from the removed app-host webshop single lookup to the HotGlue
+        # linked-sources read, whose webshopID is also a numeric id.
+        seen=[]; c=self.client(lambda r:(seen.append(r) or httpx.Response(200,json={})))
+        with self.assertRaises(OptiplyError): c.call_resource('integrations.v1.retrieveLinkedSources',path_params={'flowID':'fixture'})
+        c.call_resource('integrations.v1.retrieveLinkedSources',path_params={'flowID':'fixture','webshopID':42})
+        self.assertEqual(seen[0].url.path,'/api/hotglue/v1/hotglue/fixture-uuid/sources/fixture/42/linkedSources')
+        op=c.spec.get('Frontend_integrations_v1_retrieveLinkedSources_get')
+        self.assertEqual(next(p for p in op.params if p.name=='webshopID').type,'integer')
 
-    def test_hubspot_contract_and_sensitive_result(self):
-        def handle(request):
-            self.assertEqual(str(request.url),'https://api.optiply.com/api/account/v2/hubspot/identification-token')
-            self.assertEqual(request.method,'POST')
-            self.assertEqual(json.loads(request.content),{'email':'fixture@example.invalid','firstName':'Fixture'})
-            self.assertEqual(request.headers['authorization'],'Bearer fixture-api')
-            return httpx.Response(200,json={'token':'fixture-result-token'})
-        c=self.client(handle)
-        result=c.call_resource('account.v2.getHubspotIdToken',method='POST',body={'email':'fixture@example.invalid','firstName':'Fixture'})
-        self.assertEqual(result.data['token'],'fixture-result-token')
-        self.assertNotIn('fixture-result-token',str(result.to_dict()))
-
-    def test_delivery_is_dispatched_without_erasing_historical_failure(self):
+    def test_operator_dispatch_override_sends_despite_live_broken_verdict(self):
+        # Moved from the removed delivery-issues read: the override mechanism stays
+        # even though no operation uses it now.
+        op='SupplierService_findSupplierIssues'
         seen=[]; c=self.client(lambda r:(seen.append(r) or httpx.Response(501,json={'message':'fixture unimplemented'})))
-        with self.assertRaises(OptiplyError) as caught: c.call('DeliveryServiceV2_findIssues')
-        self.assertNotIsInstance(caught.exception,KnownBroken)
+        broken={'verdict':'live-broken','detail':'fixture historical 501'}
+        with patch.dict(params.LIVE_READ_VERDICTS,{op:broken}):
+            with self.assertRaises(KnownBroken): c.call(op)
+            self.assertEqual(seen,[])
+            with patch.dict(params.OPERATOR_DISPATCH_OVERRIDES,{op:'fixture owner override'}):
+                with self.assertRaises(OptiplyError) as caught: c.call(op)
+                self.assertNotIsInstance(caught.exception,KnownBroken)
+                self.assertEqual(params.verification(op),'operator-enabled')
         self.assertEqual(len(seen),1)
         self.assertEqual(seen[0].method,'GET')
-        self.assertEqual(params.verification('DeliveryServiceV2_findIssues'),'operator-enabled')
-        self.assertEqual(params.LIVE_READ_VERDICTS['DeliveryServiceV2_findIssues']['verdict'],'live-broken')
+        self.assertEqual(params.OPERATOR_DISPATCH_OVERRIDES,{})
 
     def test_auth_exclusion_is_explicit_and_cannot_reenter_the_ceiling(self):
         c=self.client(lambda r:self.fail('legacy auth must not send'))
@@ -59,31 +69,40 @@ class OperatorScopeTests(unittest.TestCase):
         self.assertIsNone(c.spec.get('Frontend_auth_v2_token_get'))
         with self.assertRaises(OptiplyError): c.call_resource('auth.v2.token',dry_run=True)
         rows=list(c.spec.configured_resources.values()); report=compare(rows,c.spec.document)
-        self.assertEqual(report['raw_configured_entry_count'],251)
-        # 251 minus legacy auth and the five retired import-service entries.
-        self.assertEqual(report['configured_entry_count'],245)
+        self.assertEqual(report['raw_configured_entry_count'],265)  # FE 7237259e; 251 at the earlier a8ed3114 pin
+        # 265 minus 22 exclusions: legacy auth, five retired import-service entries,
+        # and 16 entries the FE production build does not call (FE-exact).
+        self.assertEqual(report['configured_entry_count'],243)
+        self.assertEqual(report['operation_count'],242)
         self.assertTrue(report['matches_configured_urls'])
         bad=copy.deepcopy(c.spec.document)
         bad['paths']['/api/auth/oauth/token']={'get':{'operationId':'ExcludedAuth','x-optiply-origin':'https://app.optiply.com'}}
         self.assertFalse(compare(rows,bad)['conforms_to_url_ceiling'])
-
-    def test_deleting_app_variant_fails_even_when_api_get_remains(self):
-        c=self.client(lambda r:self.fail('no send')); bad=copy.deepcopy(c.spec.document)
-        del bad['paths']['/api/webshop/v1/webshops']['x-optiply-origins']
-        report=compare(list(c.spec.configured_resources.values()),bad)
-        self.assertFalse(report['matches_configured_urls'])
-        self.assertEqual([x['resource'] for x in report['missing_configured_urls']],['webshop.v1.fetchAll'])
         bad=copy.deepcopy(c.spec.document)
-        variant=bad['paths']['/api/webshop/v1/webshops']['x-optiply-origins']['https://app.optiply.com']['get']
-        variant['x-optiply-origin']='https://untrusted.invalid'
-        with self.assertRaises(ValueError): list(path_items(bad))
-        for resource in ('webshop.v1.fetchAll','webshopGRPC.v1.findAll'):
-            row=c.spec.configured_resources[resource]
-            limited=restrict_spec([row],c.spec.document)
+        bad['paths']['/api/webshop/v1/webshop/{id}']={'get':{'operationId':'ExcludedLookup','x-optiply-origin':'https://app.optiply.com'}}
+        self.assertFalse(compare(rows,bad)['conforms_to_url_ceiling'])
+
+    def test_same_path_origin_variants_stay_distinct(self):
+        # No reviewed operation uses x-optiply-origins since the app-host webshop
+        # collection GET left (FE-exact); keep the mechanism covered with a
+        # synthetic app-host twin of the API collection GET.
+        c=self.client(lambda r:self.fail('no send'))
+        doc=copy.deepcopy(c.spec.document)
+        api=doc['paths']['/api/webshop/v1/webshops']['get']
+        twin={**copy.deepcopy(api),'operationId':'Fixture_appWebshops_get','x-optiply-origin':'https://app.optiply.com',
+              'x-fe-resources':['fixture.v1.appWebshops']}
+        doc['paths']['/api/webshop/v1/webshops']['x-optiply-origins']={'https://app.optiply.com':{'get':twin}}
+        spec=Spec(doc)
+        self.assertEqual({spec.get(x).origin for x in ('WebshopService_findAll','Fixture_appWebshops_get')},
+                         {'https://api.optiply.com','https://app.optiply.com'})
+        rows=[{'resource':'fixture.v1.appWebshops','url':'https://app.optiply.com/api/webshop/v1/webshops'},
+              {'resource':'webshopGRPC.v1.findAll','url':'https://api.optiply.com/api/webshop/v1/webshops'}]
+        for row in rows:
+            limited=restrict_spec([row],doc)
             self.assertTrue(compare([row],limited)['matches_configured_urls'])
-            wanted_origin=row['url'].split('/api/')[0]
-            self.assertEqual({item['origin'] for item in compare([row],limited).get('outside_url_ceiling',[])},set())
-            from optiply.production_surface import operations
-            self.assertEqual({item['origin'] for item in operations(limited)},{wanted_origin})
+            self.assertEqual({item['origin'] for item in operations(limited)},{row['url'].split('/api/')[0]})
+        bad=copy.deepcopy(doc)
+        bad['paths']['/api/webshop/v1/webshops']['x-optiply-origins']['https://app.optiply.com']['get']['x-optiply-origin']='https://untrusted.invalid'
+        with self.assertRaises(ValueError): list(path_items(bad))
 
 if __name__=='__main__': unittest.main()

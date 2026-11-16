@@ -148,7 +148,6 @@ These routes name the parameter in a way that does not match what it wants:
 | `DeliveryServiceV2_findDeliveredBuyOrderLines` | POST | `webshop_uuid`, `buy_order_uuid` |
 | `DeliveryServiceV2_findDeliveriesOverviewSummary` | GET | `webshop_uuid` |
 | `DeliveryServiceV2_findDeliveryOverviews` | POST | `webshop_uuid` |
-| `DeliveryServiceV2_findIssues` | GET | `webshop_uuid` |
 | `DeliveryServiceV2_findProductDeliveryOverviews` | POST | `webshop_uuid`, `webshop_product_uuid` |
 | `DeliveryServiceV2_findUndeliveredBuyOrderLines` | POST | `webshop_uuid`, `buy_order_uuid` |
 | `DeliveryServiceV2_getOrderDeliveryDetails` | GET | `webshop_uuid`, `buy_order_uuid` |
