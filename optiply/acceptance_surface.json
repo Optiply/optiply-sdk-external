@@ -1614,7 +1614,10 @@
     "supplyImport.v1.fetchErrorLines": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
     "webshop.v1.fetchAll": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
     "webshop.v1.fetchOne": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
-    "webshopLegacy.v1.parameters": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)"
+    "webshopLegacy.v1.fetchEmailTemplates": "Not sent by the FE production build at 7237259e: only the v1 email-templates service references it and nothing imports that service (templates moved to emails.v1); owner decision 2026-11-16 (FE-exact)",
+    "webshopLegacy.v1.parameters": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "webshopLegacy.v1.saveEmailTemplates": "Not sent by the FE production build at 7237259e: only the v1 email-templates service references it and nothing imports that service (templates moved to emails.v1); owner decision 2026-11-16 (FE-exact)",
+    "webshopLegacy.v1.updateEmailTemplates": "Not sent by the FE production build at 7237259e: only the v1 email-templates service references it and nothing imports that service (templates moved to emails.v1); owner decision 2026-11-16 (FE-exact)"
   },
   "source": {
     "blob_sha": "1941dc4e175e877ecdabce13bb2ee984b51c317d",

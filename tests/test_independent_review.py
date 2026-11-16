@@ -140,7 +140,9 @@ class IndependentReviewRegression(unittest.TestCase):
                           'productImport.v1.fetchErrorLines','proposedBuyOrdersGRPC.v2.findAllIssues',
                           'supplyGRPC.v1.createSupplier','supplyGRPC.v1.disconnectedWebshopProducts',
                           'supplyGRPC.v1.fetchSuppliers','supplyGRPC.v1.links','supplyImport.v1.fetchErrorLines',
-                          'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.parameters'])
+                          'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.fetchEmailTemplates',
+                          'webshopLegacy.v1.parameters','webshopLegacy.v1.saveEmailTemplates',
+                          'webshopLegacy.v1.updateEmailTemplates'])
         self.assertEqual(report['known_runtime_blockers'],[])
         self.assertFalse(report['publication_authorized'])
 

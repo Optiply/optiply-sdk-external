@@ -2,6 +2,24 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Legacy v1 email templates excluded (2026-11-16, later the same day)
+
+Owner decision: an endpoint wired only in FE code that nothing imports is not
+sent by the build. The build's v1 email-templates service is imported by no
+module but its own spec (templates moved to `emails.v1`), so its three entries
+became scope exclusions and their operations left the SDK:
+
+| Method | Host | Path | FE resource |
+|---|---|---|---|
+| GET | app | `/api/legacy/webshops/{webshopUUID}/emailtemplates` | `webshopLegacy.v1.fetchEmailTemplates` |
+| POST | app | `/api/legacy/webshops/{webshopUUID}/emailtemplates` | `webshopLegacy.v1.saveEmailTemplates` |
+| PATCH | app | `/api/legacy/webshops/{webshopUUID}/emailtemplates/{emailTemplateId}` | `webshopLegacy.v1.updateEmailTemplates` |
+
+Counts: 265 entries (247 templates) in source accounting; 25 exclusions; the
+effective target is 240 entries / 223 templates; 239 operations (242 before).
+All three were app-host operations, which API-credential consumers could not
+call. Use the `emails.v1` template operations instead.
+
 ## FE-exact surface, re-pinned to the production build (2026-11-16)
 
 Owner decision: the external SDK now exposes exactly the HTTP method + URL pairs

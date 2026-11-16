@@ -1728,9 +1728,27 @@
       "provenance": "OPERATOR_SCOPE.md"
     },
     {
+      "resource": "webshopLegacy.v1.fetchEmailTemplates",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates",
+      "reason": "Not sent by the FE production build at 7237259e: only the v1 email-templates service references it and nothing imports that service (templates moved to emails.v1); owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
       "resource": "webshopLegacy.v1.parameters",
       "url": "https://app.optiply.com/api/legacy/webshops/{id}/servicelevelparameters",
       "reason": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "webshopLegacy.v1.saveEmailTemplates",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates",
+      "reason": "Not sent by the FE production build at 7237259e: only the v1 email-templates service references it and nothing imports that service (templates moved to emails.v1); owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "webshopLegacy.v1.updateEmailTemplates",
+      "url": "https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates/{emailTemplateId}",
+      "reason": "Not sent by the FE production build at 7237259e: only the v1 email-templates service references it and nothing imports that service (templates moved to emails.v1); owner decision 2026-11-16 (FE-exact)",
       "provenance": "OPERATOR_SCOPE.md"
     }
   ]
