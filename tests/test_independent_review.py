@@ -68,19 +68,19 @@ class IndependentReviewRegression(unittest.TestCase):
         c=self.client(); seen=[]
         c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(lambda r:(seen.append(r) or httpx.Response(200,json={}))))
         pdf={'invoice_pdf':('fixture.pdf',b'fixture','application/pdf')}
-        for action in ('match','matchAsync','auditDiscrepancies','parseInvoice','parseInvoiceHeader'):
+        for action in ('matchAsync','auditDiscrepancies','parseInvoiceHeader'):
             op='Frontend_invoiceMatching_v1_'+action+'_post'
             with self.subTest(action=action),self.assertRaises(OptiplyError): c.call(op,body={})
-        with self.assertRaises(OptiplyError): c.call('Frontend_invoiceMatching_v1_match_post',body={},files=pdf)
+        with self.assertRaises(OptiplyError): c.call('Frontend_invoiceMatching_v1_matchAsync_post',body={},files=pdf)
         body={'webshop_uuid':'shop-a','bo_ids':'fixture-bo','mode':'two_way'}
         with self.assertRaises(TenantMismatch):
-            c.call('Frontend_invoiceMatching_v1_match_post',body={'bo_ids':'fixture-bo','mode':'two_way'},files={**pdf,'webshop_uuid':('id',b'shop-b')})
-        c.call('Frontend_invoiceMatching_v1_match_post',body={**body,'invoice_json':'{}'},files=pdf)
-        c.call('Frontend_invoiceMatching_v1_match_post',body={**body,'ingested_invoice_id':'fixture-id'})
-        with self.assertRaises(OptiplyError): c.call('Frontend_invoiceMatching_v1_match_post',body={**body,'ingested_invoice_id':'fixture-id'},files=pdf)
+            c.call('Frontend_invoiceMatching_v1_matchAsync_post',body={'bo_ids':'fixture-bo','mode':'two_way'},files={**pdf,'webshop_uuid':('id',b'shop-b')})
+        c.call('Frontend_invoiceMatching_v1_matchAsync_post',body={**body,'invoice_json':'{}'},files=pdf)
+        c.call('Frontend_invoiceMatching_v1_matchAsync_post',body={**body,'ingested_invoice_id':'fixture-id'})
+        with self.assertRaises(OptiplyError): c.call('Frontend_invoiceMatching_v1_matchAsync_post',body={**body,'ingested_invoice_id':'fixture-id'},files=pdf)
         c.call('Frontend_invoiceMatching_v1_auditDiscrepancies_post',body={'webshop_uuid':'shop-a','discrepancies_json':'[]'},files=pdf)
         self.assertEqual(len(seen),3)
-        required={p['name'] for p in c.effect('Frontend_invoiceMatching_v1_match_post')['form_fields'] if p['required']}
+        required={p['name'] for p in c.effect('Frontend_invoiceMatching_v1_matchAsync_post')['form_fields'] if p['required']}
         self.assertEqual(required,{'webshop_uuid','bo_ids','mode'})
 
     def test_linked_configuration_query_and_secret_boundary(self):
@@ -133,15 +133,43 @@ class IndependentReviewRegression(unittest.TestCase):
         report=audit(expected,spec,baseline)
         self.assertEqual(report['unbound_configured_resources'],[])
         self.assertEqual(sorted(r['resource'] for r in report['excluded_configured_resources']),
-                         ['account.v2.fetchIntercomData','account.v2.generateIntercomToken','account.v2.getHubspotIdToken',
-                          'agents.v1.insightSnooze','agents.v1.insightSubCardSnooze','auth.v2.token',
-                          'deliveriesGRPC.v2.findAllIssues','imports.v1.upload','imports.v1.uploadSuppliers',
-                          'importsGRPC.v1.findAll','importsGRPC.v1.findOne','importsGRPC.v1.retry',
-                          'productImport.v1.fetchErrorLines','proposedBuyOrdersGRPC.v2.findAllIssues',
-                          'supplyGRPC.v1.createSupplier','supplyGRPC.v1.disconnectedWebshopProducts',
-                          'supplyGRPC.v1.fetchSuppliers','supplyGRPC.v1.links','supplyImport.v1.fetchErrorLines',
-                          'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.fetchEmailTemplates',
-                          'webshopLegacy.v1.parameters','webshopLegacy.v1.saveEmailTemplates',
+                         ['account.v2.fetchIntercomData',
+                          'account.v2.generateIntercomToken',
+                          'account.v2.getHubspotIdToken',
+                          'accountWebshop.v1.findAll',
+                          'agents.v1.addStep',
+                          'agents.v1.deleteStep',
+                          'agents.v1.insightSnooze',
+                          'agents.v1.insightSubCardSnooze',
+                          'agents.v1.reorderSteps',
+                          'auth.v2.token',
+                          'deliveriesGRPC.v2.findAllIssues',
+                          'emails.v1.updateDefaultTemplate',
+                          'imports.v1.upload',
+                          'imports.v1.uploadSuppliers',
+                          'importsGRPC.v1.findAll',
+                          'importsGRPC.v1.findOne',
+                          'importsGRPC.v1.retry',
+                          'integrations.v1.updateLinkedSource',
+                          'invoiceMatching.v1.match',
+                          'invoiceMatching.v1.parseInvoice',
+                          'metrics.v1.timeSeries',
+                          'productImport.v1.fetchErrorLines',
+                          'proposedBuyOrdersGRPC.v2.findAllIssues',
+                          'supplyGRPC.v1.createSupplier',
+                          'supplyGRPC.v1.disconnectedWebshopProducts',
+                          'supplyGRPC.v1.fetchSuppliers',
+                          'supplyGRPC.v1.links',
+                          'supplyGRPC.v1.updateMultiple',
+                          'supplyGRPC.v2.batchCreateSupplierProducts',
+                          'supplyImport.v1.fetchErrorLines',
+                          'webshop.v1.fetchAll',
+                          'webshop.v1.fetchOne',
+                          'webshopGRPC.v1.associate',
+                          'webshopLegacy.v1.dashboardCache',
+                          'webshopLegacy.v1.fetchEmailTemplates',
+                          'webshopLegacy.v1.parameters',
+                          'webshopLegacy.v1.saveEmailTemplates',
                           'webshopLegacy.v1.updateEmailTemplates'])
         self.assertEqual(report['known_runtime_blockers'],[])
         self.assertFalse(report['publication_authorized'])

@@ -71,7 +71,6 @@ These routes name the parameter in a way that does not match what it wants:
 
 | Operation | Method | Identifiers required |
 |---|---|---|
-| `AccountWebshopService_associate` | POST | `webshop_uuid` |
 | `AccountWebshopService_delete` | DELETE | `webshop_uuid`, `account_uuid` |
 | `AccountWebshopService_deleteInvite` | POST | `webshop_uuid` |
 | `AccountWebshopService_deleteRequestWebshopAccess` | DELETE | `webshop_uuid`, `account_uuid` |
@@ -138,7 +137,6 @@ These routes name the parameter in a way that does not match what it wants:
 | Operation | Method | Identifiers required |
 |---|---|---|
 | `DashboardService_getLatestWebshopMetrics` | GET | `webshop_uuid` |
-| `DashboardService_getWebshopCategoriesTimeseries` | GET | `webshop_uuid` |
 
 ### DeliveryServiceV2
 
@@ -268,14 +266,12 @@ These routes name the parameter in a way that does not match what it wants:
 
 | Operation | Method | Identifiers required |
 |---|---|---|
-| `SupplierProductService_batchCreateSupplierProducts` | POST | `webshop_uuid` |
 | `SupplierProductService_batchUpdateSupplierProducts` | PATCH | `webshop_uuid` |
 | `SupplierProductService_create` | POST | — |
 | `SupplierProductService_delete` | DELETE | `supplier_product_uuid` |
 | `SupplierProductService_findAllSupplierProducts` | POST | `webshop_uuid` |
 | `SupplierProductService_findLinkedSupplierProducts` | POST | `webshop_uuid`, `webshop_product_uuid` |
 | `SupplierProductService_findOneSupplierProduct` | GET | `webshop_uuid`, `supplier_product_uuid` |
-| `SupplierProductService_multipleUpdate` | POST | — |
 | `SupplierProductService_updateUsingUUID` | PATCH | `supplier_product_uuid` |
 
 ### SupplierService

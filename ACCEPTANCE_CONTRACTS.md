@@ -59,11 +59,9 @@ proposed order, and every test draft was deleted. Observed on acceptance on
 - `SupplierProductService_updateUsingUUID` still needs numeric `webshopId` in its
   body. A supplier-product UUID does not replace the tenant identifier; the lack
   of a webshop path means path-based strict tenant binding cannot verify that body ID.
-- `SupplierProductService_multipleUpdate`: schema is `webshopId` plus `products[]`
-  of `apiv1SupplierProduct`, not the single-record patch DTO. Retest passed with
-  full objects. The exact minimal valid field set was not supplied: do not invent
-  required fields or fill missing business values with defaults. Read current
-  objects, preserve unrelated fields and submit only explicitly intended changes.
+- The v1 full-object supplier-product batch update (reported PASS on 2026-09-17)
+  left the SDK on 2026-11-16: the web app never sends it. Use
+  `SupplierProductService_batchUpdateSupplierProducts` for bulk changes.
 - `SupplierProductService_create`: `v1CreateSupplierProductResponse` exposes only
   boolean `result`; do not expect a created identifier. A scoped keyword lookup via
   `queryData.query` worked in the report. It is a reconciliation option, not proof
@@ -99,7 +97,6 @@ flags. A pass covers only the reported operation/fields, not every possible inpu
 - `SupplierService_updateMultiple` — reported PASS. minimumOrderValue round-tripped; bulk shape reported confirmed; exact payload not supplied.
 - `SupplierProductService_create` — reported PASS. Create succeeded; response was {"result": true}, without an identifier.
 - `SupplierProductService_updateUsingUUID` — reported PASS. Update succeeded with numeric webshopId in body, despite the UUID path.
-- `SupplierProductService_multipleUpdate` — reported PASS. Passed on retest with full object shape rather than partial patch; exact successful payload not supplied.
 - `SupplierProductService_delete` — reported PASS. Delete succeeded; immediate same-pair recreation observation is inconclusive, not a verified residual constraint.
 - `WebshopProductService_update` — reported PASS. price round-tripped.
 - `WebshopProductService_multipleUpdate` — reported PASS. price round-tripped; bulk shape reported confirmed; exact payload not supplied.

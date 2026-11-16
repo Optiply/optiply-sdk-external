@@ -214,7 +214,6 @@ RISK_OVERRIDES: dict[str, str] = {
     "AccountService_revokeAccountRoles": "destructive",
     "AccountWebshopService_invite": "destructive",
     "AccountWebshopService_deleteInvite": "destructive",
-    "AccountWebshopService_associate": "destructive",
     # Conservative: persistence is not proven for these exact handlers.
     # Classified write so an agent seeks approval rather than assuming a free read.
     "WebshopSimulatorService_SimulateCategoryClassification": "write",
@@ -241,7 +240,6 @@ ADMIN_GATED: set[str] = {
     "AccountService_revokeAccountRoles",
     "AccountWebshopService_invite",
     "AccountWebshopService_deleteInvite",
-    "AccountWebshopService_associate",
 }
 
 
@@ -387,12 +385,6 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
     "SupplierProductService_create": {
         'caution': 'Uses numeric webshopId, supplierId and webshopProductId, not UUIDs; no webshop path binding. Resolve the correct tenant explicitly.',
         'response_contract': 'v1CreateSupplierProductResponse contains result (boolean), not an identifier. Reconcile with a scoped queryData.query lookup and verify the exact product/supplier pair. Do not assume recency order or that an absent item in a truncated list proves absence.',
-    },
-    "SupplierProductService_multipleUpdate": {
-        'caution': 'Full object batch, not the single-record partial PATCH contract. Schema: webshopId plus products[] of apiv1SupplierProduct. Acceptance retest succeeded with full objects; the exact minimum field set is unverified. Read current objects, preserve unrelated fields, change only intended fields; do not synthesize default-filled objects.',
-    },
-    "SupplierProductService_batchCreateSupplierProducts": {
-        "caution": "Bulk creation of supplier-product links — not yet verified working.",
     },
     "SupplierProductService_batchUpdateSupplierProducts": {
         "caution": "Bulk update of supplier-product links — not yet verified working.",
@@ -629,7 +621,6 @@ ACCEPTANCE_WRITE_REPORT = {
     'SupplierService_updateMultiple': {"result": "reported-pass", "detail": 'minimumOrderValue round-tripped; bulk shape reported confirmed; exact payload not supplied.'},
     'SupplierProductService_create': {"result": "reported-pass", "detail": 'Create succeeded; response was {"result": true}, without an identifier.'},
     'SupplierProductService_updateUsingUUID': {"result": "reported-pass", "detail": 'Update succeeded with numeric webshopId in body, despite the UUID path.'},
-    'SupplierProductService_multipleUpdate': {"result": "reported-pass", "detail": 'Passed on retest with full object shape rather than partial patch; exact successful payload not supplied.'},
     'SupplierProductService_delete': {"result": "reported-pass", "detail": 'Delete succeeded; immediate same-pair recreation observation is inconclusive, not a verified residual constraint.'},
     'WebshopProductService_update': {"result": "reported-pass", "detail": 'price round-tripped.'},
     'WebshopProductService_multipleUpdate': {"result": "reported-pass", "detail": 'price round-tripped; bulk shape reported confirmed; exact payload not supplied.'},

@@ -184,7 +184,6 @@ CERTIFIED_READS: frozenset[str] = frozenset(['AccountService_findAllWebshopAccou
  'BuyOrderService_fetchExportSettings',
  'BuyOrderService_findProductsNotInOrder',
  'DashboardService_getLatestWebshopMetrics',
- 'DashboardService_getWebshopCategoriesTimeseries',
  'DeliveryServiceV2_findCompactDeliveryOverviews',
  'DeliveryServiceV2_findDeliveredBuyOrderLines',
  'DeliveryServiceV2_findDeliveriesOverviewSummary',

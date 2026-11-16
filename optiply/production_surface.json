@@ -1620,6 +1620,24 @@
       "provenance": "OPERATOR_SCOPE.md"
     },
     {
+      "resource": "accountWebshop.v1.findAll",
+      "url": "https://api.optiply.com/api/webshop/v1/{webshopUuid}/accounts",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: no call site in the build; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "agents.v1.addStep",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}/steps",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: PlansActions.AddStep is never dispatched; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "agents.v1.deleteStep",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}/steps/{stepId}",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: PlansActions.DeleteStep is never dispatched (step update on the same path stays); reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
       "resource": "agents.v1.insightSnooze",
       "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/insights/{insightId}/snooze",
       "reason": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
@@ -1632,6 +1650,12 @@
       "provenance": "OPERATOR_SCOPE.md"
     },
     {
+      "resource": "agents.v1.reorderSteps",
+      "url": "https://app.optiply.com/api/agents/v1/{webshopUuid}/plans/{planId}/steps/reorder",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: PlansActions.ReorderSteps is never dispatched; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
       "resource": "auth.v2.token",
       "url": "https://app.optiply.com/api/auth/oauth/token",
       "reason": "Owner explicitly excludes legacy authentication from SDK",
@@ -1641,6 +1665,12 @@
       "resource": "deliveriesGRPC.v2.findAllIssues",
       "url": "https://api.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/issues",
       "reason": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "emails.v1.updateDefaultTemplate",
+      "url": "https://app.optiply.com/api/email/v1/{webshopUuid}/email/template/admin",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: EmailsService.updateDefaultTemplate has no caller; reachability analysis, owner decision 2026-11-16 (FE-exact)",
       "provenance": "OPERATOR_SCOPE.md"
     },
     {
@@ -1671,6 +1701,30 @@
       "resource": "importsGRPC.v1.retry",
       "url": "https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}/retry",
       "reason": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "integrations.v1.updateLinkedSource",
+      "url": "https://app.optiply.com/api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: UpdateLinkedSource is never dispatched (the linked-sources read and create on the same path stay); reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "invoiceMatching.v1.match",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/match",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: InvoiceMatchingService.match has no caller; the app uses matchAsync; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "invoiceMatching.v1.parseInvoice",
+      "url": "https://app.optiply.com/api/waymatch/v1/{webshopUuid}/api/v1/parse-invoice",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: InvoiceMatchActions.ParseInvoice is never dispatched; the app uses the file and header parse calls; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "metrics.v1.timeSeries",
+      "url": "https://api.optiply.com/api/dashboard/v1/{webshopUuid}/graph/categories",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: StockLevelService (stock-level/v1/stock-history) is never imported; reachability analysis, owner decision 2026-11-16 (FE-exact)",
       "provenance": "OPERATOR_SCOPE.md"
     },
     {
@@ -1710,6 +1764,18 @@
       "provenance": "OPERATOR_SCOPE.md"
     },
     {
+      "resource": "supplyGRPC.v1.updateMultiple",
+      "url": "https://api.optiply.com/api/supply/v1/supplier/products",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: only MultiSuppliersEditorState's SaveMultiSupplierEditor uses it; never dispatched and the state is never registered; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "supplyGRPC.v2.batchCreateSupplierProducts",
+      "url": "https://api.optiply.com/api/supply/v2/{webshopUuid}/supplier-products/create",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: SupplierProductV2Service.createSupplierProducts has no caller; the app links products through supplyGRPC.v1.createSupplierProduct; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
       "resource": "supplyImport.v1.fetchErrorLines",
       "url": "https://api.optiply.com/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors",
       "reason": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
@@ -1725,6 +1791,18 @@
       "resource": "webshop.v1.fetchOne",
       "url": "https://app.optiply.com/api/webshop/v1/webshop/{id}",
       "reason": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "webshopGRPC.v1.associate",
+      "url": "https://api.optiply.com/api/webshop/v1/{webshopUuid}/accounts",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: AssociateWebshop is never dispatched; reachability analysis, owner decision 2026-11-16 (FE-exact)",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "webshopLegacy.v1.dashboardCache",
+      "url": "https://app.optiply.com/api/legacy/webshops/{id}/dashboardcache",
+      "reason": "Not sent from reachable code of the FE production build at 7237259e: LoadDashboardCache is never dispatched (DashboardCacheState is provided but never loaded); reachability analysis, owner decision 2026-11-16 (FE-exact)",
       "provenance": "OPERATOR_SCOPE.md"
     },
     {

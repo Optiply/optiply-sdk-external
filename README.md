@@ -13,12 +13,13 @@ Source availability does not certify live API availability or consumer installat
 Since 2026-11-16 the SDK is **FE-exact**: it exposes exactly the method + URL
 pairs that the web app's current production build sends (FE `7237259e`,
 2026-11-11). It retains all 265 configuration entries for accounting and
-exposes 239 operations for the 240-resource approved target. The 25 explicit
+exposes 227 operations for the 227-resource approved target. The 38 explicit
 exceptions are legacy authentication (`auth.v2.token`), the five entries of the
-retired import service (`/api/import/v1`), and 19 entries the production build
-does not call (Intercom, HubSpot identification, the app-host webshop lookups,
-delivery/proposed issue lists, import error lines, the legacy v1 email templates
-and others). See
+retired import service (`/api/import/v1`), and 32 entries the production build
+does not send from reachable code (Intercom, HubSpot identification, the app-host
+webshop lookups, delivery/proposed issue lists, import error lines, the legacy v1
+email templates, unused plan-step and invoice-matching calls, the v1/v2 supplier-
+product batch writes and others). See
 `OPERATOR_SCOPE.md` and `UPDATING.md`.
 No production calls or deployed compatibility certification are implied.
 
@@ -200,7 +201,7 @@ replacement. API paths match, but acceptance app calls use
 (including `edge`/`v3-edge` paths). App tokens stay separate from API tokens.
 `effect()` and dry-run show the selected origin/path; raw spec discovery is the
 canonical production contract catalog. Both environments expose the same reviewed
-239 operations; the 25 scope exclusions (see `OPERATOR_SCOPE.md`) stay excluded in both. Arbitrary hosts,
+227 operations; the 38 scope exclusions (see `OPERATOR_SCOPE.md`) stay excluded in both. Arbitrary hosts,
 HTTP, redirects and cross-environment M2M endpoint mismatches are rejected.
 
 This review candidate has offline routing evidence, not a fresh live-service test

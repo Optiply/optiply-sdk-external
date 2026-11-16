@@ -11,13 +11,37 @@ from optiply.spec import Spec
 # Configured entries the FE production build at 7237259e never calls (owner
 # decision 2026-11-16, FE-exact). Legacy auth and the retired import service are
 # excluded for their own reasons and covered elsewhere.
-NOT_SENT_BY_FE=('account.v2.fetchIntercomData','account.v2.generateIntercomToken','account.v2.getHubspotIdToken',
-                'agents.v1.insightSnooze','agents.v1.insightSubCardSnooze','deliveriesGRPC.v2.findAllIssues',
-                'productImport.v1.fetchErrorLines','proposedBuyOrdersGRPC.v2.findAllIssues',
-                'supplyGRPC.v1.createSupplier','supplyGRPC.v1.disconnectedWebshopProducts',
-                'supplyGRPC.v1.fetchSuppliers','supplyGRPC.v1.links','supplyImport.v1.fetchErrorLines',
-                'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.fetchEmailTemplates',
-                'webshopLegacy.v1.parameters','webshopLegacy.v1.saveEmailTemplates',
+NOT_SENT_BY_FE=('account.v2.fetchIntercomData',
+                'account.v2.generateIntercomToken',
+                'account.v2.getHubspotIdToken',
+                'accountWebshop.v1.findAll',
+                'agents.v1.addStep',
+                'agents.v1.deleteStep',
+                'agents.v1.insightSnooze',
+                'agents.v1.insightSubCardSnooze',
+                'agents.v1.reorderSteps',
+                'deliveriesGRPC.v2.findAllIssues',
+                'emails.v1.updateDefaultTemplate',
+                'integrations.v1.updateLinkedSource',
+                'invoiceMatching.v1.match',
+                'invoiceMatching.v1.parseInvoice',
+                'metrics.v1.timeSeries',
+                'productImport.v1.fetchErrorLines',
+                'proposedBuyOrdersGRPC.v2.findAllIssues',
+                'supplyGRPC.v1.createSupplier',
+                'supplyGRPC.v1.disconnectedWebshopProducts',
+                'supplyGRPC.v1.fetchSuppliers',
+                'supplyGRPC.v1.links',
+                'supplyGRPC.v1.updateMultiple',
+                'supplyGRPC.v2.batchCreateSupplierProducts',
+                'supplyImport.v1.fetchErrorLines',
+                'webshop.v1.fetchAll',
+                'webshop.v1.fetchOne',
+                'webshopGRPC.v1.associate',
+                'webshopLegacy.v1.dashboardCache',
+                'webshopLegacy.v1.fetchEmailTemplates',
+                'webshopLegacy.v1.parameters',
+                'webshopLegacy.v1.saveEmailTemplates',
                 'webshopLegacy.v1.updateEmailTemplates')
 
 class OperatorScopeTests(unittest.TestCase):
@@ -72,11 +96,12 @@ class OperatorScopeTests(unittest.TestCase):
         with self.assertRaises(OptiplyError): c.call_resource('auth.v2.token',dry_run=True)
         rows=list(c.spec.configured_resources.values()); report=compare(rows,c.spec.document)
         self.assertEqual(report['raw_configured_entry_count'],265)  # FE 7237259e; 251 at the earlier a8ed3114 pin
-        # 265 minus 25 exclusions: legacy auth, five retired import-service entries,
-        # and 19 entries the FE production build does not call (FE-exact; the three
-        # v1 email-template entries added 2026-11-16: nothing imports that service).
-        self.assertEqual(report['configured_entry_count'],240)
-        self.assertEqual(report['operation_count'],239)
+        # 265 minus 38 exclusions: legacy auth, five retired import-service entries,
+        # and 32 entries the FE production build does not send from reachable code
+        # (FE-exact; the v1 email templates and 13 more from the 2026-11-16
+        # reachability analysis).
+        self.assertEqual(report['configured_entry_count'],227)
+        self.assertEqual(report['operation_count'],227)
         self.assertTrue(report['matches_configured_urls'])
         bad=copy.deepcopy(c.spec.document)
         bad['paths']['/api/auth/oauth/token']={'get':{'operationId':'ExcludedAuth','x-optiply-origin':'https://app.optiply.com'}}

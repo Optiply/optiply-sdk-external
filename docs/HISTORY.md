@@ -246,3 +246,21 @@ excluded as legacy auth), `app-update` (no API resources), and `stock-level/v1/s
 the only FE path to `metrics.v1.timeSeries` (`GET /api/dashboard/v1/{webshopUuid}/graph/categories`,
 an API-host read). That last one was left in pending an owner decision, since API consumers can
 call it.
+
+## 2026-11-16: reachability analysis of the production build
+
+A TypeScript compiler-API analysis (type checker, not name matching) of FE `7237259e` traced every
+`getEndpointForResource` call (248 sites, 248 tuple+method entries) through service entry points,
+NGXS action dispatch sites (following chains across states), routed, rendered and dialog-opened
+components, ag-grid cell renderers and injected context actions. 227 of the SDK's 239 operations
+are sent from reachable code; the 12 that are not (13 resources) became exclusions, including
+`metrics.v1.timeSeries`, left pending above. It found no reachable tuple without an operation and
+no reachable excluded resource. It agreed with 19 hand-traced cases. It disagreed with the FE
+team's 2026-10-22 inventory (`docs/frontend-endpoint-inventory` branch) on 15 rows, mostly code
+drift since that snapshot. Limits: guards, roles, feature flags and template branches are not
+evaluated.
+
+The removal also exposed a fragile search ranking: "link predecessor" scored the predecessor
+writes 6.57 against 6.56 for the linked-source operations, and losing one linked-source operation
+flipped them. Rarity is now squared in `Spec.search`.
+
