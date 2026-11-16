@@ -10,11 +10,15 @@ instead of silently removing the resource.
 **0.3.0 is the production-configuration SDK source update.**
 Consume the complete immutable merged revision, not the review-branch head.
 Source availability does not certify live API availability or consumer installation.
-It retains 251 configuration entries for accounting and exposes 249 operations
-for the 250-resource approved target. The sole explicit exception is legacy
-authentication (`auth.v2.token`), which is not an SDK operation. HubSpot and the
-app-host webshop entries use owner-confirmed continuity; delivery issues is
-enabled with its historical audit retained. See `OPERATOR_SCOPE.md` and `UPDATING.md`.
+Since 2026-11-16 the SDK is **FE-exact**: it exposes exactly the method + URL
+pairs that the web app's current production build sends (FE `7237259e`,
+2026-11-11). It retains all 265 configuration entries for accounting and
+exposes 242 operations for the 243-resource approved target. The 22 explicit
+exceptions are legacy authentication (`auth.v2.token`), the five entries of the
+retired import service (`/api/import/v1`), and 16 entries the production build
+does not call (Intercom, HubSpot identification, the app-host webshop lookups,
+delivery/proposed issue lists, import error lines and others). See
+`OPERATOR_SCOPE.md` and `UPDATING.md`.
 No production calls or deployed compatibility certification are implied.
 
 An operation outside the configuration is excluded even if it exists internally.
@@ -191,11 +195,11 @@ to switch; opaque bearer tokens remain the caller's responsibility.
 
 Routing follows the pinned production/acceptance FE catalogs, not a global string
 replacement. API paths match, but acceptance app calls use
-`https://dashboard.acceptance.optiply.com` and 73 app resource paths differ
+`https://dashboard.acceptance.optiply.com` and 91 app resource paths differ
 (including `edge`/`v3-edge` paths). App tokens stay separate from API tokens.
 `effect()` and dry-run show the selected origin/path; raw spec discovery is the
 canonical production contract catalog. Both environments expose the same reviewed
-249 operations; legacy password authentication remains excluded. Arbitrary hosts,
+242 operations; the 22 scope exclusions (see `OPERATOR_SCOPE.md`) stay excluded in both. Arbitrary hosts,
 HTTP, redirects and cross-environment M2M endpoint mismatches are rejected.
 
 This review candidate has offline routing evidence, not a fresh live-service test

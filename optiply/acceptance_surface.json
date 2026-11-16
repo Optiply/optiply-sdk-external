@@ -183,6 +183,108 @@
     },
     {
       "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/feedback/{runid}",
+      "resource": "agents.v1.feedbackRun",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/feedback/{runId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}",
+      "resource": "agents.v1.insight",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/act",
+      "resource": "agents.v1.insightAct",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/act"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/complete",
+      "resource": "agents.v1.insightComplete",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/complete"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/dismiss",
+      "resource": "agents.v1.insightDismiss",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/dismiss"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/mute",
+      "resource": "agents.v1.insightMute",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/mute"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/mutes/{muteid}",
+      "resource": "agents.v1.insightMuteDelete",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/mutes/{muteId}"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/mutes",
+      "resource": "agents.v1.insightMutes",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/mutes"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/restore",
+      "resource": "agents.v1.insightRestore",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/restore"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/snooze",
+      "resource": "agents.v1.insightSnooze",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/snooze"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/sub_cards/{subjectuuid}/complete",
+      "resource": "agents.v1.insightSubCardComplete",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/complete"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/sub_cards/{subjectuuid}/dismiss",
+      "resource": "agents.v1.insightSubCardDismiss",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/dismiss"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/sub_cards/{subjectuuid}/restore",
+      "resource": "agents.v1.insightSubCardRestore",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/restore"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/sub_cards/{subjectuuid}/rows",
+      "resource": "agents.v1.insightSubCardRows",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/rows"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/{insightid}/sub_cards/{subjectuuid}/snooze",
+      "resource": "agents.v1.insightSubCardSnooze",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/snooze"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights",
+      "resource": "agents.v1.insights",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/agents/edge/{webshopuuid}/insights/handled",
+      "resource": "agents.v1.insightsHandled",
+      "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/insights/handled"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
       "path_template": "/api/agents/edge/{webshopuuid}/jobs/{jobid}",
       "resource": "agents.v1.job",
       "url": "https://dashboard.acceptance.optiply.com/api/agents/edge/{webshopUuid}/jobs/{jobId}"
@@ -663,6 +765,12 @@
     },
     {
       "origin": "https://dashboard.acceptance.optiply.com",
+      "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/jobs/{flowid}/{tenant}/status",
+      "resource": "integrations.v1.retrieveJobStatus",
+      "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/status"
+    },
+    {
+      "origin": "https://dashboard.acceptance.optiply.com",
       "path_template": "/api/hotglue/edge/hotglue/{webshopuuid}/jobs/retrieve",
       "resource": "integrations.v1.retrieveJobsPerTap",
       "url": "https://dashboard.acceptance.optiply.com/api/hotglue/edge/hotglue/{webshopUUID}/jobs/retrieve"
@@ -828,30 +936,6 @@
       "path_template": "/api/dashboard/v1/{webshopuuid}/metrics/latest",
       "resource": "metrics.v1.webshopMetrics",
       "url": "https://api-accept.optiply.com/api/dashboard/v1/{webshopUuid}/metrics/latest"
-    },
-    {
-      "origin": "https://dashboard.acceptance.optiply.com",
-      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/create/{coupling}",
-      "resource": "optiplyIntegrations.v1.createLinkedSource",
-      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/create/{coupling}"
-    },
-    {
-      "origin": "https://dashboard.acceptance.optiply.com",
-      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/integrationjobs",
-      "resource": "optiplyIntegrations.v1.retrieveJobs",
-      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/integrationjobs"
-    },
-    {
-      "origin": "https://dashboard.acceptance.optiply.com",
-      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/existingintegrations",
-      "resource": "optiplyIntegrations.v1.retrieveLinkedSources",
-      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/existingintegrations"
-    },
-    {
-      "origin": "https://dashboard.acceptance.optiply.com",
-      "path_template": "/api/legacy/webshops/{webshopuuid}/integrations/supportedsources",
-      "resource": "optiplyIntegrations.v1.retrieveSupportedSources",
-      "url": "https://dashboard.acceptance.optiply.com/api/legacy/webshops/{webshopUUID}/integrations/supportedsources"
     },
     {
       "origin": "https://api-accept.optiply.com",
@@ -1509,14 +1593,35 @@
     }
   ],
   "scope_exclusions": {
-    "auth.v2.token": "Legacy password authentication remains excluded from SDK discovery and dispatch"
+    "account.v2.fetchIntercomData": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "account.v2.generateIntercomToken": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "account.v2.getHubspotIdToken": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "agents.v1.insightSnooze": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "agents.v1.insightSubCardSnooze": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "auth.v2.token": "Legacy password authentication remains excluded from SDK discovery and dispatch",
+    "deliveriesGRPC.v2.findAllIssues": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "imports.v1.upload": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "imports.v1.uploadSuppliers": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "importsGRPC.v1.findAll": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "importsGRPC.v1.findOne": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "importsGRPC.v1.retry": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "productImport.v1.fetchErrorLines": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "proposedBuyOrdersGRPC.v2.findAllIssues": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "supplyGRPC.v1.createSupplier": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "supplyGRPC.v1.disconnectedWebshopProducts": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "supplyGRPC.v1.fetchSuppliers": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "supplyGRPC.v1.links": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "supplyImport.v1.fetchErrorLines": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "webshop.v1.fetchAll": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "webshop.v1.fetchOne": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)",
+    "webshopLegacy.v1.parameters": "Not sent by the FE production build at 7237259e; owner decision 2026-11-16 (FE-exact)"
   },
   "source": {
-    "blob_sha": "46959da7ec40f85b9356f207b5a3190ce9bee1a3",
-    "observed_at": "2026-09-18T21:44:06.095401+00:00",
+    "blob_sha": "1941dc4e175e877ecdabce13bb2ee984b51c317d",
+    "observed_at": "2026-11-16T11:08:19.083087+00:00",
     "path": "src/assets/configuration-acceptance.json",
     "repository": "Optiply/optiply-frontend-v2",
-    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823",
-    "sha256": "89db55067e4293c0a5f3689582625fd41ca8513c2c90fff0575be933fdb951a4"
+    "revision": "7237259e1a83ed749bd4c4eca5773f75b186cc44",
+    "sha256": "2d3334fb541ccda246df19a0bfe11f37de8870b0fb763c3ed463040664567469"
   }
 }

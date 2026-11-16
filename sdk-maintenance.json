@@ -2,13 +2,13 @@
   "api_baseline": {
     "deployment_verification": "Pinned FE configuration and reviewed source contracts; no live-service or deployed-backend compatibility certification",
     "kind": "reviewed-whole-production-configuration",
-    "observed_at": "2026-09-18",
+    "observed_at": "2026-11-16",
     "repository": "Optiply/optiply-frontend-v2",
-    "revision": "a8ed3114e91a88158cf67a651afa4a28607af823"
+    "revision": "7237259e1a83ed749bd4c4eca5773f75b186cc44"
   },
   "audience": "external-agent-sdk",
-  "compatibility": "0.3.1 review candidate: production and acceptance selected by exact API base_url; paired FE configuration catalogs map API and app paths, including acceptance edge routes. Explicit matching M2M tenant endpoints and separate app tokens; no arbitrary destinations or credential fallback. Canonical 249 operation contracts, tenant/write and no-redirect guards retained. Offline validation only; no live deployment, registry release or consumer rollout claim. See UPDATING.md.",
+  "compatibility": "0.3.1 review candidate: production and acceptance selected by exact API base_url; paired FE configuration catalogs map API and app paths, including acceptance edge routes. Explicit matching M2M tenant endpoints and separate app tokens; no arbitrary destinations or credential fallback. FE-exact: 242 operation contracts, exactly the method + URL pairs the FE production build 7237259e sends (22 configuration entries explicitly excluded, 2026-11-16), tenant/write and no-redirect guards retained. Offline validation only; no live deployment, registry release or consumer rollout claim. See UPDATING.md.",
   "duplicate_operation_ids": {},
   "format_version": 1,
-  "rollback_revision": "940b5cce80e2d08dd74d412a1c269ec5b03874dc"
+  "rollback_revision": "d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2"
 }

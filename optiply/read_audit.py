@@ -100,10 +100,6 @@ UNRESOLVED: dict[str, str] = {   'AccountPersistenceSettingsService_FindAccountP
                                                                       'Undelivered assembly '
                                                                       'client/repository leaf '
                                                                       'is unverified.',
-    'DeliveryServiceV2_findIssues': 'No immutable source handler/service/repository/client '
-                                    'was found for DeliveryServiceV2_findIssues or '
-                                    '/delivery/issues; do not infer behavior from the '
-                                    'GET/read label.',
     'EmbeddableService_findAll': 'No catalog-pinned EmbeddableService controller, service, '
                                  'client, or repository was found. Exact route binding and '
                                  'leaf effect remain unavailable.',

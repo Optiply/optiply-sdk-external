@@ -45,9 +45,6 @@
       "name": "FrontendAgents"
     },
     {
-      "name": "FrontendAuth"
-    },
-    {
       "name": "FrontendBuyorderconceptsrest"
     },
     {
@@ -60,9 +57,6 @@
       "name": "FrontendExportsrest"
     },
     {
-      "name": "FrontendImports"
-    },
-    {
       "name": "FrontendIncidents"
     },
     {
@@ -70,9 +64,6 @@
     },
     {
       "name": "FrontendInvoicematching"
-    },
-    {
-      "name": "FrontendOptiplyintegrations"
     },
     {
       "name": "FrontendProducts"
@@ -87,19 +78,10 @@
       "name": "FrontendWebshop"
     },
     {
-      "name": "FrontendWebshopLegacy"
-    },
-    {
       "name": "FrontendWebshoplegacy"
     },
     {
       "name": "HubspotService"
-    },
-    {
-      "name": "ImportService"
-    },
-    {
-      "name": "IntercomService"
     },
     {
       "name": "ManualOrderServiceV2"
@@ -141,13 +123,7 @@
       "name": "SupplierService"
     },
     {
-      "name": "SupplyImportService"
-    },
-    {
       "name": "WebshopMetricsService"
-    },
-    {
-      "name": "WebshopProductImportService"
     },
     {
       "name": "WebshopProductService"
@@ -1932,40 +1908,6 @@
         ],
         "x-fe-resources": [
           "deliveriesGRPC.v2.findUndeliveredBuyOrderLines"
-        ]
-      }
-    },
-    "/api/buy-order/v2/{webshopUuid}/delivery/issues": {
-      "get": {
-        "operationId": "DeliveryServiceV2_findIssues",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v2FindDeliveryIssuesResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "webshopUuid",
-            "description": "ALWAYS. Webshop identification",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "tags": [
-          "DeliveryServiceV2"
-        ],
-        "x-fe-resources": [
-          "deliveriesGRPC.v2.findAllIssues"
         ]
       }
     },
@@ -6573,38 +6515,6 @@
           "webshopGRPC.v1.create",
           "webshopGRPC.v1.findAll"
         ]
-      },
-      "x-optiply-origins": {
-        "https://app.optiply.com": {
-          "get": {
-            "operationId": "Frontend_webshop_v1_fetchAll_get",
-            "x-optiply-origin": "https://app.optiply.com",
-            "x-fe-resources": [
-              "webshop.v1.fetchAll"
-            ],
-            "parameters": [],
-            "responses": {
-              "200": {
-                "description": "Authenticated-user webshop list",
-                "schema": {
-                  "$ref": "#/definitions/ConfirmedManyWebshops"
-                }
-              }
-            },
-            "x-source": "https://github.com/Optiply/optiply-ms-webshop-service/blob/804da5624af8cd9b738391ba4774960cdfa7d3f6/webshop-service/src/main/java/com/optiply/services/webshop/endpoints/interfaces/rest/handlers/WebshopHandler.java#L66-L78",
-            "tags": [
-              "OwnerConfirmedContracts"
-            ],
-            "produces": [
-              "application/json"
-            ],
-            "x-contract-provenance": {
-              "basis": "historical source + owner-confirmed continuity in SDK task",
-              "runtime_verified": false,
-              "scope_decision": "Include confirmed HubSpot/webshop entries and delivery issues; exclude legacy authentication only."
-            }
-          }
-        }
       }
     },
     "/api/webshop/v1/{webshopUuid}/access-request/{accountUuid}": {
@@ -6907,116 +6817,6 @@
         ]
       }
     },
-    "/api/account/v2/intercom/identity/{accountUuid}": {
-      "get": {
-        "operationId": "IntercomService_getIdentity",
-        "parameters": [
-          {
-            "description": "ALWAYS. Definition of a uuid of an account",
-            "in": "path",
-            "name": "accountUuid",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v2GetIdentityResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "IntercomService"
-        ],
-        "x-fe-resources": [
-          "account.v2.fetchIntercomData"
-        ]
-      }
-    },
-    "/api/account/v2/{accountUuid}/intercom/messenger/token": {
-      "post": {
-        "operationId": "IntercomService_generateToken",
-        "parameters": [
-          {
-            "description": "ALWAYS. Definition of a uuid of an account",
-            "in": "path",
-            "name": "accountUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/IntercomServicegenerateTokenBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v2GenerateTokenResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "IntercomService"
-        ],
-        "x-fe-resources": [
-          "account.v2.generateIntercomToken"
-        ]
-      }
-    },
-    "/api/buy-order/v2/{webshopUuid}/proposed/issues": {
-      "get": {
-        "operationId": "ProposedBuyOrderServiceV2_findProposedOrdersIssues",
-        "parameters": [
-          {
-            "description": "ALWAYS. Definition of a webshop identification",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v2FindProposedOrdersIssuesResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ProposedBuyOrderServiceV2"
-        ],
-        "x-fe-resources": [
-          "proposedBuyOrdersGRPC.v2.findAllIssues"
-        ]
-      }
-    },
     "/api/exports/v1/{webshopUUID}/export/{fileUUID}/rename": {
       "patch": {
         "operationId": "Frontend_exportsGRPC_v1_renameExport_patch",
@@ -7178,491 +6978,6 @@
         ],
         "tags": [
           "FrontendIntegrations"
-        ]
-      }
-    },
-    "/api/import/v1/{webshopUuid}/import/{uuid}": {
-      "get": {
-        "operationId": "ImportService_findOne",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "Definition of an import uuid (of the import to be fetched)",
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1FindOneImportResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ImportService"
-        ],
-        "x-fe-resources": [
-          "importsGRPC.v1.findOne"
-        ]
-      }
-    },
-    "/api/import/v1/{webshopUuid}/import/{uuid}/retry": {
-      "post": {
-        "operationId": "ImportService_retry",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "Definition of an import uuid (of the import to be fetched)",
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ImportServiceretryBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ImportService"
-        ],
-        "x-fe-resources": [
-          "importsGRPC.v1.retry"
-        ]
-      }
-    },
-    "/api/import/v1/{webshopUuid}/imports": {
-      "post": {
-        "operationId": "ImportService_findAll",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/v1ImportServicefindAllBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1FindAllImportsResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ImportService"
-        ],
-        "x-fe-resources": [
-          "importsGRPC.v1.findAll"
-        ]
-      }
-    },
-    "/api/product-import/v1/{webshopUuid}/import/{uuid}/errors": {
-      "post": {
-        "operationId": "WebshopProductImportService_fetchErrorLines",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "Definition of an import uuid (of the import to be fetched)",
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/v1WebshopProductImportServicefetchErrorLinesBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/serviceswebshop_product_importapiv1FetchErrorLinesResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "WebshopProductImportService"
-        ],
-        "x-fe-resources": [
-          "productImport.v1.fetchErrorLines"
-        ]
-      }
-    },
-    "/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors": {
-      "post": {
-        "operationId": "SupplyImportService_fetchErrorLines",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "Definition of an import uuid (of the import to be fetched)",
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/v1SupplyImportServicefetchErrorLinesBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/servicessupply_importapiv1FetchErrorLinesResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "SupplyImportService"
-        ],
-        "x-fe-resources": [
-          "supplyImport.v1.fetchErrorLines"
-        ]
-      }
-    },
-    "/api/supply/v1/supplier/products/links": {
-      "get": {
-        "operationId": "SupplierProductService_links",
-        "parameters": [
-          {
-            "description": "definition for a wenbhop product identification",
-            "format": "int64",
-            "in": "query",
-            "name": "webshopProductId",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "description": "definition for a webshop identification",
-            "format": "int64",
-            "in": "query",
-            "name": "webshopId",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "description": "definition of a page to fetch",
-            "format": "int32",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "description": "definition of the size of the page",
-            "format": "int32",
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "description": "definition of filter settings",
-            "in": "query",
-            "name": "filter",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "in": "query",
-            "name": "sortBy",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1LinksResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "SupplierProductService"
-        ],
-        "x-fe-resources": [
-          "supplyGRPC.v1.links"
-        ]
-      }
-    },
-    "/api/supply/v1/{webshopUUID}/suppliers/name": {
-      "get": {
-        "operationId": "SupplierService_findNames",
-        "parameters": [
-          {
-            "description": "definition of a webshop uuid",
-            "in": "path",
-            "name": "webshopUUID",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "definition of a page to fetch",
-            "format": "int32",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "description": "definition of the size of the page",
-            "format": "int32",
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "description": "definition of search settings",
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1SuppliersNameResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "SupplierService"
-        ],
-        "x-fe-resources": [
-          "supplyGRPC.v1.fetchSuppliers"
-        ]
-      }
-    },
-    "/api/supply/v1/{webshopUuid}/supplier": {
-      "post": {
-        "operationId": "Frontend_supplyGRPC_v1_createSupplier_post",
-        "parameters": [
-          {
-            "description": "definition of a webshop uuid",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/apiv1SupplierServicecreateBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/apiv1CreateSupplierResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "SupplierService"
-        ],
-        "x-fe-resources": [
-          "supplyGRPC.v1.createSupplier"
-        ]
-      }
-    },
-    "/api/supply/v1/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected": {
-      "get": {
-        "operationId": "SupplierService_disconnectedWebshopProducts",
-        "parameters": [
-          {
-            "description": "ALWAYS. Definition for a webshop identification",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "ALWAYS. Definition for a supplier identification",
-            "in": "path",
-            "name": "supplierUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "OPTIONAL. Definition of a page to fetch",
-            "format": "int32",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "description": "OPTIONAL. Definition of the size of the page",
-            "format": "int32",
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "description": "OPTIONAL. Definition of filter settings",
-            "in": "query",
-            "name": "filter",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "description": "OPTIONAL. Definition of sortable settings",
-            "in": "query",
-            "name": "sortBy",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "description": "OPTIONAL. Definition of order settings. Available values 'asc' or 'desc'",
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1DisconnectedWebshopProductsResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "SupplierService"
-        ],
-        "x-fe-resources": [
-          "supplyGRPC.v1.disconnectedWebshopProducts"
         ]
       }
     },
@@ -8641,6 +7956,945 @@
         ]
       }
     },
+    "/api/agents/v1/{webshopUuid}/insights": {
+      "get": {
+        "operationId": "Frontend_agents_v1_insights_get",
+        "summary": "FE GET agents.v1.insights",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "type": "string",
+            "enum": [
+              "open",
+              "dismissed",
+              "snoozed",
+              "resolved"
+            ],
+            "description": "Card status to list; the backend default is open"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insights"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/handled": {
+      "get": {
+        "operationId": "Frontend_agents_v1_insightsHandled_get",
+        "summary": "FE GET agents.v1.insightsHandled",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "type": "string",
+            "format": "date-time",
+            "description": "Default: the last 24 hours"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightsHandled"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/mutes": {
+      "get": {
+        "operationId": "Frontend_agents_v1_insightMutes_get",
+        "summary": "FE GET agents.v1.insightMutes",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightMutes"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/mutes/{muteId}": {
+      "delete": {
+        "operationId": "Frontend_agents_v1_insightMuteDelete_delete",
+        "summary": "FE DELETE agents.v1.insightMuteDelete",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "muteId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source."
+          }
+        },
+        "produces": [
+          "*/*"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightMuteDelete"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}": {
+      "get": {
+        "operationId": "Frontend_agents_v1_insight_get",
+        "summary": "FE GET agents.v1.insight",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insight"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/act": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightAct_post",
+        "summary": "FE POST agents.v1.insightAct",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Frontend_agents_v1_insightAct_postBody"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightAct"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/complete": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightComplete_post",
+        "summary": "FE POST agents.v1.insightComplete",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightComplete"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/dismiss": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightDismiss_post",
+        "summary": "FE POST agents.v1.insightDismiss",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightDismiss"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/restore": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightRestore_post",
+        "summary": "FE POST agents.v1.insightRestore",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightRestore"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/mute": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightMute_post",
+        "summary": "FE POST agents.v1.insightMute",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Frontend_agents_v1_insightMute_postBody"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightMute"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/rows": {
+      "get": {
+        "operationId": "Frontend_agents_v1_insightSubCardRows_get",
+        "summary": "FE GET agents.v1.insightSubCardRows",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "subjectUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightSubCardRows"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/complete": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightSubCardComplete_post",
+        "summary": "FE POST agents.v1.insightSubCardComplete",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "subjectUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightSubCardComplete"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/dismiss": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightSubCardDismiss_post",
+        "summary": "FE POST agents.v1.insightSubCardDismiss",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "subjectUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightSubCardDismiss"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/restore": {
+      "post": {
+        "operationId": "Frontend_agents_v1_insightSubCardRestore_post",
+        "summary": "FE POST agents.v1.insightSubCardRestore",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "insightId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "subjectUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "type": "string",
+            "description": "ISO language for localised card text; defaults to the stored preference"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.insightSubCardRestore"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
+    "/api/agents/v1/{webshopUuid}/feedback/{runId}": {
+      "delete": {
+        "operationId": "Frontend_agents_v1_feedbackRun_delete",
+        "summary": "FE DELETE agents.v1.feedbackRun",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "X-User-UUID",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "X-Webshop-UUID",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source."
+          }
+        },
+        "produces": [
+          "*/*"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "agents.v1.feedbackRun"
+        ],
+        "tags": [
+          "FrontendAgents"
+        ]
+      }
+    },
     "/api/buy-order/v1/{webshopUUID}/export/{buyOrderUUID}": {
       "post": {
         "operationId": "Frontend_buyOrderConceptsRest_v1_exportOrder_post",
@@ -9192,123 +9446,6 @@
           "FrontendExportsrest"
         ],
         "x-optiply-response-mode": "binary"
-      }
-    },
-    "/api/import/v1/{webshopUUID}/import/use-csv/webshop-product": {
-      "post": {
-        "operationId": "Frontend_imports_v1_upload_post",
-        "summary": "FE POST imports.v1.upload",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "operation",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "identifier",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "data",
-            "in": "formData",
-            "type": "string",
-            "required": true,
-            "description": "JSON-encoded import data part. Serialize explicitly; this is not a CSV file upload.",
-            "x-optiply-part-schema": {
-              "$ref": "#/definitions/FrontendCsvImportData"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created with empty response body, per reviewed backend controller."
-          }
-        },
-        "produces": [],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "consumes": [
-          "multipart/form-data"
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "imports.v1.upload"
-        ],
-        "tags": [
-          "FrontendImports"
-        ],
-        "x-optiply-fixed-query": {
-          "operation": "UPDATE"
-        }
-      }
-    },
-    "/api/import/v1/{webshopUUID}/import/use-csv/supplier": {
-      "post": {
-        "operationId": "Frontend_imports_v1_uploadSuppliers_post",
-        "summary": "FE POST imports.v1.uploadSuppliers",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "operation",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "identifier",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "data",
-            "in": "formData",
-            "type": "string",
-            "required": true,
-            "description": "JSON-encoded import data part. Serialize explicitly; this is not a CSV file upload.",
-            "x-optiply-part-schema": {
-              "$ref": "#/definitions/FrontendCsvImportData"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created with empty response body, per reviewed backend controller."
-          }
-        },
-        "produces": [],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "consumes": [
-          "multipart/form-data"
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "imports.v1.uploadSuppliers"
-        ],
-        "tags": [
-          "FrontendImports"
-        ]
       }
     },
     "/api/atlassian/v1/pages/{page}/incidents": {
@@ -10033,6 +10170,66 @@
         "x-optiply-origin": "https://app.optiply.com",
         "x-fe-resources": [
           "integrations.v1.triggerJobs"
+        ],
+        "tags": [
+          "FrontendIntegrations"
+        ]
+      }
+    },
+    "/api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/status": {
+      "get": {
+        "operationId": "Frontend_integrations_v1_retrieveJobStatus_get",
+        "summary": "FE GET integrations.v1.retrieveJobStatus",
+        "parameters": [
+          {
+            "name": "webshopUuid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "flowId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "job_root",
+            "in": "query",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "include_status",
+            "in": "query",
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "FE response contract; backend status code is not declared in captured FE source.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "produces": [
+          "application/json"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-optiply-origin": "https://app.optiply.com",
+        "x-fe-resources": [
+          "integrations.v1.retrieveJobStatus"
         ],
         "tags": [
           "FrontendIntegrations"
@@ -11030,174 +11227,6 @@
         ]
       }
     },
-    "/api/legacy/webshops/{webshopUUID}/integrations/create/{coupling}": {
-      "post": {
-        "operationId": "Frontend_optiplyIntegrations_v1_createLinkedSource_post",
-        "summary": "FE POST optiplyIntegrations.v1.createLinkedSource",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "coupling",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "$ref": "#/definitions/Frontend_optiplyIntegrations_v1_createLinkedSource_postBody"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "FE response contract; backend status code is not declared in captured FE source.",
-            "schema": {
-              "type": "object"
-            }
-          }
-        },
-        "produces": [
-          "application/json"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "consumes": [
-          "application/json"
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "optiplyIntegrations.v1.createLinkedSource"
-        ],
-        "tags": [
-          "FrontendOptiplyintegrations"
-        ],
-        "x-optiply-mcp-blocker": "Credential/configuration-bearing integration operation: use a reviewed secure application flow, not generic agent tool arguments or output.",
-        "x-optiply-sensitive-result": true
-      }
-    },
-    "/api/legacy/webshops/{webshopUUID}/integrations/integrationjobs": {
-      "get": {
-        "operationId": "Frontend_optiplyIntegrations_v1_retrieveJobs_get",
-        "summary": "FE GET optiplyIntegrations.v1.retrieveJobs",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "FE response contract; backend status code is not declared in captured FE source.",
-            "schema": {
-              "type": "object"
-            }
-          }
-        },
-        "produces": [
-          "application/json"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "optiplyIntegrations.v1.retrieveJobs"
-        ],
-        "tags": [
-          "FrontendOptiplyintegrations"
-        ]
-      }
-    },
-    "/api/legacy/webshops/{webshopUUID}/integrations/existingintegrations": {
-      "get": {
-        "operationId": "Frontend_optiplyIntegrations_v1_retrieveLinkedSources_get",
-        "summary": "FE GET optiplyIntegrations.v1.retrieveLinkedSources",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "FE response contract; backend status code is not declared in captured FE source.",
-            "schema": {
-              "type": "object"
-            }
-          }
-        },
-        "produces": [
-          "application/json"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "optiplyIntegrations.v1.retrieveLinkedSources"
-        ],
-        "tags": [
-          "FrontendOptiplyintegrations"
-        ],
-        "x-optiply-mcp-blocker": "Credential/configuration-bearing integration operation: use a reviewed secure application flow, not generic agent tool arguments or output.",
-        "x-optiply-sensitive-result": true
-      }
-    },
-    "/api/legacy/webshops/{webshopUUID}/integrations/supportedsources": {
-      "get": {
-        "operationId": "Frontend_optiplyIntegrations_v1_retrieveSupportedSources_get",
-        "summary": "FE GET optiplyIntegrations.v1.retrieveSupportedSources",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "FE response contract; backend status code is not declared in captured FE source.",
-            "schema": {
-              "type": "object"
-            }
-          }
-        },
-        "produces": [
-          "application/json"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "optiplyIntegrations.v1.retrieveSupportedSources"
-        ],
-        "tags": [
-          "FrontendOptiplyintegrations"
-        ]
-      }
-    },
     "/api/product/v3/{webshopUuid}/export/products": {
       "post": {
         "operationId": "Frontend_products_v3_exports_export_post",
@@ -11866,137 +11895,6 @@
         "tags": [
           "FrontendWebshoplegacy"
         ]
-      }
-    },
-    "/api/legacy/webshops/{id}/servicelevelparameters": {
-      "get": {
-        "operationId": "Frontend_webshopLegacy_v1_parameters_get",
-        "tags": [
-          "FrontendWebshopLegacy"
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "webshopLegacy.v1.parameters"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "type": "string",
-            "description": "Legacy webshop numeric ID; do not supply its UUID."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Source-declared response; not live-verified.",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "data": {
-                  "type": "object",
-                  "properties": {
-                    "servicelevel_cat_a": {
-                      "type": "number"
-                    },
-                    "servicelevel_cat_b": {
-                      "type": "number"
-                    },
-                    "servicelevel_cat_c": {
-                      "type": "number"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/webshop/v1/webshop/{id}": {
-      "get": {
-        "operationId": "Frontend_webshop_v1_fetchOne_get",
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "webshop.v1.fetchOne"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "type": "integer",
-            "format": "int64",
-            "description": "Numeric webshop ID (extractLong); not a webshop UUID. Supply explicitly."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Webshop visible to authenticated user",
-            "schema": {
-              "$ref": "#/definitions/ConfirmedSingleWebshop"
-            }
-          },
-          "404": {
-            "description": "No matching accessible webshop"
-          }
-        },
-        "x-source": "https://github.com/Optiply/optiply-ms-webshop-service/blob/804da5624af8cd9b738391ba4774960cdfa7d3f6/webshop-service/src/main/java/com/optiply/services/webshop/endpoints/interfaces/rest/handlers/WebshopHandler.java#L49-L63",
-        "tags": [
-          "OwnerConfirmedContracts"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "x-contract-provenance": {
-          "basis": "historical source + owner-confirmed continuity in SDK task",
-          "runtime_verified": false,
-          "scope_decision": "Include confirmed HubSpot/webshop entries and delivery issues; exclude legacy authentication only."
-        }
-      }
-    },
-    "/api/account/v2/hubspot/identification-token": {
-      "post": {
-        "operationId": "Frontend_account_v2_getHubspotIdToken_post",
-        "x-optiply-origin": "https://api.optiply.com",
-        "x-fe-resources": [
-          "account.v2.getHubspotIdToken"
-        ],
-        "consumes": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ConfirmedHubspotIdentificationRequest"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "FE HubspotIdentification token model; successful status not independently declared by FE source",
-            "schema": {
-              "$ref": "#/definitions/ConfirmedHubspotIdentificationResponse"
-            }
-          }
-        },
-        "x-source": "https://github.com/Optiply/optiply-frontend-v2/blob/0b04689823048336399ac2e67f009afcf0bbef97/src/app/core/api/account/v2/account.service.ts#L144-L165",
-        "x-optiply-sensitive-result": true,
-        "x-optiply-mcp-blocker": "Identity-token operation is library-only; generic MCP must not expose token material.",
-        "tags": [
-          "OwnerConfirmedContracts"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "x-contract-provenance": {
-          "basis": "historical source + owner-confirmed continuity in SDK task",
-          "runtime_verified": false,
-          "scope_decision": "Include confirmed HubSpot/webshop entries and delivery issues; exclude legacy authentication only."
-        }
       }
     }
   },
@@ -15252,20 +15150,6 @@
       "default": "ASC",
       "title": "*\nDenotes how to order the search results.\nBy default, all results are returned in an ascending manner.\nUsed at [@com.optiply.services.api.search.v1.Sort]"
     },
-    "v2FindDeliveryIssuesResponse": {
-      "type": "object",
-      "properties": {
-        "issues": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/v2FindDeliveryIssuesResponseIssue"
-          },
-          "title": "ALWAYS. Definition of the issues information"
-        }
-      },
-      "title": "Definition for a find issues response"
-    },
     "searchv1Page": {
       "type": "object",
       "properties": {
@@ -16598,20 +16482,6 @@
         }
       },
       "title": "Definition of a composed order line. Composed by a order line and an assembly product"
-    },
-    "v2FindDeliveryIssuesResponseIssue": {
-      "type": "object",
-      "properties": {
-        "issue": {
-          "$ref": "#/definitions/v2DeliveryIssue",
-          "title": "ALWAYS. Definition of the delivery issue"
-        },
-        "total": {
-          "type": "string",
-          "title": "ALWAYS. Definition of the number of issues. If higher than 1000 returns \"1000+\", otherwise returns the total number of issues"
-        }
-      },
-      "title": "Definition for a issue information"
     },
     "ComposedAssemblyOrderServicefindManualAssemblyOrderSessionProductsBody": {
       "type": "object",
@@ -20715,13 +20585,6 @@
         }
       }
     },
-    "v2DeliveryIssue": {
-      "type": "string",
-      "enum": [
-        "OVERDUE_DELIVERIES"
-      ],
-      "default": "OVERDUE_DELIVERIES"
-    },
     "SupplierProductServiceupdateUsingUUIDBody": {
       "type": "object",
       "properties": {
@@ -22800,746 +22663,6 @@
       ],
       "type": "object"
     },
-    "ImportEntity": {
-      "properties": {
-        "identifier": {
-          "title": "Definition of an entity identifier",
-          "type": "string"
-        },
-        "name": {
-          "title": "Definition of an entity (where the import was created e.g. suppliers)",
-          "type": "string"
-        }
-      },
-      "title": "Definition of an entity",
-      "type": "object"
-    },
-    "ImportServiceretryBody": {
-      "type": "object"
-    },
-    "IntercomServicegenerateTokenBody": {
-      "type": "object"
-    },
-    "apiv1CreateSupplierResponse": {
-      "properties": {
-        "result": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "apiv1SupplierServicecreateBody": {
-      "properties": {
-        "communicationMethod": {
-          "title": "OPTIONAL. Definition of the supplier communication method\nPossible values: 'EMAIL', 'EDI'\nIf not provided, the default value is 'EMAIL'",
-          "type": "string"
-        },
-        "coverageTime": {
-          "description": "SOMETIMES. Definition of a supplier's coverage time.",
-          "format": "int32",
-          "type": "integer"
-        },
-        "emails": {
-          "items": {
-            "type": "string"
-          },
-          "title": "list of the supplier emails",
-          "type": "array"
-        },
-        "name": {
-          "title": "definition of the supplier name",
-          "type": "string"
-        },
-        "resetCommunicationMethod": {
-          "description": "OPTIONAL. Whether the communication method will be reset or not.\nIf true, the communication method will be reset to null even if the communication method field has a value.",
-          "type": "boolean"
-        },
-        "type": {
-          "title": "OPTIONAL. definition of the supplier type\nPossible values: 'VENDOR', 'PRODUCER'\nIf not provided, the default value is 'VENDOR'",
-          "type": "string"
-        },
-        "webshopId": {
-          "format": "int32",
-          "title": "definition of a webshop id",
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "servicessupply_importapiv1FetchErrorLinesResponse": {
-      "properties": {
-        "lines": {
-          "items": {
-            "$ref": "#/definitions/servicessupply_importapiv1FetchErrorLinesResponseImportLine",
-            "type": "object"
-          },
-          "title": "ALWAYS. Definition of a list of line errors",
-          "type": "array"
-        },
-        "meta": {
-          "$ref": "#/definitions/apisearchv1Metadata",
-          "title": "ALWAYS. Definition of the request's pagination results"
-        }
-      },
-      "title": "Definition of a response containing a list of lines with errors",
-      "type": "object"
-    },
-    "servicessupply_importapiv1FetchErrorLinesResponseImportLine": {
-      "properties": {
-        "errors": {
-          "items": {
-            "$ref": "#/definitions/servicessupply_importapiv1ImportLineError"
-          },
-          "title": "Definition of a list of error messages for this import",
-          "type": "array"
-        },
-        "identifier": {
-          "title": "Definition of the import identifier",
-          "type": "string"
-        }
-      },
-      "title": "Definition of a line error object",
-      "type": "object"
-    },
-    "servicessupply_importapiv1ImportLineError": {
-      "default": "ID_MISSING",
-      "enum": [
-        "ID_MISSING",
-        "ID_TYPE_MISMATCH_EXPECTED_LONG",
-        "NAME_MISSING",
-        "NAME_TOO_LONG",
-        "EMAIL_MISSING",
-        "EMAIL_VALUE_TYPE_MISMATCH_EXPECTED_ARRAY",
-        "INVALID_EMAIL_FORMAT",
-        "MINIMUM_ORDER_VALUE_TYPE_MISMATCH_EXPECTED_BIG_DECIMAL",
-        "MINIMUM_ORDER_VALUE_MISSING",
-        "FIXED_COSTS_TYPE_MISMATCH_EXPECTED_BIG_DECIMAL",
-        "DELIVERY_TIME_TYPE_MISMATCH_EXPECTED_INTEGER",
-        "USER_REPLENISHMENT_PERIOD_TYPE_MISMATCH_EXPECTED_INTEGER",
-        "REACTING_TO_LOST_SALES_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "REACTING_TO_LOST_SALES_MISSING",
-        "LOST_SALES_REACTION_TYPE_MISMATCH_EXPECTED_DOUBLE",
-        "LOST_SALES_REACTION_MISSING",
-        "LOST_SALES_REACTION_IS_NEGATIVE",
-        "LOST_SALES_MOV_REACTION_TYPE_MISMATCH_EXPECTED_DOUBLE",
-        "LOST_SALES_MOV_REACTION_MISSING",
-        "LOST_SALES_MOV_REACTION_IS_NEGATIVE",
-        "BACKORDERS_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "BACKORDERS_MISSING",
-        "BACKORDER_THRESHOLD_TYPE_MISMATCH_EXPECTED_DOUBLE",
-        "BACKORDER_THRESHOLD_MISSING",
-        "BACKORDER_THRESHOLD_IS_NEGATIVE",
-        "BACKORDER_THRESHOLD_IS_GREATER_THAN_ONE",
-        "BACKORDERS_REACTION_TYPE_MISMATCH_EXPECTED_DOUBLE",
-        "BACKORDERS_REACTION_MISSING",
-        "BACKORDERS_REACTION_IS_NEGATIVE",
-        "AGENDA_MANAGED_MANUALLY_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "AGENDA_MANAGED_MANUALLY_MISSING",
-        "AGENDA_MANAGED_DATA_MISSING",
-        "AGENDA_MANAGED_DATA_INVALID_FORMAT",
-        "EXPORT_QUANTITY_AS_LOTS_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "EXPORT_QUANTITY_AS_LOTS_MISSING",
-        "EXCLUDE_PRICE_FROM_EXPORTS_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "EXCLUDE_PRICE_FROM_EXPORTS_MISSING",
-        "IGNORED_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "IGNORED_MISSING",
-        "MAX_LOAD_CAPACITY_TYPE_MISMATCH_EXPECTED_BIG_DECIMAL",
-        "MAX_LOAD_CAPACITY_TOO_MANY_DIGITS",
-        "MAX_LOAD_CAPACITY_IS_NEGATIVE",
-        "CONTAINER_VOLUME_TYPE_MISMATCH_EXPECTED_BIG_DECIMAL",
-        "CONTAINER_VOLUME_TOO_MANY_DIGITS",
-        "CONTAINER_VOLUME_IS_NEGATIVE",
-        "GLOBAL_LOCATION_NUMBER_INVALID_FORMAT",
-        "CUTOFF_TYPE_MISMATCH_EXPECTED_LOCAL_TIME",
-        "FAILED_UPDATING",
-        "NOT_FOUND",
-        "UNEXPECTED_FAILURE",
-        "INVALID_STATUS_VALUE",
-        "NON_UNIQUE_IDENTIFIER",
-        "FAILED_INSERTING"
-      ],
-      "type": "string"
-    },
-    "servicessupply_serviceapiv1Pageable": {
-      "description": "Spring sort model.",
-      "properties": {
-        "offset": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "pageNumber": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "pageSize": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "paged": {
-          "type": "boolean"
-        },
-        "sizeMultiplier": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "sort": {
-          "$ref": "#/definitions/servicessupply_serviceapiv1Sort"
-        },
-        "totalElements": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "totalPages": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "unpaged": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "servicessupply_serviceapiv1Sort": {
-      "description": "Spring pageable model.",
-      "properties": {
-        "empty": {
-          "type": "boolean"
-        },
-        "sorted": {
-          "type": "boolean"
-        },
-        "unsorted": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "servicessupply_serviceapiv1WebshopProduct": {
-      "properties": {
-        "eanCode": {
-          "title": "the product ean code",
-          "type": "string"
-        },
-        "id": {
-          "format": "int64",
-          "title": "the product identification",
-          "type": "string"
-        },
-        "minimumPurchaseQuantity": {
-          "format": "int32",
-          "title": "the product MOQ",
-          "type": "integer"
-        },
-        "name": {
-          "title": "the product name",
-          "type": "string"
-        },
-        "price": {
-          "format": "double",
-          "title": "the product price",
-          "type": "number"
-        },
-        "sku": {
-          "title": "the product sku",
-          "type": "string"
-        }
-      },
-      "title": "Definition for disconnected Webshop Products response",
-      "type": "object"
-    },
-    "serviceswebshop_product_importapiv1FetchErrorLinesResponse": {
-      "properties": {
-        "lines": {
-          "items": {
-            "$ref": "#/definitions/serviceswebshop_product_importapiv1FetchErrorLinesResponseImportLine",
-            "type": "object"
-          },
-          "title": "ALWAYS. Definition of a list of line errors",
-          "type": "array"
-        },
-        "meta": {
-          "$ref": "#/definitions/apisearchv1Metadata",
-          "title": "ALWAYS. Definition of the request's pagination results"
-        }
-      },
-      "title": "Definition of a response containing a list of lines with errors",
-      "type": "object"
-    },
-    "serviceswebshop_product_importapiv1FetchErrorLinesResponseImportLine": {
-      "properties": {
-        "errors": {
-          "items": {
-            "$ref": "#/definitions/serviceswebshop_product_importapiv1ImportLineError"
-          },
-          "title": "Definition of a list of error messages for this import",
-          "type": "array"
-        },
-        "identifier": {
-          "title": "Definition of the import identifier",
-          "type": "string"
-        }
-      },
-      "title": "Definition of a line error object",
-      "type": "object"
-    },
-    "serviceswebshop_product_importapiv1ImportLineError": {
-      "default": "ID_MISSING",
-      "enum": [
-        "ID_MISSING",
-        "ID_TYPE_MISMATCH_EXPECTED_LONG",
-        "NAME_MISSING",
-        "NAME_TOO_LONG",
-        "SKU_CODE_MISSING",
-        "SKU_CODE_TOO_LONG",
-        "EAN_CODE_MISSING",
-        "EAN_CODE_TOO_LONG",
-        "ARTICLE_CODE_MISSING",
-        "ARTICLE_CODE_TOO_LONG",
-        "PRICE_MISSING",
-        "PRICE_TYPE_MISMATCH_EXPECTED_FLOAT",
-        "PRICE_IS_NEGATIVE",
-        "PRICE_TOO_MANY_DIGITS",
-        "STOCK_LEVEL_TYPE_MISMATCH_EXPECTED_INTEGER",
-        "NOT_BEING_BOUGHT_MISSING",
-        "NOT_BEING_BOUGHT_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "RESUMING_PURCHASE_INVALID_DATE_FORMAT",
-        "STATUS_MISSING",
-        "ASSEMBLED_MISSING",
-        "ASSEMBLED_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "MINIMUM_STOCK_TYPE_MISMATCH_EXPECTED_INTEGER",
-        "IGNORED_MISSING",
-        "IGNORED_TYPE_MISMATCH_EXPECTED_BOOLEAN",
-        "FAILED_UPDATING",
-        "NOT_FOUND",
-        "UNEXPECTED_FAILURE",
-        "INVALID_STATUS_VALUE",
-        "NON_UNIQUE_IDENTIFIER"
-      ],
-      "type": "string"
-    },
-    "v1DisconnectedWebshopProductsResponse": {
-      "properties": {
-        "page": {
-          "$ref": "#/definitions/servicessupply_serviceapiv1Pageable"
-        },
-        "webshopProducts": {
-          "items": {
-            "$ref": "#/definitions/servicessupply_serviceapiv1WebshopProduct",
-            "type": "object"
-          },
-          "type": "array"
-        }
-      },
-      "title": "definition for replan result",
-      "type": "object"
-    },
-    "v1FindAllImportsResponse": {
-      "properties": {
-        "imports": {
-          "items": {
-            "$ref": "#/definitions/v1Import",
-            "type": "object"
-          },
-          "title": "ALWAYS. Definition of a list of imports",
-          "type": "array"
-        },
-        "meta": {
-          "$ref": "#/definitions/apisearchv1Metadata",
-          "title": "ALWAYS. Definition of the request's pagination results"
-        }
-      },
-      "title": "Definition of a response containing a list of imports",
-      "type": "object"
-    },
-    "v1FindOneImportResponse": {
-      "properties": {
-        "import": {
-          "$ref": "#/definitions/v1Import",
-          "title": "ALWAYS. Definition of an import"
-        }
-      },
-      "title": "Definition of a response containing a single import",
-      "type": "object"
-    },
-    "v1Import": {
-      "properties": {
-        "accountEmail": {
-          "title": "Definition of a user uuid (of the user who created this import)",
-          "type": "string"
-        },
-        "createdAt": {
-          "format": "int64",
-          "title": "Definition of a created At date",
-          "type": "string"
-        },
-        "entity": {
-          "$ref": "#/definitions/ImportEntity"
-        },
-        "fileName": {
-          "title": "Definition of a file name (original name of the file)",
-          "type": "string"
-        },
-        "operation": {
-          "type": "string"
-        },
-        "state": {
-          "$ref": "#/definitions/v1ImportState",
-          "title": "Definition of a status"
-        },
-        "totalRecords": {
-          "description": "ALWAYS. Definition of total amount of records present in the file.",
-          "format": "int32",
-          "type": "integer"
-        },
-        "updatedAt": {
-          "format": "int64",
-          "title": "Definition of an updated At date",
-          "type": "string"
-        },
-        "uuid": {
-          "title": "Definition of an import uuid",
-          "type": "string"
-        },
-        "webshopUuid": {
-          "title": "Definition of a webshop uuid (of the webshop associated with this import)",
-          "type": "string"
-        }
-      },
-      "title": "Definition of an import object",
-      "type": "object"
-    },
-    "v1ImportServicefindAllBody": {
-      "properties": {
-        "queryData": {
-          "$ref": "#/definitions/v1QueryData",
-          "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
-        }
-      },
-      "title": "Definition of a request to fetch a list of imports",
-      "type": "object"
-    },
-    "v1ImportState": {
-      "default": "IN_QUEUE",
-      "enum": [
-        "IN_QUEUE",
-        "IMPORTING",
-        "COMPLETED",
-        "COMPLETED_WITH_ERRORS",
-        "INVALID_OPERATION_TYPE",
-        "FAILED_HEADERS",
-        "FAILED_WITH_VALIDATION_ERRORS",
-        "FAILED_UNEXPECTEDLY"
-      ],
-      "title": "Definition of an enum containing the possible states of an import",
-      "type": "string"
-    },
-    "v1LinksResponse": {
-      "properties": {
-        "page": {
-          "$ref": "#/definitions/servicessupply_serviceapiv1Pageable",
-          "title": "page settings"
-        },
-        "supplierProducts": {
-          "items": {
-            "$ref": "#/definitions/v1SingleSupplierLink",
-            "type": "object"
-          },
-          "title": "the links",
-          "type": "array"
-        }
-      },
-      "title": "definition for links result",
-      "type": "object"
-    },
-    "v1SingleSupplierLink": {
-      "properties": {
-        "couplingType": {
-          "format": "int32",
-          "title": "the coupling type",
-          "type": "integer"
-        },
-        "supplier": {
-          "$ref": "#/definitions/v1SingleSupplierLinkSupplier",
-          "title": "the supplier"
-        },
-        "supplierProduct": {
-          "$ref": "#/definitions/v1SingleSupplierLinkSupplierProduct",
-          "title": "the supplier product"
-        },
-        "webshopProduct": {
-          "$ref": "#/definitions/v1SingleSupplierLinkWebshopProduct",
-          "title": "the webshop product"
-        }
-      },
-      "title": "Definition for a Single Supplier link response",
-      "type": "object"
-    },
-    "v1SingleSupplierLinkSupplier": {
-      "properties": {
-        "id": {
-          "format": "int64",
-          "title": "the supplier id",
-          "type": "string"
-        },
-        "name": {
-          "title": "the supplier name",
-          "type": "string"
-        },
-        "uuid": {
-          "title": "the supplier uuid",
-          "type": "string"
-        }
-      },
-      "title": "definition of supplier within a single supplier link",
-      "type": "object"
-    },
-    "v1SingleSupplierLinkSupplierProduct": {
-      "properties": {
-        "active": {
-          "title": "the supplier product active status",
-          "type": "boolean"
-        },
-        "availability": {
-          "title": "the supplier product availability",
-          "type": "boolean"
-        },
-        "availabilityDate": {
-          "format": "int64",
-          "title": "the supplier product availability date",
-          "type": "string"
-        },
-        "canBeEdited": {
-          "title": "the supplier product can be edited setting",
-          "type": "boolean"
-        },
-        "costPrice": {
-          "format": "float",
-          "title": "OPTIONAL. Definition of a supplier product cost price",
-          "type": "number"
-        },
-        "currentStockOnHand": {
-          "format": "int32",
-          "title": "the supplier product current stock on hand",
-          "type": "integer"
-        },
-        "deliveryTime": {
-          "description": "SOMETIMES. Definition of a supplier product delivery time.",
-          "format": "int32",
-          "type": "integer"
-        },
-        "discountPrice": {
-          "format": "float",
-          "title": "OPTIONAL. Definition of a supplier product discount price",
-          "type": "number"
-        },
-        "eanCode": {
-          "title": "the supplier product ean code",
-          "type": "string"
-        },
-        "eoq": {
-          "format": "int32",
-          "title": "OPTIONAL. Definition of a supplier product EOQ",
-          "type": "integer"
-        },
-        "id": {
-          "format": "int64",
-          "title": "supplier product id",
-          "type": "string"
-        },
-        "minimumPurchaseQuantity": {
-          "format": "int32",
-          "title": "the supplier product MOQ",
-          "type": "integer"
-        },
-        "name": {
-          "title": "the supplier product name",
-          "type": "string"
-        },
-        "optimalPreferred": {
-          "title": "the supplier product optimal status",
-          "type": "boolean"
-        },
-        "preferred": {
-          "title": "the supplier product preferred status",
-          "type": "boolean"
-        },
-        "price": {
-          "format": "double",
-          "title": "the supplier product price",
-          "type": "number"
-        },
-        "purchaseInQuantitiesOf": {
-          "format": "int32",
-          "title": "the supplier product lot size",
-          "type": "integer"
-        },
-        "secondaryCurrency": {
-          "title": "OPTIONAL. Definition of a supplier product secondary currency",
-          "type": "string"
-        },
-        "secondaryCurrencyPrice": {
-          "format": "float",
-          "title": "OPTIONAL. Definition of a supplier product secondary currency price",
-          "type": "number"
-        },
-        "sku": {
-          "title": "the supplier product sku",
-          "type": "string"
-        },
-        "status": {
-          "format": "int32",
-          "title": "the supplier product status",
-          "type": "integer"
-        },
-        "stockPosition": {
-          "format": "int32",
-          "title": "SOMETIMES. Definition of a supplier product stock position",
-          "type": "integer"
-        },
-        "uuid": {
-          "title": "supplier product uuid",
-          "type": "string"
-        },
-        "volume": {
-          "format": "double",
-          "title": "SOMETIMES. Definition of a supplier product volume in cubic centimeters",
-          "type": "number"
-        },
-        "weight": {
-          "format": "double",
-          "title": "SOMETIMES. Definition of a supplier product weight in grams",
-          "type": "number"
-        }
-      },
-      "title": "definition of supplier product within a single supplier link",
-      "type": "object"
-    },
-    "v1SingleSupplierLinkWebshopProduct": {
-      "properties": {
-        "id": {
-          "format": "int64",
-          "title": "the webshop product id;",
-          "type": "string"
-        },
-        "name": {
-          "title": "the webshop product name",
-          "type": "string"
-        }
-      },
-      "title": "definition of webshop product within a single supplier link",
-      "type": "object"
-    },
-    "v1SuppliersNameResponse": {
-      "properties": {
-        "page": {
-          "$ref": "#/definitions/servicessupply_serviceapiv1Pageable",
-          "title": "page settings. May be nullable if there is no pagination"
-        },
-        "suppliers": {
-          "items": {
-            "$ref": "#/definitions/v1SuppliersNameResponseSupplier",
-            "type": "object"
-          },
-          "title": "list of supplier names",
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
-    "v1SuppliersNameResponseSupplier": {
-      "properties": {
-        "id": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "name": {
-          "type": "string"
-        },
-        "uuid": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "v1SupplyImportServicefetchErrorLinesBody": {
-      "properties": {
-        "queryData": {
-          "$ref": "#/definitions/v1QueryData",
-          "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
-        }
-      },
-      "title": "Definition of a request to fetch a list of lines with errors",
-      "type": "object"
-    },
-    "v1WebshopProductImportServicefetchErrorLinesBody": {
-      "properties": {
-        "queryData": {
-          "$ref": "#/definitions/v1QueryData",
-          "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
-        }
-      },
-      "title": "Definition of a request to fetch a list of lines with errors",
-      "type": "object"
-    },
-    "v2FindProposedOrdersIssuesResponse": {
-      "properties": {
-        "issues": {
-          "items": {
-            "$ref": "#/definitions/v2FindProposedOrdersIssuesResponseIssue",
-            "type": "object"
-          },
-          "title": "ALWAYS. Definition of a list of issues",
-          "type": "array"
-        }
-      },
-      "title": "Definition of a find proposed orders issues response",
-      "type": "object"
-    },
-    "v2FindProposedOrdersIssuesResponseIssue": {
-      "properties": {
-        "issue": {
-          "$ref": "#/definitions/v2ProposedOrderIssue",
-          "title": "ALWAYS. Definition of a proposed order issue"
-        },
-        "total": {
-          "description": "ALWAYS. Definition of the number of issues. If higher than 1000 returns \"1000+\", otherwise returns the total number of issues.",
-          "type": "string"
-        }
-      },
-      "title": "Definition of an issue",
-      "type": "object"
-    },
-    "v2GenerateTokenResponse": {
-      "properties": {
-        "token": {
-          "title": "ALWAYS. Definition of the generated token",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "v2GetIdentityResponse": {
-      "properties": {
-        "email": {
-          "title": "ALWAYS. Definition of the the account's email",
-          "type": "string"
-        },
-        "userHash": {
-          "title": "ALWAYS. Definition of the user's hash",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "v2ProposedOrderIssue": {
-      "default": "OVERDUE_ORDERS",
-      "enum": [
-        "OVERDUE_ORDERS",
-        "TODAYS_ORDERS",
-        "UNPLANNED_ORDERS"
-      ],
-      "type": "string"
-    },
     "Frontend_agents_v1_addStep_postBody": {
       "type": "object",
       "properties": {
@@ -24132,23 +23255,6 @@
         }
       }
     },
-    "Frontend_optiplyIntegrations_v1_createLinkedSource_postBody": {
-      "type": "object",
-      "properties": {
-        "source": {
-          "type": "object",
-          "properties": {
-            "tap": {
-              "type": "string"
-            },
-            "config": {
-              "type": "object",
-              "properties": {}
-            }
-          }
-        }
-      }
-    },
     "Frontend_products_v3_exports_export_postBody": {
       "type": "object",
       "properties": {
@@ -24706,27 +23812,6 @@
         "sort_by"
       ]
     },
-    "FrontendCsvImportData": {
-      "type": "object",
-      "properties": {
-        "fileName": {
-          "type": "string"
-        },
-        "rows": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        },
-        "matchedColumnsMap": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        }
-      }
-    },
     "FrontendExportRow": {
       "type": "object",
       "properties": {
@@ -24781,267 +23866,51 @@
         }
       }
     },
-    "ConfirmedSingleWebshop": {
+    "Frontend_agents_v1_insightAct_postBody": {
       "type": "object",
       "properties": {
-        "uuid": {
+        "action": {
           "type": "string",
-          "format": "uuid"
+          "enum": [
+            "explain",
+            "resolve"
+          ]
         },
-        "id": {
-          "type": "integer",
-          "format": "int64"
-        },
-        "createdAt": {
-          "description": "Source Java type Timestamp; serialization not independently established."
-        },
-        "updatedAt": {
-          "description": "Source Java type Timestamp; serialization not independently established."
-        },
-        "deletedAt": {
-          "description": "Source Java type Timestamp; serialization not independently established."
-        },
-        "url": {
-          "type": "string"
-        },
-        "stockCosts": {
-          "type": "integer"
-        },
-        "warehouseCapacity": {
-          "type": "integer"
-        },
-        "defaultWarehouse": {
-          "type": "string"
-        },
-        "marginCatA": {
-          "type": "number"
-        },
-        "marginCatB": {
-          "type": "number"
-        },
-        "marginCatC": {
-          "type": "number"
-        },
-        "serviceLevelCatA": {
-          "type": "number"
-        },
-        "serviceLevelCatB": {
-          "type": "number"
-        },
-        "serviceLevelCatC": {
-          "type": "number"
-        },
-        "handle": {
-          "type": "string"
-        },
-        "defaultReceiptQuantity": {
-          "type": "string"
-        },
-        "settings": {
-          "$ref": "#/definitions/ConfirmedWebshopSettings"
-        },
-        "consolidationStrategy": {
-          "$ref": "#/definitions/ConfirmedWebshopConsolidation"
-        },
-        "couplings": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/ConfirmedWebshopCoupling"
-          }
-        }
-      },
-      "x-source": "https://github.com/Optiply/optiply-ms-webshop-service/blob/804da5624af8cd9b738391ba4774960cdfa7d3f6/webshop-service/src/main/java/com/optiply/services/webshop/endpoints/model/api/rest/responses/SingleWebshopResult.java"
-    },
-    "ConfirmedWebshopSettings": {
-      "type": "object",
-      "properties": {
-        "backorders": {
-          "type": "boolean"
-        },
-        "triggerTacticalRun": {
-          "type": "boolean"
-        },
-        "enableMultiSupplier": {
-          "type": "boolean"
-        },
-        "usingJavaEndpoint": {
-          "type": "boolean"
-        },
-        "runJobs": {
-          "type": "boolean"
-        },
-        "wholesale": {
-          "type": "boolean"
-        },
-        "advancedForecasting": {
-          "type": "boolean"
-        },
-        "usingBuyModule": {
-          "type": "boolean"
-        },
-        "reactingToLostSales": {
-          "type": "boolean"
-        },
-        "activeStockRecording": {
-          "type": "boolean"
-        },
-        "usingOrderPlanning": {
-          "type": "boolean"
-        },
-        "advancedMultiSupplier": {
-          "type": "boolean"
-        },
-        "usingProductGraphV2": {
-          "type": "boolean"
-        },
-        "currency": {
-          "type": "string"
-        },
-        "enableSupplierEditor": {
-          "type": "boolean"
-        },
-        "enablePromotions": {
-          "type": "boolean"
-        },
-        "enableContainers": {
-          "type": "boolean"
-        },
-        "enableTimeDependentStockPosition": {
-          "type": "boolean"
-        },
-        "productCategoryHistoryLength": {
-          "type": "integer"
-        },
-        "productCategoryInputData": {
-          "description": "Source Java type ProductCategoryInputData; serialization not independently established."
-        },
-        "yearlySeasonalityForecastAdjustment": {
-          "type": "number"
-        },
-        "outlierFiltering": {
-          "type": "boolean"
-        }
-      },
-      "x-source": "https://github.com/Optiply/optiply-ms-webshop-service/blob/804da5624af8cd9b738391ba4774960cdfa7d3f6/webshop-service/src/main/java/com/optiply/services/webshop/endpoints/model/api/rest/responses/SingleWebshopResult.java"
-    },
-    "ConfirmedWebshopConsolidation": {
-      "type": "object",
-      "properties": {
-        "supplier": {
-          "type": "string"
-        },
-        "webshopProduct": {
-          "type": "string"
-        },
-        "supplierProduct": {
-          "type": "string"
-        },
-        "stock": {
-          "type": "string"
-        },
-        "buyOrder": {
-          "type": "string"
-        },
-        "buyOrderLine": {
-          "type": "string"
-        },
-        "sellOrder": {
-          "type": "string"
-        },
-        "sellOrderLine": {
-          "type": "string"
-        },
-        "itemDelivery": {
-          "type": "string"
-        }
-      },
-      "x-source": "https://github.com/Optiply/optiply-ms-webshop-service/blob/804da5624af8cd9b738391ba4774960cdfa7d3f6/webshop-service/src/main/java/com/optiply/services/webshop/endpoints/model/api/rest/responses/SingleWebshopResult.java"
-    },
-    "ConfirmedWebshopCoupling": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "integer",
-          "format": "int64"
-        },
-        "uuid": {
+        "subject_uuid": {
           "type": "string",
-          "format": "uuid"
-        },
-        "importEnabled": {
-          "type": "boolean"
-        },
-        "currentlyImporting": {
-          "type": "boolean"
-        },
-        "syncingSuppliers": {
-          "type": "boolean"
-        },
-        "syncingWebshopProducts": {
-          "type": "boolean"
-        },
-        "syncingSupplierProducts": {
-          "type": "boolean"
-        },
-        "syncingBuyOrders": {
-          "type": "boolean"
-        },
-        "syncingSellOrders": {
-          "type": "boolean"
-        },
-        "syncingItemDeliveries": {
-          "type": "boolean"
-        },
-        "syncingStocks": {
-          "type": "boolean"
-        },
-        "disconnected": {
-          "type": "boolean"
-        },
-        "recordsEventsAfter": {
-          "description": "Source Java type LocalDateTime; serialization not independently established."
-        },
-        "couplingType": {
-          "type": "integer"
-        },
-        "name": {
-          "type": "string"
-        }
-      },
-      "x-source": "https://github.com/Optiply/optiply-ms-webshop-service/blob/804da5624af8cd9b738391ba4774960cdfa7d3f6/webshop-service/src/main/java/com/optiply/services/webshop/endpoints/model/api/rest/responses/SingleWebshopResult.java"
-    },
-    "ConfirmedManyWebshops": {
-      "type": "object",
-      "properties": {
-        "webshops": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/ConfirmedSingleWebshop"
-          }
+          "description": "One supplier of a grouped card; the conversation is about that supplier only"
         }
       }
     },
-    "ConfirmedHubspotIdentificationRequest": {
+    "Frontend_agents_v1_insightMute_postBody": {
       "type": "object",
+      "required": [
+        "scope"
+      ],
       "properties": {
-        "email": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "webshop",
+            "supplier",
+            "entities"
+          ]
+        },
+        "kind": {
           "type": "string"
         },
-        "firstName": {
+        "supplier_uuid": {
           "type": "string"
-        }
-      },
-      "required": [
-        "email",
-        "firstName"
-      ]
-    },
-    "ConfirmedHubspotIdentificationResponse": {
-      "type": "object",
-      "properties": {
-        "token": {
+        },
+        "entity_uuids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reason": {
           "type": "string",
-          "x-nullable": true
+          "maxLength": 500
         }
       }
     }

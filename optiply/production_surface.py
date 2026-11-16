@@ -14,8 +14,34 @@ METHODS = {'get', 'post', 'put', 'patch', 'delete'}
 SDK_ORIGIN = 'https://api.optiply.com'
 
 
-# Explicit task scope: legacy authentication is excluded, not silently lost.
-EXCLUDED_RESOURCES = {'auth.v2.token': 'https://app.optiply.com/api/auth/oauth/token'}
+# Explicit task scope: configured resources with no SDK operation, never silently
+# lost. Legacy authentication and the retired import service are owner exclusions;
+# the rest are entries the FE production build does not call (FE-exact, 2026-11-16).
+# OPERATOR_SCOPE.md records each decision; the surface files carry the reasons.
+EXCLUDED_RESOURCES = {
+    'account.v2.fetchIntercomData': 'https://api.optiply.com/api/account/v2/intercom/identity/{accountUuid}',
+    'account.v2.generateIntercomToken': 'https://api.optiply.com/api/account/v2/{accountUuid}/intercom/messenger/token',
+    'account.v2.getHubspotIdToken': 'https://api.optiply.com/api/account/v2/hubspot/identification-token',
+    'agents.v1.insightSnooze': 'https://app.optiply.com/api/agents/v1/{webshopUuid}/insights/{insightId}/snooze',
+    'agents.v1.insightSubCardSnooze': 'https://app.optiply.com/api/agents/v1/{webshopUuid}/insights/{insightId}/sub_cards/{subjectUuid}/snooze',
+    'auth.v2.token': 'https://app.optiply.com/api/auth/oauth/token',
+    'deliveriesGRPC.v2.findAllIssues': 'https://api.optiply.com/api/buy-order/v2/{webshopUuid}/delivery/issues',
+    'imports.v1.upload': 'https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/webshop-product?operation=UPDATE&identifier={identifier}',
+    'imports.v1.uploadSuppliers': 'https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/supplier?operation={operation}&identifier={identifier}',
+    'importsGRPC.v1.findAll': 'https://api.optiply.com/api/import/v1/{webshopUuid}/imports',
+    'importsGRPC.v1.findOne': 'https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}',
+    'importsGRPC.v1.retry': 'https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}/retry',
+    'productImport.v1.fetchErrorLines': 'https://api.optiply.com/api/product-import/v1/{webshopUuid}/import/{uuid}/errors',
+    'proposedBuyOrdersGRPC.v2.findAllIssues': 'https://api.optiply.com/api/buy-order/v2/{webshopUuid}/proposed/issues',
+    'supplyGRPC.v1.createSupplier': 'https://api.optiply.com/api/supply/v1/{webshopUUID}/supplier',
+    'supplyGRPC.v1.disconnectedWebshopProducts': 'https://api.optiply.com/api/supply/v1/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected',
+    'supplyGRPC.v1.fetchSuppliers': 'https://api.optiply.com/api/supply/v1/{webshopUUID}/suppliers/name',
+    'supplyGRPC.v1.links': 'https://api.optiply.com/api/supply/v1/supplier/products/links',
+    'supplyImport.v1.fetchErrorLines': 'https://api.optiply.com/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors',
+    'webshop.v1.fetchAll': 'https://app.optiply.com/api/webshop/v1/webshops',
+    'webshop.v1.fetchOne': 'https://app.optiply.com/api/webshop/v1/webshop/{id}',
+    'webshopLegacy.v1.parameters': 'https://app.optiply.com/api/legacy/webshops/{id}/servicelevelparameters',
+}
 
 
 def path_items(spec):

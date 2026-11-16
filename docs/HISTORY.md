@@ -195,3 +195,41 @@ where `base_url` checks out.
 4. `for-atlas/` bug-report-style tracking was deliberately not carried over —
    this repo should track its own issues however Optiply tracks
    customer-facing SDK issues, not via the internal SDK's development log.
+
+## FE-exact scope and re-pin to the production build (2026-11-16)
+
+The owner decided the external SDK replicates the web app: it exposes exactly the
+method + URL pairs the current FE production build sends. This replaced the
+2026-09-18 rule ("the entire pinned configuration is the inventory; missing call
+sites are not exclusion evidence") and the owner-confirmed continuity for HubSpot
+identification, the app-host webshop lookups and the delivery-issues read.
+
+How it was established, at FE `7237259e1a83ed749bd4c4eca5773f75b186cc44`
+(`v2-last-deploy`, 2026-11-11; the SDK had been pinned to `a8ed3114`, 2026-09-17):
+
+- Configuration diff against the old pin: 18 entries added (17 agent routes, among
+  them the insight cards and feedback deletion, plus the HotGlue job status), 4
+  removed (the legacy `optiplyIntegrations` routes).
+- Call-site scan: every `getEndpointForResource` call in non-test TypeScript, the
+  HTTP method its enclosing service method (or a same-file helper) sends, and
+  whether that service method is referenced anywhere else. Two helpers pass the
+  resource name through a variable (agent feedback, insight sub-card actions);
+  they were resolved by reading the code. Judged per operation: kept if the build
+  sends the operation's method on any of its resources. Same-URL pairs with a
+  different method (a GET and a PATCH sharing a URL) are resource aliases, not gaps.
+- Result: 18 operations never sent were removed (the 5 retired import-service
+  operations had already been removed that day for a separate reason); 16 the
+  build sends were added; 16 more configuration entries became FE-exact
+  exclusions next to legacy auth and the retired import service. The scan found
+  one removal the first pass missed: the app-host webshop list, which lived in the
+  `x-optiply-origins` extension the first scan did not enumerate. The build lists
+  webshops through the API-host route only.
+- The build still wires the retired import service's two `use-csv` uploads; they
+  stay excluded on the backend lead's retirement confirmation.
+- The acceptance surface reads `configuration-acceptance.json` at the same
+  production revision. The newer acceptance deploy (`0dde617f`, 2026-11-13) has 7
+  entries production lacks or dropped (MFA, billing signup, Intercom), which would
+  break the environments' one-resource-set parity check.
+- Side finding for the FE team: the build calls three resource names that are not
+  in its configuration (`invoiceMatching.v1.auditResult`,
+  `invoiceMatching.v1.supplierMemory`, `promotionsGRPC.v1.update`).

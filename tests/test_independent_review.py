@@ -132,8 +132,16 @@ class IndependentReviewRegression(unittest.TestCase):
             self.assertFalse(report['candidate_surface_ready'],mutation)
         report=audit(expected,spec,baseline)
         self.assertEqual(report['unbound_configured_resources'],[])
-        self.assertEqual([r['resource'] for r in report['excluded_configured_resources']],['auth.v2.token'])
-        self.assertNotIn('DeliveryServiceV2_findIssues',report['known_runtime_blockers'])
+        self.assertEqual(sorted(r['resource'] for r in report['excluded_configured_resources']),
+                         ['account.v2.fetchIntercomData','account.v2.generateIntercomToken','account.v2.getHubspotIdToken',
+                          'agents.v1.insightSnooze','agents.v1.insightSubCardSnooze','auth.v2.token',
+                          'deliveriesGRPC.v2.findAllIssues','imports.v1.upload','imports.v1.uploadSuppliers',
+                          'importsGRPC.v1.findAll','importsGRPC.v1.findOne','importsGRPC.v1.retry',
+                          'productImport.v1.fetchErrorLines','proposedBuyOrdersGRPC.v2.findAllIssues',
+                          'supplyGRPC.v1.createSupplier','supplyGRPC.v1.disconnectedWebshopProducts',
+                          'supplyGRPC.v1.fetchSuppliers','supplyGRPC.v1.links','supplyImport.v1.fetchErrorLines',
+                          'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.parameters'])
+        self.assertEqual(report['known_runtime_blockers'],[])
         self.assertFalse(report['publication_authorized'])
 
 if __name__=='__main__': unittest.main()

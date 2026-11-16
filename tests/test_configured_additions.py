@@ -8,6 +8,7 @@ from optiply.spec import load_spec, default_spec_path
 UPLOAD='Frontend_integrations_v1_uploadFile_post'
 SHOP='00000000-0000-4000-8000-000000000001'
 IMPORT='00000000-0000-4000-8000-000000000002'
+RETIRED_IMPORT_RESOURCES=('imports.v1.upload','imports.v1.uploadSuppliers','importsGRPC.v1.findAll','importsGRPC.v1.findOne','importsGRPC.v1.retry')
 PATH={'webshopUuid':SHOP,'flowId':'fixture-flow','tenant':'1','taps':'file'}
 
 class ConfiguredAdditionTests(unittest.TestCase):
@@ -52,16 +53,20 @@ class ConfiguredAdditionTests(unittest.TestCase):
         with self.assertRaises(OptiplyError):
             c.call(UPLOAD,path_params=PATH,files={'data':('fixture.csv',b'fixture')})
 
-    def test_import_identifier_is_not_the_tenant(self):
-        c=self.client(lambda r:httpx.Response(200,json={}))
-        result=c.call('ImportService_findOne',path_params={'import_uuid':IMPORT},dry_run=True)
-        self.assertEqual(result.data['url'],f'https://api.optiply.com/api/import/v1/{SHOP}/import/{IMPORT}')
-        self.assertEqual(c.spec.get('ImportService_retry').risk,'write')
+    def test_retired_import_service_is_excluded_and_never_sent(self):
+        c=self.client(lambda r:self.fail('retired import service must not send'),app_bearer_token='offline-app-fixture')
+        for resource in RETIRED_IMPORT_RESOURCES:
+            self.assertTrue(c.spec.resource(resource)['excluded'])
+            self.assertFalse(c.spec.resource(resource)['operations'])
+            with self.assertRaises(OptiplyError): c.call_resource(resource,dry_run=True)
+        self.assertFalse([op for op in c.spec.document['paths'] if op.startswith('/api/import/v1/')])
 
-    def test_supplier_v1_does_not_overwrite_existing_v2(self):
+    def test_supplier_v2_create_stays_and_unused_v1_create_is_excluded(self):
+        # The FE creates suppliers through v2 only; the v1 entry is an FE-exact exclusion.
         s=load_spec(default_spec_path())
         self.assertEqual(s.get('SupplierService_create').path,'/api/supply/v2/{webshopUuid}/supplier')
-        self.assertEqual(s.get('Frontend_supplyGRPC_v1_createSupplier_post').path,'/api/supply/v1/{webshopUuid}/supplier')
+        self.assertTrue(s.resource('supplyGRPC.v1.createSupplier')['excluded'])
+        self.assertFalse([op for op in s if op.path=='/api/supply/v1/{webshopUuid}/supplier'])
 
     def test_export_rename_uses_source_field_and_query_listing_is_get(self):
         c=self.client(lambda r:httpx.Response(200,json={}))
@@ -84,18 +89,95 @@ class ConfiguredAdditionTests(unittest.TestCase):
         with self.assertRaisesRegex(OptiplyError,'user_uuid'):
             c.call_resource('agents.v1.addStep',path_params={'planId':'fixture'},body={})
 
-    def test_text_only_multipart_and_configured_query_literal(self):
+    def test_fe_exact_additions_match_the_fe_call_sites(self):
+        # FE 7237259e agent-homepage/agent-feedback/imports services; risk follows the method.
+        expected={
+            'Frontend_agents_v1_insights_get':('GET','/insights','read'),
+            'Frontend_agents_v1_insightsHandled_get':('GET','/insights/handled','read'),
+            'Frontend_agents_v1_insightMutes_get':('GET','/insights/mutes','read'),
+            'Frontend_agents_v1_insightMuteDelete_delete':('DELETE','/insights/mutes/{muteId}','destructive'),
+            'Frontend_agents_v1_insight_get':('GET','/insights/{insightId}','read'),
+            'Frontend_agents_v1_insightAct_post':('POST','/insights/{insightId}/act','write'),
+            'Frontend_agents_v1_insightComplete_post':('POST','/insights/{insightId}/complete','write'),
+            'Frontend_agents_v1_insightDismiss_post':('POST','/insights/{insightId}/dismiss','write'),
+            'Frontend_agents_v1_insightRestore_post':('POST','/insights/{insightId}/restore','write'),
+            'Frontend_agents_v1_insightMute_post':('POST','/insights/{insightId}/mute','write'),
+            'Frontend_agents_v1_insightSubCardRows_get':('GET','/insights/{insightId}/sub_cards/{subjectUuid}/rows','read'),
+            'Frontend_agents_v1_insightSubCardComplete_post':('POST','/insights/{insightId}/sub_cards/{subjectUuid}/complete','write'),
+            'Frontend_agents_v1_insightSubCardDismiss_post':('POST','/insights/{insightId}/sub_cards/{subjectUuid}/dismiss','write'),
+            'Frontend_agents_v1_insightSubCardRestore_post':('POST','/insights/{insightId}/sub_cards/{subjectUuid}/restore','write'),
+            'Frontend_agents_v1_feedbackRun_delete':('DELETE','/feedback/{runId}','destructive'),
+        }
+        s=load_spec(default_spec_path())
+        for name,(method,suffix,risk) in expected.items():
+            with self.subTest(operation=name):
+                op=s.get(name)
+                self.assertEqual((op.method.upper(),op.origin,op.path,op.risk),
+                                 (method,'https://app.optiply.com','/api/agents/v1/{webshopUuid}'+suffix,risk))
+                self.assertEqual({p.name for p in op.params if p.location=='header'},{'X-User-UUID','X-Webshop-UUID'})
+        status=s.get('Frontend_integrations_v1_retrieveJobStatus_get')
+        self.assertEqual((status.method,status.origin,status.path,status.risk),
+                         ('get','https://app.optiply.com','/api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/status','read'))
+        self.assertEqual({p.name:p.required for p in status.params if p.location=='query'},{'job_root':True,'include_status':False})
+
+    def test_insight_writes_send_fe_bodies_headers_and_language(self):
+        seen=[]
         def handle(r):
-            self.assertEqual(r.url.params['operation'],'UPDATE')
-            self.assertEqual(r.url.params['identifier'],'SKU')
+            seen.append(r)
+            return httpx.Response(204) if r.method=='DELETE' else httpx.Response(200,json={'id':'fixture'})
+        c=self.client(handle,app_bearer_token='offline-app-fixture',user_uuid=IMPORT)
+        c.call('Frontend_agents_v1_insightMute_post',path_params={'insightId':'card-1'},query={'lang':'nl'},
+               body={'scope':'supplier','supplier_uuid':IMPORT,'reason':'fixture'})
+        c.call('Frontend_agents_v1_insightAct_post',path_params={'insightId':'card-1'},body={'action':'resolve'})
+        c.call('Frontend_agents_v1_insightSubCardDismiss_post',path_params={'insightId':'card-1','subjectUuid':IMPORT})
+        c.call('Frontend_agents_v1_insightMuteDelete_delete',path_params={'muteId':'mute-1'})
+        c.call('Frontend_agents_v1_feedbackRun_delete',path_params={'runId':'run-1'})
+        self.assertEqual([(r.method,r.url.path) for r in seen],[
+            ('POST',f'/api/agents/v1/{SHOP}/insights/card-1/mute'),
+            ('POST',f'/api/agents/v1/{SHOP}/insights/card-1/act'),
+            ('POST',f'/api/agents/v1/{SHOP}/insights/card-1/sub_cards/{IMPORT}/dismiss'),
+            ('DELETE',f'/api/agents/v1/{SHOP}/insights/mutes/mute-1'),
+            ('DELETE',f'/api/agents/v1/{SHOP}/feedback/run-1')])
+        self.assertEqual(seen[0].url.params['lang'],'nl')
+        import json
+        self.assertEqual(json.loads(seen[0].content),{'scope':'supplier','supplier_uuid':IMPORT,'reason':'fixture'})
+        for r in seen:
+            self.assertEqual((r.url.host,r.headers['authorization'],r.headers['x-webshop-uuid'],r.headers['x-user-uuid']),
+                             ('app.optiply.com','Bearer offline-app-fixture',SHOP,IMPORT))
+        with self.assertRaises(OptiplyError):
+            c.call('Frontend_agents_v1_insightMute_post',path_params={'insightId':'card-1'},body={'reason':'no scope'})
+        with self.assertRaises(OptiplyError):
+            c.call('Frontend_agents_v1_insightMute_post',path_params={'insightId':'card-1'},body={'scope':'everything'})
+        self.assertEqual(len(seen),5)
+
+    def test_hotglue_job_status_needs_job_root(self):
+        seen=[]
+        c=self.client(lambda r:(seen.append(r) or httpx.Response(200,json={'status':'fixture'})),app_bearer_token='offline-app-fixture')
+        path={'flowId':'pf3QPfFOz','tenant':42}
+        c.call_resource('integrations.v1.retrieveJobStatus',path_params=path,query={'job_root':'fixture-root'})
+        self.assertEqual(str(seen[0].url),f'https://app.optiply.com/api/hotglue/v1/hotglue/{SHOP}/jobs/pf3QPfFOz/42/status?job_root=fixture-root')
+        with self.assertRaises(OptiplyError):
+            c.call_resource('integrations.v1.retrieveJobStatus',path_params=path)
+        self.assertEqual(len(seen),1)
+
+    def test_text_only_multipart(self):
+        def handle(r):
             self.assertTrue(r.headers['content-type'].startswith('multipart/form-data; boundary='))
-            self.assertIn(b'name="data"',r.read())
-            self.assertIn(b'"rows": []',r.read())
-            return httpx.Response(201)
+            self.assertIn(b'name="ingested_invoice_id"',r.read())
+            self.assertIn(b'fixture-invoice',r.read())
+            return httpx.Response(200,json={})
         c=self.client(handle,app_bearer_token='offline-app-fixture')
-        c.call_resource('imports.v1.upload',query={'identifier':'SKU'},body={'data':'{"rows": []}'})
+        c.call_resource('invoiceMatching.v1.match',body={'webshop_uuid':SHOP,'bo_ids':'1','mode':'two_way','ingested_invoice_id':'fixture-invoice'})
+
+    def test_configured_query_literal_is_sent_and_cannot_be_overridden(self):
+        def handle(r):
+            self.assertEqual(r.url.params['config'],'true')
+            return httpx.Response(200,json={})
+        c=self.client(handle,app_bearer_token='offline-app-fixture')
+        path={'flowID':'fixture-flow','webshopID':'1'}
+        c.call_resource('integrations.v1.retrieveLinkedSources',path_params=path)
         with self.assertRaisesRegex(OptiplyError,'cannot be overridden'):
-            c.call_resource('imports.v1.upload',query={'identifier':'SKU','operation':'INSERT'},body={'data':'{}'})
+            c.call_resource('integrations.v1.retrieveLinkedSources',path_params=path,query={'config':'false'})
 
     def test_binary_response_is_not_lossily_decoded(self):
         data=b'\x00\xff\xfe\x01'
@@ -126,11 +208,16 @@ class ConfiguredAdditionTests(unittest.TestCase):
 
     def test_every_configured_resource_is_accounted_for_and_gaps_stay_visible(self):
         c=self.client(lambda r:self.fail('must not send'))
-        self.assertEqual(len(c.spec.configured_resources),251)
+        self.assertEqual(len(c.spec.configured_resources),265)  # FE 7237259e; 251 at the earlier a8ed3114 pin
         for resource in c.spec.configured_resources:
             self.assertEqual(c.spec.resource(resource)['resource'],resource)
-        for name in ('account.v2.getHubspotIdToken','webshop.v1.fetchAll','webshop.v1.fetchOne'):
+            # Every entry has an operation or is an explicit exclusion, never both.
+            info=c.spec.resource(resource)
+            self.assertNotEqual(bool(info['operations']),info['excluded'],resource)
+        for name in ('agents.v1.insights','agents.v1.feedbackRun','integrations.v1.retrieveJobStatus'):
             self.assertTrue(c.spec.resource(name)['contract_resolved'])
+        for name in ('account.v2.getHubspotIdToken','webshop.v1.fetchAll','webshop.v1.fetchOne'):
+            self.assertTrue(c.spec.resource(name)['excluded'])
         self.assertTrue(c.spec.resource('auth.v2.token')['excluded'])
         self.assertFalse(c.spec.resource('auth.v2.token')['operations'])
         with self.assertRaisesRegex(OptiplyError,'not in the production configuration'):

@@ -2,6 +2,100 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## FE-exact surface, re-pinned to the production build (2026-11-16)
+
+Owner decision: the external SDK now exposes exactly the HTTP method + URL pairs
+the web app's current production build sends. Both surface files are re-pinned
+from FE `a8ed3114` (2026-09-17) to the production build `7237259e`
+(`v2-last-deploy`, deployed 2026-11-11); the acceptance catalog is read from
+the same revision so both keep one resource set. This supersedes the 2026-09-18
+rule that missing call sites are not exclusion evidence, and the owner-confirmed
+continuity for HubSpot identification, the app-host webshop lookups and the
+delivery-issues read. `OPERATOR_SCOPE.md` has the rule, evidence and full
+exclusion list.
+
+Counts: 265 configuration entries (247 templates) stay in source accounting; 22
+are explicit exclusions; the effective target is 243 entries / 225 templates;
+242 operations (244 before).
+
+**Removed: 18 operations the production build never sends.** Their entries are
+now scope exclusions; calling the resource raises before sending.
+
+| Method | Host | Path | FE resource |
+|---|---|---|---|
+| GET | API | `/api/buy-order/v2/{webshopUuid}/delivery/issues` | `deliveriesGRPC.v2.findAllIssues` |
+| GET | API | `/api/buy-order/v2/{webshopUuid}/proposed/issues` | `proposedBuyOrdersGRPC.v2.findAllIssues` |
+| POST | API | `/api/account/v2/hubspot/identification-token` | `account.v2.getHubspotIdToken` |
+| GET | API | `/api/account/v2/intercom/identity/{accountUuid}` | `account.v2.fetchIntercomData` |
+| POST | API | `/api/account/v2/{accountUuid}/intercom/messenger/token` | `account.v2.generateIntercomToken` |
+| POST | API | `/api/supply/v1/{webshopUuid}/supplier` | `supplyGRPC.v1.createSupplier` |
+| GET | API | `/api/supply/v1/{webshopUUID}/suppliers/name` | `supplyGRPC.v1.fetchSuppliers` |
+| GET | API | `/api/supply/v1/supplier/products/links` | `supplyGRPC.v1.links` |
+| GET | API | `/api/supply/v1/{webshopUuid}/supplier/{supplierUuid}/webshop-products/disconnected` | `supplyGRPC.v1.disconnectedWebshopProducts` |
+| POST | API | `/api/product-import/v1/{webshopUuid}/import/{uuid}/errors` | `productImport.v1.fetchErrorLines` |
+| POST | API | `/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors` | `supplyImport.v1.fetchErrorLines` |
+| GET | app | `/api/webshop/v1/webshops` | `webshop.v1.fetchAll` |
+| GET | app | `/api/webshop/v1/webshop/{id}` | `webshop.v1.fetchOne` |
+| GET | app | `/api/legacy/webshops/{id}/servicelevelparameters` | `webshopLegacy.v1.parameters` |
+| GET | app | `/api/legacy/webshops/{webshopUUID}/integrations/integrationjobs` | (left the FE configuration) |
+| GET | app | `…/integrations/existingintegrations` | (left the FE configuration) |
+| GET | app | `…/integrations/supportedsources` | (left the FE configuration) |
+| POST | app | `…/integrations/create/{coupling}` | (left the FE configuration) |
+
+The API-host webshop list (`GET https://api.optiply.com/api/webshop/v1/webshops`)
+stays: the FE uses it. Use it instead of the removed app-host list. The supplier
+v2 create stays. No path now needs the `x-optiply-origins` same-path/different-host
+extension; the loader still supports it.
+
+**Added: 16 operations the production build sends,** all on the app host, all
+with the FE's headers (`X-User-UUID`, `X-Webshop-UUID`) except the HotGlue read:
+
+| Method | Path | Risk |
+|---|---|---|
+| GET | `/api/agents/v1/{webshopUuid}/insights` (`status`, `lang`, `limit`) | read |
+| GET | `…/insights/handled` (`since`, `limit`, `lang`) | read |
+| GET | `…/insights/mutes` | read |
+| DELETE | `…/insights/mutes/{muteId}` | destructive |
+| GET | `…/insights/{insightId}` | read |
+| POST | `…/insights/{insightId}/act` (`{action, subject_uuid}`) | write |
+| POST | `…/insights/{insightId}/complete`, `/dismiss`, `/restore` | write |
+| POST | `…/insights/{insightId}/mute` (`{scope, kind, supplier_uuid, entity_uuids, reason}`) | write |
+| GET | `…/insights/{insightId}/sub_cards/{subjectUuid}/rows` (`offset`, `limit`, `lang`) | read |
+| POST | `…/insights/{insightId}/sub_cards/{subjectUuid}/complete`, `/dismiss`, `/restore` | write |
+| DELETE | `/api/agents/v1/{webshopUuid}/feedback/{runId}` | destructive |
+| GET | `/api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/status` (`job_root` required) | read |
+
+The insight and feedback routes are served by optiply-agent; their parameters
+were checked against its routers. The two snooze routes are configured but the
+build does not call them, so they are exclusions.
+
+Consumers that called a removed operation must switch to the FE's route (the
+API-host webshop list, the supplier v2 create) or stop: there is no fallback.
+Rollback: the previous complete revision `d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2`.
+Offline tests only; no live call was made for this change.
+
+## Retired import service excluded (2026-11-16)
+
+The import service (`/api/import/v1`) is retired: imports now run through HotGlue,
+and the service is no longer running, so every call returns 503 after about 10 s
+(observed 2026-11-14 on its import list and single-import reads). The backend lead
+confirmed this on 2026-11-16. Its five FE configuration entries are now explicit
+scope exclusions, like legacy authentication, and their operations are removed:
+
+| FE resource | Removed operation |
+|---|---|
+| `importsGRPC.v1.findAll` | `POST /api/import/v1/{webshopUuid}/imports` |
+| `importsGRPC.v1.findOne` | `GET /api/import/v1/{webshopUuid}/import/{uuid}` |
+| `importsGRPC.v1.retry` | `POST /api/import/v1/{webshopUuid}/import/{uuid}/retry` |
+| `imports.v1.upload` | app-host `POST …/import/use-csv/webshop-product` |
+| `imports.v1.uploadSuppliers` | app-host `POST …/import/use-csv/supplier` |
+
+The SDK now exposes 244 operations for a 245-resource / 227-template target; all
+251 raw entries stay in source accounting. `call_resource` on an excluded resource
+raises. Check an import's progress through the HotGlue job reads instead. The
+separate product-import and supply-import error-line reads
+(`/api/product-import/v1`, `/api/supply-import/v1`) are unchanged.
+
 ## Order-line editor channels and saving (2026-11-15)
 
 See [ORDER_LINE_EDITING.md](ORDER_LINE_EDITING.md) for manual, existing-draft
@@ -126,8 +220,9 @@ contracts plus owner-confirmed continuity, not a newly observed live call.
 Webshop single lookup requires the numeric id explicitly, never the bound UUID.
 API and app collection GETs coexist through `x-optiply-origins`; the loader,
 manifest, coverage and fingerprint checks preserve both instead of shadowing one.
-DeliveryServiceV2_findIssues is callable per owner direction; the historical
-501/UNIMPLEMENTED audit is preserved as advisory, not a dispatch prohibition.
+The delivery-issues read (`GET /api/buy-order/v2/{webshopUuid}/delivery/issues`) is
+callable per owner direction; the historical 501/UNIMPLEMENTED audit is preserved
+as advisory, not a dispatch prohibition. (Superseded 2026-11-16: FE-exact.)
 Legacy password authentication is absent from operation discovery and dispatch.
 Existing normal authentication support remains; no password-in-URL flow is added.
 
