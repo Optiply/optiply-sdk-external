@@ -36,7 +36,6 @@
     "https://api.optiply.com GET /api/embeddable/v1/{webshopUuid}/embeddables",
     "https://api.optiply.com GET /api/exports/v1/{webshopUUID}/exports",
     "https://api.optiply.com GET /api/forecast/v1/{webshopUuid}/webshop-product/{uuid}/stock",
-    "https://api.optiply.com GET /api/import/v1/{webshopUuid}/import/{uuid}",
     "https://api.optiply.com GET /api/metrics-webshop/v1/{webshopUuid}/webshop-metrics/baseline",
     "https://api.optiply.com GET /api/products/v3/{webshopUuid}/product/{uuid}",
     "https://api.optiply.com GET /api/products/v3/{webshopUuid}/products/issues",
@@ -123,8 +122,6 @@
     "https://api.optiply.com POST /api/composed-assembly-order/v1/{webshopUuid}/supplier/{supplierUuid}/products/available",
     "https://api.optiply.com POST /api/composed-assembly-order/v1/{webshopUuid}/supplier/{supplierUuid}/products/session/{sessionUuid}",
     "https://api.optiply.com POST /api/embeddable/v1/{webshopUuid}/embeddable/{embeddableId}/security-token",
-    "https://api.optiply.com POST /api/import/v1/{webshopUuid}/import/{uuid}/retry",
-    "https://api.optiply.com POST /api/import/v1/{webshopUuid}/imports",
     "https://api.optiply.com POST /api/product-import/v1/{webshopUuid}/import/{uuid}/errors",
     "https://api.optiply.com POST /api/products/v3/{webshopUuid}/product/{uuid}/available/predecessors",
     "https://api.optiply.com POST /api/products/v3/{webshopUuid}/product/{uuid}/compositions/composed",
@@ -226,8 +223,6 @@
     "https://app.optiply.com POST /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources",
     "https://app.optiply.com POST /api/hotglue/v1/hotglue/{webshopUuid}/files/{flowId}/{tenant}/upload/{taps}",
     "https://app.optiply.com POST /api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/trigger",
-    "https://app.optiply.com POST /api/import/v1/{webshopUUID}/import/use-csv/supplier",
-    "https://app.optiply.com POST /api/import/v1/{webshopUUID}/import/use-csv/webshop-product",
     "https://app.optiply.com POST /api/legacy/webshops/{webshopUUID}/emailtemplates",
     "https://app.optiply.com POST /api/legacy/webshops/{webshopUUID}/integrations/create/{coupling}",
     "https://app.optiply.com POST /api/product/v3/{webshopUuid}/export/products",
@@ -251,5 +246,5 @@
     "https://app.optiply.com PUT /api/email/v1/{webshopUuid}/email/supplier/{supplierUuid}/template",
     "https://app.optiply.com PUT /api/email/v1/{webshopUuid}/email/template/admin"
   ],
-  "spec_sha256": "ed960e0d6167ff4b03c4fbcbeb6b3155feac07ab589a8bb8b8e31b712d992ed1"
+  "spec_sha256": "b0082cb10261298eeddf38658c18a4b0137dd261d0fbe5218c1cb463803f2db2"
 }

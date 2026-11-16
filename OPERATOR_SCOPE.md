@@ -13,8 +13,14 @@ DeliveryServiceV2_findIssues. This supersedes their prior blocking disposition.
   exclude only `auth.v2.token` (`https://app.optiply.com/api/auth/oauth/token`)
   from SDK operations. Do not exclude the confirmed app-host webshop entries or
   other app-host integrations merely because their routes originated in older code.
-- The effective target is 250 resource entries / 232 distinct origin/path templates.
-  The raw source contains 251 / 233. Reports show the exception separately.
+- 2026-11-16: also exclude the five entries of the retired import service
+  (`importsGRPC.v1.findAll`, `importsGRPC.v1.findOne`, `importsGRPC.v1.retry`,
+  `imports.v1.upload`, `imports.v1.uploadSuppliers`, all under `/api/import/v1`).
+  The backend lead confirmed the service was retired when imports moved to HotGlue
+  and is no longer running; live calls on 2026-11-14 returned 503 after about 10 s.
+  The product-import and supply-import error-line reads are separate services and stay.
+- The effective target is 245 resource entries / 227 distinct origin/path templates.
+  The raw source contains 251 / 233. Reports show the exceptions separately.
 - DeliveryServiceV2_findIssues is callable. Its historical 501/UNIMPLEMENTED
   observation remains advisory evidence, not a universal dispatch prohibition.
   `operator-enabled` does not mean `live-confirmed`.

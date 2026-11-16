@@ -132,7 +132,9 @@ class IndependentReviewRegression(unittest.TestCase):
             self.assertFalse(report['candidate_surface_ready'],mutation)
         report=audit(expected,spec,baseline)
         self.assertEqual(report['unbound_configured_resources'],[])
-        self.assertEqual([r['resource'] for r in report['excluded_configured_resources']],['auth.v2.token'])
+        self.assertEqual(sorted(r['resource'] for r in report['excluded_configured_resources']),
+                         ['auth.v2.token','imports.v1.upload','imports.v1.uploadSuppliers',
+                          'importsGRPC.v1.findAll','importsGRPC.v1.findOne','importsGRPC.v1.retry'])
         self.assertNotIn('DeliveryServiceV2_findIssues',report['known_runtime_blockers'])
         self.assertFalse(report['publication_authorized'])
 

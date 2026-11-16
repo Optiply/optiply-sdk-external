@@ -1522,6 +1522,36 @@
       "url": "https://app.optiply.com/api/auth/oauth/token",
       "reason": "Owner explicitly excludes legacy authentication from SDK",
       "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "imports.v1.upload",
+      "url": "https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/webshop-product?operation=UPDATE&identifier={identifier}",
+      "reason": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "imports.v1.uploadSuppliers",
+      "url": "https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/supplier?operation={operation}&identifier={identifier}",
+      "reason": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "importsGRPC.v1.findAll",
+      "url": "https://api.optiply.com/api/import/v1/{webshopUuid}/imports",
+      "reason": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "importsGRPC.v1.findOne",
+      "url": "https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}",
+      "reason": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+      "provenance": "OPERATOR_SCOPE.md"
+    },
+    {
+      "resource": "importsGRPC.v1.retry",
+      "url": "https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}/retry",
+      "reason": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+      "provenance": "OPERATOR_SCOPE.md"
     }
   ]
 }

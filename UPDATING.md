@@ -2,6 +2,28 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Retired import service excluded (2026-11-16)
+
+The import service (`/api/import/v1`) is retired: imports now run through HotGlue,
+and the service is no longer running, so every call returns 503 after about 10 s
+(observed 2026-11-14 on its import list and single-import reads). The backend lead
+confirmed this on 2026-11-16. Its five FE configuration entries are now explicit
+scope exclusions, like legacy authentication, and their operations are removed:
+
+| FE resource | Removed operation |
+|---|---|
+| `importsGRPC.v1.findAll` | `POST /api/import/v1/{webshopUuid}/imports` |
+| `importsGRPC.v1.findOne` | `GET /api/import/v1/{webshopUuid}/import/{uuid}` |
+| `importsGRPC.v1.retry` | `POST /api/import/v1/{webshopUuid}/import/{uuid}/retry` |
+| `imports.v1.upload` | app-host `POST …/import/use-csv/webshop-product` |
+| `imports.v1.uploadSuppliers` | app-host `POST …/import/use-csv/supplier` |
+
+The SDK now exposes 244 operations for a 245-resource / 227-template target; all
+251 raw entries stay in source accounting. `call_resource` on an excluded resource
+raises. Check an import's progress through the HotGlue job reads instead. The
+separate product-import and supply-import error-line reads
+(`/api/product-import/v1`, `/api/supply-import/v1`) are unchanged.
+
 ## Order-line editor channels and saving (2026-11-15)
 
 See [ORDER_LINE_EDITING.md](ORDER_LINE_EDITING.md) for manual, existing-draft

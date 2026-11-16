@@ -60,7 +60,8 @@ class OperatorScopeTests(unittest.TestCase):
         with self.assertRaises(OptiplyError): c.call_resource('auth.v2.token',dry_run=True)
         rows=list(c.spec.configured_resources.values()); report=compare(rows,c.spec.document)
         self.assertEqual(report['raw_configured_entry_count'],251)
-        self.assertEqual(report['configured_entry_count'],250)
+        # 251 minus legacy auth and the five retired import-service entries.
+        self.assertEqual(report['configured_entry_count'],245)
         self.assertTrue(report['matches_configured_urls'])
         bad=copy.deepcopy(c.spec.document)
         bad['paths']['/api/auth/oauth/token']={'get':{'operationId':'ExcludedAuth','x-optiply-origin':'https://app.optiply.com'}}

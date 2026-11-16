@@ -10,9 +10,10 @@ instead of silently removing the resource.
 **0.3.0 is the production-configuration SDK source update.**
 Consume the complete immutable merged revision, not the review-branch head.
 Source availability does not certify live API availability or consumer installation.
-It retains 251 configuration entries for accounting and exposes 249 operations
-for the 250-resource approved target. The sole explicit exception is legacy
-authentication (`auth.v2.token`), which is not an SDK operation. HubSpot and the
+It retains 251 configuration entries for accounting and exposes 244 operations
+for the 245-resource approved target. The explicit exceptions are legacy
+authentication (`auth.v2.token`), which is not an SDK operation, and the five
+entries of the retired import service (`/api/import/v1`, see `UPDATING.md`). HubSpot and the
 app-host webshop entries use owner-confirmed continuity; delivery issues is
 enabled with its historical audit retained. See `OPERATOR_SCOPE.md` and `UPDATING.md`.
 No production calls or deployed compatibility certification are implied.
@@ -195,7 +196,7 @@ replacement. API paths match, but acceptance app calls use
 (including `edge`/`v3-edge` paths). App tokens stay separate from API tokens.
 `effect()` and dry-run show the selected origin/path; raw spec discovery is the
 canonical production contract catalog. Both environments expose the same reviewed
-249 operations; legacy password authentication remains excluded. Arbitrary hosts,
+244 operations; legacy password authentication and the retired import service remain excluded. Arbitrary hosts,
 HTTP, redirects and cross-environment M2M endpoint mismatches are rejected.
 
 This review candidate has offline routing evidence, not a fresh live-service test

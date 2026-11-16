@@ -14,8 +14,16 @@ METHODS = {'get', 'post', 'put', 'patch', 'delete'}
 SDK_ORIGIN = 'https://api.optiply.com'
 
 
-# Explicit task scope: legacy authentication is excluded, not silently lost.
-EXCLUDED_RESOURCES = {'auth.v2.token': 'https://app.optiply.com/api/auth/oauth/token'}
+# Explicit task scope: legacy authentication and the retired import service are
+# excluded, not silently lost (OPERATOR_SCOPE.md records each decision).
+EXCLUDED_RESOURCES = {
+    'auth.v2.token': 'https://app.optiply.com/api/auth/oauth/token',
+    'imports.v1.upload': 'https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/webshop-product?operation=UPDATE&identifier={identifier}',
+    'imports.v1.uploadSuppliers': 'https://app.optiply.com/api/import/v1/{webshopUUID}/import/use-csv/supplier?operation={operation}&identifier={identifier}',
+    'importsGRPC.v1.findAll': 'https://api.optiply.com/api/import/v1/{webshopUuid}/imports',
+    'importsGRPC.v1.findOne': 'https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}',
+    'importsGRPC.v1.retry': 'https://api.optiply.com/api/import/v1/{webshopUuid}/import/{uuid}/retry',
+}
 
 
 def path_items(spec):

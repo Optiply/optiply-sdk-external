@@ -1509,7 +1509,12 @@
     }
   ],
   "scope_exclusions": {
-    "auth.v2.token": "Legacy password authentication remains excluded from SDK discovery and dispatch"
+    "auth.v2.token": "Legacy password authentication remains excluded from SDK discovery and dispatch",
+    "imports.v1.upload": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "imports.v1.uploadSuppliers": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "importsGRPC.v1.findAll": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "importsGRPC.v1.findOne": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16",
+    "importsGRPC.v1.retry": "Import service retired (imports run through HotGlue); the service is not running and returns 503. Backend lead, 2026-11-16"
   },
   "source": {
     "blob_sha": "46959da7ec40f85b9356f207b5a3190ce9bee1a3",

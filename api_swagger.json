@@ -60,9 +60,6 @@
       "name": "FrontendExportsrest"
     },
     {
-      "name": "FrontendImports"
-    },
-    {
       "name": "FrontendIncidents"
     },
     {
@@ -94,9 +91,6 @@
     },
     {
       "name": "HubspotService"
-    },
-    {
-      "name": "ImportService"
     },
     {
       "name": "IntercomService"
@@ -7181,138 +7175,6 @@
         ]
       }
     },
-    "/api/import/v1/{webshopUuid}/import/{uuid}": {
-      "get": {
-        "operationId": "ImportService_findOne",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "Definition of an import uuid (of the import to be fetched)",
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1FindOneImportResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ImportService"
-        ],
-        "x-fe-resources": [
-          "importsGRPC.v1.findOne"
-        ]
-      }
-    },
-    "/api/import/v1/{webshopUuid}/import/{uuid}/retry": {
-      "post": {
-        "operationId": "ImportService_retry",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "Definition of an import uuid (of the import to be fetched)",
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ImportServiceretryBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ImportService"
-        ],
-        "x-fe-resources": [
-          "importsGRPC.v1.retry"
-        ]
-      }
-    },
-    "/api/import/v1/{webshopUuid}/imports": {
-      "post": {
-        "operationId": "ImportService_findAll",
-        "parameters": [
-          {
-            "description": "Definition of a webshop uuid (of the webshop associated with this import)",
-            "in": "path",
-            "name": "webshopUuid",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/v1ImportServicefindAllBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1FindAllImportsResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/googlerpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ImportService"
-        ],
-        "x-fe-resources": [
-          "importsGRPC.v1.findAll"
-        ]
-      }
-    },
     "/api/product-import/v1/{webshopUuid}/import/{uuid}/errors": {
       "post": {
         "operationId": "WebshopProductImportService_fetchErrorLines",
@@ -9192,123 +9054,6 @@
           "FrontendExportsrest"
         ],
         "x-optiply-response-mode": "binary"
-      }
-    },
-    "/api/import/v1/{webshopUUID}/import/use-csv/webshop-product": {
-      "post": {
-        "operationId": "Frontend_imports_v1_upload_post",
-        "summary": "FE POST imports.v1.upload",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "operation",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "identifier",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "data",
-            "in": "formData",
-            "type": "string",
-            "required": true,
-            "description": "JSON-encoded import data part. Serialize explicitly; this is not a CSV file upload.",
-            "x-optiply-part-schema": {
-              "$ref": "#/definitions/FrontendCsvImportData"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created with empty response body, per reviewed backend controller."
-          }
-        },
-        "produces": [],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "consumes": [
-          "multipart/form-data"
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "imports.v1.upload"
-        ],
-        "tags": [
-          "FrontendImports"
-        ],
-        "x-optiply-fixed-query": {
-          "operation": "UPDATE"
-        }
-      }
-    },
-    "/api/import/v1/{webshopUUID}/import/use-csv/supplier": {
-      "post": {
-        "operationId": "Frontend_imports_v1_uploadSuppliers_post",
-        "summary": "FE POST imports.v1.uploadSuppliers",
-        "parameters": [
-          {
-            "name": "webshopUUID",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "operation",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "identifier",
-            "in": "query",
-            "type": "string",
-            "required": true
-          },
-          {
-            "name": "data",
-            "in": "formData",
-            "type": "string",
-            "required": true,
-            "description": "JSON-encoded import data part. Serialize explicitly; this is not a CSV file upload.",
-            "x-optiply-part-schema": {
-              "$ref": "#/definitions/FrontendCsvImportData"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created with empty response body, per reviewed backend controller."
-          }
-        },
-        "produces": [],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "consumes": [
-          "multipart/form-data"
-        ],
-        "x-optiply-origin": "https://app.optiply.com",
-        "x-fe-resources": [
-          "imports.v1.uploadSuppliers"
-        ],
-        "tags": [
-          "FrontendImports"
-        ]
       }
     },
     "/api/atlassian/v1/pages/{page}/incidents": {
@@ -22800,23 +22545,6 @@
       ],
       "type": "object"
     },
-    "ImportEntity": {
-      "properties": {
-        "identifier": {
-          "title": "Definition of an entity identifier",
-          "type": "string"
-        },
-        "name": {
-          "title": "Definition of an entity (where the import was created e.g. suppliers)",
-          "type": "string"
-        }
-      },
-      "title": "Definition of an entity",
-      "type": "object"
-    },
-    "ImportServiceretryBody": {
-      "type": "object"
-    },
     "IntercomServicegenerateTokenBody": {
       "type": "object"
     },
@@ -23132,106 +22860,6 @@
       },
       "title": "definition for replan result",
       "type": "object"
-    },
-    "v1FindAllImportsResponse": {
-      "properties": {
-        "imports": {
-          "items": {
-            "$ref": "#/definitions/v1Import",
-            "type": "object"
-          },
-          "title": "ALWAYS. Definition of a list of imports",
-          "type": "array"
-        },
-        "meta": {
-          "$ref": "#/definitions/apisearchv1Metadata",
-          "title": "ALWAYS. Definition of the request's pagination results"
-        }
-      },
-      "title": "Definition of a response containing a list of imports",
-      "type": "object"
-    },
-    "v1FindOneImportResponse": {
-      "properties": {
-        "import": {
-          "$ref": "#/definitions/v1Import",
-          "title": "ALWAYS. Definition of an import"
-        }
-      },
-      "title": "Definition of a response containing a single import",
-      "type": "object"
-    },
-    "v1Import": {
-      "properties": {
-        "accountEmail": {
-          "title": "Definition of a user uuid (of the user who created this import)",
-          "type": "string"
-        },
-        "createdAt": {
-          "format": "int64",
-          "title": "Definition of a created At date",
-          "type": "string"
-        },
-        "entity": {
-          "$ref": "#/definitions/ImportEntity"
-        },
-        "fileName": {
-          "title": "Definition of a file name (original name of the file)",
-          "type": "string"
-        },
-        "operation": {
-          "type": "string"
-        },
-        "state": {
-          "$ref": "#/definitions/v1ImportState",
-          "title": "Definition of a status"
-        },
-        "totalRecords": {
-          "description": "ALWAYS. Definition of total amount of records present in the file.",
-          "format": "int32",
-          "type": "integer"
-        },
-        "updatedAt": {
-          "format": "int64",
-          "title": "Definition of an updated At date",
-          "type": "string"
-        },
-        "uuid": {
-          "title": "Definition of an import uuid",
-          "type": "string"
-        },
-        "webshopUuid": {
-          "title": "Definition of a webshop uuid (of the webshop associated with this import)",
-          "type": "string"
-        }
-      },
-      "title": "Definition of an import object",
-      "type": "object"
-    },
-    "v1ImportServicefindAllBody": {
-      "properties": {
-        "queryData": {
-          "$ref": "#/definitions/v1QueryData",
-          "title": "ALWAYS. Definition of a request's paging, filtering and sorting settings"
-        }
-      },
-      "title": "Definition of a request to fetch a list of imports",
-      "type": "object"
-    },
-    "v1ImportState": {
-      "default": "IN_QUEUE",
-      "enum": [
-        "IN_QUEUE",
-        "IMPORTING",
-        "COMPLETED",
-        "COMPLETED_WITH_ERRORS",
-        "INVALID_OPERATION_TYPE",
-        "FAILED_HEADERS",
-        "FAILED_WITH_VALIDATION_ERRORS",
-        "FAILED_UNEXPECTEDLY"
-      ],
-      "title": "Definition of an enum containing the possible states of an import",
-      "type": "string"
     },
     "v1LinksResponse": {
       "properties": {
@@ -24705,27 +24333,6 @@
         "filters",
         "sort_by"
       ]
-    },
-    "FrontendCsvImportData": {
-      "type": "object",
-      "properties": {
-        "fileName": {
-          "type": "string"
-        },
-        "rows": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        },
-        "matchedColumnsMap": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        }
-      }
     },
     "FrontendExportRow": {
       "type": "object",

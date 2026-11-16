@@ -8,6 +8,7 @@ from optiply.spec import load_spec, default_spec_path
 UPLOAD='Frontend_integrations_v1_uploadFile_post'
 SHOP='00000000-0000-4000-8000-000000000001'
 IMPORT='00000000-0000-4000-8000-000000000002'
+RETIRED_IMPORT_RESOURCES=('imports.v1.upload','imports.v1.uploadSuppliers','importsGRPC.v1.findAll','importsGRPC.v1.findOne','importsGRPC.v1.retry')
 PATH={'webshopUuid':SHOP,'flowId':'fixture-flow','tenant':'1','taps':'file'}
 
 class ConfiguredAdditionTests(unittest.TestCase):
@@ -52,11 +53,13 @@ class ConfiguredAdditionTests(unittest.TestCase):
         with self.assertRaises(OptiplyError):
             c.call(UPLOAD,path_params=PATH,files={'data':('fixture.csv',b'fixture')})
 
-    def test_import_identifier_is_not_the_tenant(self):
-        c=self.client(lambda r:httpx.Response(200,json={}))
-        result=c.call('ImportService_findOne',path_params={'import_uuid':IMPORT},dry_run=True)
-        self.assertEqual(result.data['url'],f'https://api.optiply.com/api/import/v1/{SHOP}/import/{IMPORT}')
-        self.assertEqual(c.spec.get('ImportService_retry').risk,'write')
+    def test_retired_import_service_is_excluded_and_never_sent(self):
+        c=self.client(lambda r:self.fail('retired import service must not send'),app_bearer_token='offline-app-fixture')
+        for resource in RETIRED_IMPORT_RESOURCES:
+            self.assertTrue(c.spec.resource(resource)['excluded'])
+            self.assertFalse(c.spec.resource(resource)['operations'])
+            with self.assertRaises(OptiplyError): c.call_resource(resource,dry_run=True)
+        self.assertFalse([op for op in c.spec.document['paths'] if op.startswith('/api/import/v1/')])
 
     def test_supplier_v1_does_not_overwrite_existing_v2(self):
         s=load_spec(default_spec_path())
@@ -84,18 +87,24 @@ class ConfiguredAdditionTests(unittest.TestCase):
         with self.assertRaisesRegex(OptiplyError,'user_uuid'):
             c.call_resource('agents.v1.addStep',path_params={'planId':'fixture'},body={})
 
-    def test_text_only_multipart_and_configured_query_literal(self):
+    def test_text_only_multipart(self):
         def handle(r):
-            self.assertEqual(r.url.params['operation'],'UPDATE')
-            self.assertEqual(r.url.params['identifier'],'SKU')
             self.assertTrue(r.headers['content-type'].startswith('multipart/form-data; boundary='))
-            self.assertIn(b'name="data"',r.read())
-            self.assertIn(b'"rows": []',r.read())
-            return httpx.Response(201)
+            self.assertIn(b'name="ingested_invoice_id"',r.read())
+            self.assertIn(b'fixture-invoice',r.read())
+            return httpx.Response(200,json={})
         c=self.client(handle,app_bearer_token='offline-app-fixture')
-        c.call_resource('imports.v1.upload',query={'identifier':'SKU'},body={'data':'{"rows": []}'})
+        c.call_resource('invoiceMatching.v1.match',body={'webshop_uuid':SHOP,'bo_ids':'1','mode':'two_way','ingested_invoice_id':'fixture-invoice'})
+
+    def test_configured_query_literal_is_sent_and_cannot_be_overridden(self):
+        def handle(r):
+            self.assertEqual(r.url.params['config'],'true')
+            return httpx.Response(200,json={})
+        c=self.client(handle,app_bearer_token='offline-app-fixture')
+        path={'flowID':'fixture-flow','webshopID':'1'}
+        c.call_resource('integrations.v1.retrieveLinkedSources',path_params=path)
         with self.assertRaisesRegex(OptiplyError,'cannot be overridden'):
-            c.call_resource('imports.v1.upload',query={'identifier':'SKU','operation':'INSERT'},body={'data':'{}'})
+            c.call_resource('integrations.v1.retrieveLinkedSources',path_params=path,query={'config':'false'})
 
     def test_binary_response_is_not_lossily_decoded(self):
         data=b'\x00\xff\xfe\x01'

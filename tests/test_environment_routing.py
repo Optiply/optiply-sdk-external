@@ -11,6 +11,7 @@ from optiply import OptiplyClient, OptiplyError
 from optiply.auth import Credentials
 from optiply.client import TenantMismatch
 from optiply.environments import API_BASE_URLS, APP_BASE_URLS, ACCEPTANCE_TOKEN_URL
+from optiply.production_surface import EXCLUDED_RESOURCES
 
 
 class EnvironmentRoutingTests(unittest.TestCase):
@@ -49,8 +50,8 @@ class EnvironmentRoutingTests(unittest.TestCase):
                     expected_token = 'offline-api' if op.origin==API_BASE_URLS['production'] else 'offline-app'
                     self.assertEqual(request.headers['Authorization'], 'Bearer '+expected_token)
                     self.assertEqual(str(request.url),url)
-            self.assertEqual(len(seen),249)
-            self.assertEqual(resources, set(catalog)-{'auth.v2.token'})
+            self.assertEqual(len(seen),244)  # 249 before the retired import service (5 operations) was excluded
+            self.assertEqual(resources, set(catalog)-set(EXCLUDED_RESOURCES))
 
     def test_public_api_app_and_environment_variable_selection(self):
         with patch.dict('os.environ', {'OPTIPLY_BASE_URL':API_BASE_URLS['acceptance']}, clear=True):
