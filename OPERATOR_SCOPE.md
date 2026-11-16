@@ -21,9 +21,9 @@ build calls none of them, so they leave the SDK.
 ## Exact scope
 
 - Preserve all 265 FE configuration entries (247 distinct origin/path templates)
-  as source accounting. The effective target is 243 entries / 225 templates;
-  reports show the 22 exceptions separately, never erased.
-- 242 operations. Every non-excluded entry is bound to an operation the build
+  as source accounting. The effective target is 240 entries / 223 templates;
+  reports show the 25 exceptions separately, never erased.
+- 239 operations. Every non-excluded entry is bound to an operation the build
   sends; every excluded entry has none, and `call_resource` on it raises.
 - Exclusions, each with its reason in both surface files:
   - `auth.v2.token`: legacy password authentication, owner exclusion.
@@ -43,6 +43,13 @@ build calls none of them, so they leave the SDK.
     `supplyGRPC.v1.disconnectedWebshopProducts`, `supplyGRPC.v1.fetchSuppliers`,
     `supplyGRPC.v1.links`, `webshop.v1.fetchAll`, `webshop.v1.fetchOne`,
     `webshopLegacy.v1.parameters`.
+  - Wired only in a service nothing imports (FE-exact, 2026-11-16):
+    `webshopLegacy.v1.fetchEmailTemplates`, `webshopLegacy.v1.saveEmailTemplates`,
+    `webshopLegacy.v1.updateEmailTemplates`. The build's v1 email-templates
+    service (`src/app/core/api/email-templates/v1/`) is imported by no module but
+    its own spec; templates moved to `emails.v1`. Code that is never imported
+    sends nothing, so "the build sends it" means a reachable call site, not a
+    wired service method.
 - Some kept operations also carry a resource alias the build never calls (for
   example `account.v2.findOneAccount` on the account update PATCH). The build
   sends that method + URL through the other alias, so the operation stays.

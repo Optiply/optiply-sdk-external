@@ -40,7 +40,10 @@ EXCLUDED_RESOURCES = {
     'supplyImport.v1.fetchErrorLines': 'https://api.optiply.com/api/supply-import/v1/{webshopUuid}/import/{uuid}/errors',
     'webshop.v1.fetchAll': 'https://app.optiply.com/api/webshop/v1/webshops',
     'webshop.v1.fetchOne': 'https://app.optiply.com/api/webshop/v1/webshop/{id}',
+    'webshopLegacy.v1.fetchEmailTemplates': 'https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates',
     'webshopLegacy.v1.parameters': 'https://app.optiply.com/api/legacy/webshops/{id}/servicelevelparameters',
+    'webshopLegacy.v1.saveEmailTemplates': 'https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates',
+    'webshopLegacy.v1.updateEmailTemplates': 'https://app.optiply.com/api/legacy/webshops/{webshopUUID}/emailtemplates/{emailTemplateId}',
 }
 
 

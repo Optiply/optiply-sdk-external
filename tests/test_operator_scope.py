@@ -16,7 +16,9 @@ NOT_SENT_BY_FE=('account.v2.fetchIntercomData','account.v2.generateIntercomToken
                 'productImport.v1.fetchErrorLines','proposedBuyOrdersGRPC.v2.findAllIssues',
                 'supplyGRPC.v1.createSupplier','supplyGRPC.v1.disconnectedWebshopProducts',
                 'supplyGRPC.v1.fetchSuppliers','supplyGRPC.v1.links','supplyImport.v1.fetchErrorLines',
-                'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.parameters')
+                'webshop.v1.fetchAll','webshop.v1.fetchOne','webshopLegacy.v1.fetchEmailTemplates',
+                'webshopLegacy.v1.parameters','webshopLegacy.v1.saveEmailTemplates',
+                'webshopLegacy.v1.updateEmailTemplates')
 
 class OperatorScopeTests(unittest.TestCase):
     def client(self, handler):
@@ -70,10 +72,11 @@ class OperatorScopeTests(unittest.TestCase):
         with self.assertRaises(OptiplyError): c.call_resource('auth.v2.token',dry_run=True)
         rows=list(c.spec.configured_resources.values()); report=compare(rows,c.spec.document)
         self.assertEqual(report['raw_configured_entry_count'],265)  # FE 7237259e; 251 at the earlier a8ed3114 pin
-        # 265 minus 22 exclusions: legacy auth, five retired import-service entries,
-        # and 16 entries the FE production build does not call (FE-exact).
-        self.assertEqual(report['configured_entry_count'],243)
-        self.assertEqual(report['operation_count'],242)
+        # 265 minus 25 exclusions: legacy auth, five retired import-service entries,
+        # and 19 entries the FE production build does not call (FE-exact; the three
+        # v1 email-template entries added 2026-11-16: nothing imports that service).
+        self.assertEqual(report['configured_entry_count'],240)
+        self.assertEqual(report['operation_count'],239)
         self.assertTrue(report['matches_configured_urls'])
         bad=copy.deepcopy(c.spec.document)
         bad['paths']['/api/auth/oauth/token']={'get':{'operationId':'ExcludedAuth','x-optiply-origin':'https://app.optiply.com'}}

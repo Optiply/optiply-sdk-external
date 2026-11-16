@@ -50,7 +50,7 @@ class EnvironmentRoutingTests(unittest.TestCase):
                     expected_token = 'offline-api' if op.origin==API_BASE_URLS['production'] else 'offline-app'
                     self.assertEqual(request.headers['Authorization'], 'Bearer '+expected_token)
                     self.assertEqual(str(request.url),url)
-            self.assertEqual(len(seen),242)  # 244 before FE-exact: -18 not sent by the FE, +16 the FE sends
+            self.assertEqual(len(seen),239)  # 244 before FE-exact: -21 not sent by the FE, +16 the FE sends
             self.assertEqual(resources, set(catalog)-set(EXCLUDED_RESOURCES))
 
     def test_public_api_app_and_environment_variable_selection(self):

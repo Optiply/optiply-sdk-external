@@ -34,7 +34,8 @@ write-ups go there, not here.
 
 The SDK exposes exactly the HTTP method + URL pairs the **current FE production
 build** sends, pinned to that build (API and app hosts). Keep an operation only
-if the build sends its method on one of its resources; add what the build sends
+if the build sends its method on one of its resources from reachable code (a
+service nothing imports sends nothing); add what the build sends
 and the SDK lacks; a configured entry the build does not call becomes an
 explicit scope exclusion with its reason. Every configuration entry stays
 accounted for; methods, identifiers and transport come from the FE call sites

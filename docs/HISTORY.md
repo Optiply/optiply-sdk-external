@@ -233,3 +233,16 @@ How it was established, at FE `7237259e1a83ed749bd4c4eca5773f75b186cc44`
 - Side finding for the FE team: the build calls three resource names that are not
   in its configuration (`invoiceMatching.v1.auditResult`,
   `invoiceMatching.v1.supplierMemory`, `promotionsGRPC.v1.update`).
+
+## 2026-11-16: legacy v1 email templates excluded
+
+After the FE-exact re-pin, the two legacy template writes (`webshopLegacy.v1.saveEmailTemplates`,
+`updateEmailTemplates`) and their read (`fetchEmailTemplates`) were found wired only in
+`src/app/core/api/email-templates/v1/email-templates.service.ts`, which no module of the
+production build imports (only its spec). The owner decided that unreachable code does not count
+as "sent"; the three became scope exclusions (242 -> 239 operations). The same check over every
+`core/api` service found three other unimported services: `authentication/v2/auth-api` (already
+excluded as legacy auth), `app-update` (no API resources), and `stock-level/v1/stock-history`,
+the only FE path to `metrics.v1.timeSeries` (`GET /api/dashboard/v1/{webshopUuid}/graph/categories`,
+an API-host read). That last one was left in pending an owner decision, since API consumers can
+call it.

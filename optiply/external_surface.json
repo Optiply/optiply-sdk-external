@@ -1,5 +1,6 @@
 {
   "format_version": 1,
+  "spec_sha256": "6bfeedaafdeec359d48116e6ad1c115beaaa7601dd2817ce1659e1386ac53524",
   "operations": [
     "https://api.optiply.com DELETE /api/buy-order/v2/{webshopUuid}/concept/{uuid}",
     "https://api.optiply.com DELETE /api/promotion/v1/promotion/{uuid}",
@@ -184,7 +185,6 @@
     "https://app.optiply.com GET /api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/retrieveImportJobs",
     "https://app.optiply.com GET /api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/status",
     "https://app.optiply.com GET /api/legacy/webshops/{id}/dashboardcache",
-    "https://app.optiply.com GET /api/legacy/webshops/{webshopUUID}/emailtemplates",
     "https://app.optiply.com GET /api/waymatch/v1/{webshopUuid}/api/v1/buy-order",
     "https://app.optiply.com GET /api/waymatch/v1/{webshopUuid}/api/v1/filter-options",
     "https://app.optiply.com GET /api/waymatch/v1/{webshopUuid}/api/v1/results",
@@ -201,7 +201,6 @@
     "https://app.optiply.com PATCH /api/agents/v1/{webshopUuid}/plans/{planId}/steps/{stepId}",
     "https://app.optiply.com PATCH /api/email/v1/{webshopUuid}/email/template",
     "https://app.optiply.com PATCH /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources",
-    "https://app.optiply.com PATCH /api/legacy/webshops/{webshopUUID}/emailtemplates/{emailTemplateId}",
     "https://app.optiply.com PATCH /api/waymatch/v1/{webshopUuid}/api/v1/results/{match_id}/review",
     "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/chat/stream",
     "https://app.optiply.com POST /api/agents/v1/{webshopUuid}/feedback",
@@ -222,7 +221,6 @@
     "https://app.optiply.com POST /api/hotglue/v1/hotglue/{webshopUUID}/sources/{flowID}/{webshopID}/linkedSources",
     "https://app.optiply.com POST /api/hotglue/v1/hotglue/{webshopUuid}/files/{flowId}/{tenant}/upload/{taps}",
     "https://app.optiply.com POST /api/hotglue/v1/hotglue/{webshopUuid}/jobs/{flowId}/{tenant}/trigger",
-    "https://app.optiply.com POST /api/legacy/webshops/{webshopUUID}/emailtemplates",
     "https://app.optiply.com POST /api/product/v3/{webshopUuid}/export/products",
     "https://app.optiply.com POST /api/product/v3/{webshopUuid}/export/promotions/{promotionUuid}/products",
     "https://app.optiply.com POST /api/promotion/v1/{webshopUUID}/export/promotions",
@@ -243,6 +241,5 @@
     "https://app.optiply.com PUT /api/email/v1/{webshopUuid}/email/account/template",
     "https://app.optiply.com PUT /api/email/v1/{webshopUuid}/email/supplier/{supplierUuid}/template",
     "https://app.optiply.com PUT /api/email/v1/{webshopUuid}/email/template/admin"
-  ],
-  "spec_sha256": "ce836497252775a8fbe575e857a83ffc977fcee1ff22822e03e274fad9bf0547"
+  ]
 }
