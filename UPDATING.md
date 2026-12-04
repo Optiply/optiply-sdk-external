@@ -2,6 +2,20 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Promotion dates in the past are accepted (2026-12-04)
+
+No API surface, authentication or tenant change; the spec's promotion date
+descriptions change (`external_surface.json` spec digest updated with it).
+
+The API's description of `startDate`/`endDate` on `PromotionServiceV2_create`,
+`PromotionServiceV2_update` and `PromotionServiceV2_updatePromotions` said "must
+be greater than today's date", and `body_value_problems` refused a past date
+before sending. The backend does not enforce it: live on the test webshop
+(2026-12-04), all three stored past dates with HTTP 200 and read back exactly,
+and a product linked to a past promotion. The descriptions now say past dates
+are accepted and the local refusal is gone, so a promotion that already ran
+(for example Black Friday) can be registered.
+
 ## Unreachable FE endpoints excluded (2026-11-16, reachability analysis)
 
 A type-checker reachability trace of the production build (FE `7237259e`) found
