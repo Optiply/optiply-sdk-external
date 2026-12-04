@@ -1,6 +1,7 @@
 """QA follow-up 2026-09-29: paged truncation reports the page it really
 returned, and body values the API would wrongly accept are refused before
-sending (deprecated promotion fields, enums, minimums, past dates)."""
+sending (deprecated promotion fields, enums, minimums). Promotion dates in the
+past are not among them: the API accepts and stores them (live, 2026-12-04)."""
 
 from __future__ import annotations
 
@@ -104,8 +105,6 @@ class BodyValues(_Base):
             ("SupplierService_update", {"deliveryTime": -3}),
             ("PromotionServiceV2_update", {"webshopUUID": WEBSHOP, "increase": 65}),
             ("PromotionServiceV2_update", {"webshopUUID": WEBSHOP, "upliftType": "RELATIVE"}),
-            ("PromotionServiceV2_create", {"webshopUUID": WEBSHOP, "name": "Old", "startDate": "2020-01-06",
-                                            "endDate": "2020-01-12"}),
         ]
         for operation_id, body in cases:
             with self.subTest(operation_id=operation_id, body=body):
@@ -134,6 +133,14 @@ class BodyValues(_Base):
             ("SupplierService_update", {"minimumOrderValue": 0, "deliveryTime": 7}),
             ("BuyOrderConceptServiceV2_create", {"supplierUuid": SUPPLIER, "orderType": "PROPOSED"}),
             ("PromotionServiceV2_update", {"notes": {"null": "NULL_VALUE"}}),
+            # Past promotion dates are valid on create, update and bulk update
+            # (live on the test webshop, 2026-12-04).
+            ("PromotionServiceV2_create", {"webshopUUID": WEBSHOP, "name": "Black Friday",
+                                            "startDate": "2026-11-16", "endDate": "2026-11-30"}),
+            ("PromotionServiceV2_update", {"webshopUUID": WEBSHOP,
+                                            "startDate": "2020-01-06", "endDate": "2020-01-12"}),
+            ("PromotionServiceV2_updatePromotions", {"webshopUUID": WEBSHOP, "promotions": [
+                {"uuid": SUPPLIER, "startDate": "2025-11-17", "endDate": "2025-11-30"}]}),
         ]
         for operation_id, body in cases:
             with self.subTest(operation_id=operation_id):

@@ -14168,12 +14168,12 @@
         },
         "startDate": {
           "type": "string",
-          "title": "ALWAYS. Definition of a promotion start date. Must be greater than today's date Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "title": "ALWAYS. Definition of a promotion start date. Past dates are accepted (live-tested 2026-12-04). Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
           "format": "date"
         },
         "endDate": {
           "type": "string",
-          "title": "ALWAYS. Definition of a promotion end date. Must be greater than today's date and not less than startDate Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "title": "ALWAYS. Definition of a promotion end date. Must not be less than startDate; past dates are accepted (live-tested 2026-12-04). Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
           "format": "date"
         },
         "uplift": {
@@ -17960,12 +17960,12 @@
         },
         "startDate": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion start date. Must be greater than today's date Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "title": "OPTIONAL. Definition of a promotion start date. Past dates are accepted (live-tested 2026-12-04). Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
           "format": "date"
         },
         "endDate": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion end date. Must be greater than today's date and not less than startDate Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
+          "title": "OPTIONAL. Definition of a promotion end date. Must not be less than startDate; past dates are accepted (live-tested 2026-12-04). Wire format: YYYY-MM-DD; ISO datetime values are invalid.",
           "format": "date"
         },
         "increase": {
@@ -21059,11 +21059,11 @@
         },
         "startDate": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion start date. Must be greater than today's date"
+          "title": "OPTIONAL. Definition of a promotion start date. Past dates are accepted (live-tested 2026-12-04)"
         },
         "endDate": {
           "type": "string",
-          "title": "OPTIONAL. Definition of a promotion end date. Must be greater than today's date and not less than startDate"
+          "title": "OPTIONAL. Definition of a promotion end date. Must not be less than startDate; past dates are accepted (live-tested 2026-12-04)"
         },
         "increase": {
           "type": "integer",

@@ -11,10 +11,8 @@ import os
 import re
 import base64
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 from urllib.parse import quote, unquote, urlsplit
 
 import httpx
@@ -119,17 +117,15 @@ class KnownBroken(OptiplyError):
 
 class InvalidBody(OptiplyError):
     """Raised before sending when body values break the spec's own constraints:
-    a deprecated field, a value outside an enum, a number below its minimum, or
-    a date the field's description says must not be in the past. The API
-    accepts several of these with a 200 and stores them (QA, 2026-09-29: MOV
-    -5, lead time -3, promotions dated 2020, orderType "BOGUS" creating an
-    empty draft; the flat promotion `increase`/`upliftType` answer 500
-    "deprecated")."""
+    a deprecated field, a value outside an enum or a number below its minimum.
+    The API accepts several of these with a 200 and stores them (QA,
+    2026-09-29: MOV -5, lead time -3, orderType "BOGUS" creating an empty
+    draft; the flat promotion `increase`/`upliftType` answer 500
+    "deprecated"). Promotion dates in the past are valid: the API's "must be
+    greater than today" text is not enforced (live, 2026-12-04)."""
 
 
-_AMSTERDAM = ZoneInfo("Europe/Amsterdam")
 _SCALAR_TYPES = ("integer", "number", "boolean", "string")
-_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _definition(spec: Any, meta: dict[str, Any]) -> dict[str, Any] | None:
@@ -162,7 +158,7 @@ def _below_minimum(path: str, value: Any, minimum: Any) -> list[str]:
 
 
 def _value_problems(
-    spec: Any, properties: dict[str, Any], body: Any, prefix: str, today: str, depth: int = 0
+    spec: Any, properties: dict[str, Any], body: Any, prefix: str, depth: int = 0
 ) -> list[str]:
     if depth > 6 or not isinstance(body, dict):
         return []
@@ -181,7 +177,7 @@ def _value_problems(
                 # A nullable wrapper's bound sits on the property, next to its $ref.
                 if "minimum" in meta and "value" in value:
                     problems += _below_minimum(f"{path}.value", value.get("value"), meta["minimum"])
-                problems += _value_problems(spec, props, value, f"{path}.", today, depth + 1)
+                problems += _value_problems(spec, props, value, f"{path}.", depth + 1)
             continue
         scalar = meta.get("type")
         if scalar in _SCALAR_TYPES and isinstance(value, (dict, list)):
@@ -196,20 +192,13 @@ def _value_problems(
             problems.append(f"{path}={value!r} is not an allowed value ({', '.join(allowed)})")
         if "minimum" in meta:
             problems += _below_minimum(path, value, meta["minimum"])
-        if (
-            isinstance(value, str)
-            and _ISO_DATE_RE.match(value)
-            and "greater than today" in _hint(meta).lower()
-            and value < today
-        ):
-            problems.append(f"{path}={value} is in the past; it must be today or later")
         items = meta.get("items") if meta.get("type") == "array" else None
         if isinstance(items, dict) and isinstance(value, list):
             item_props = _object_properties(spec, items)
             if item_props is not None:
                 for index, item in enumerate(value):
                     problems += _value_problems(
-                        spec, item_props, item, f"{path}[{index}].", today, depth + 1
+                        spec, item_props, item, f"{path}[{index}].", depth + 1
                     )
     return problems
 
@@ -224,8 +213,7 @@ def body_value_problems(spec: Any, op: Operation, body: Any) -> list[str]:
         return []
     schema = definitions.get(body_ref) or {}
     properties = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
-    today = datetime.now(_AMSTERDAM).date().isoformat()
-    return _value_problems(spec, properties, body, "", today)
+    return _value_problems(spec, properties, body, "")
 
 
 def _requested_page(body: Any) -> tuple[int, int] | None:

@@ -395,7 +395,10 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
             "name": "Non-blank, max 255 characters.",
             "enabled": "Defaults to false when settings are absent.",
             "entireShop": "Defaults to false when settings are absent.",
-            "startDate/endDate": "Must both be strictly greater than today's date.",
+            "startDate/endDate": (
+                "Past dates are accepted, e.g. to register a promotion that already ran "
+                "(create, update and bulk update live-tested 2026-12-04)."
+            ),
         },
         "note": "The server generates the promotion UUID — do not supply one.",
         "confirmed": (
