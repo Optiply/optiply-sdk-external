@@ -363,6 +363,20 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
         "confirmed": "Create, verified via a direct read, then delete — full round trip confirmed working.",
     },
     "SupplierProductService_updateUsingUUID": {
+        "preferred_supplier_switch": {
+            "status": "temporary-workaround",
+            "observed_at": "2026-12-07",
+            "source": "Ricardo maintainer testing report, 2026-12-07; see ACCEPTANCE_CONTRACTS.md",
+            "evidence_scope": "Operator-reported live test on one test webshop; no independent SDK replay or deployed service revision supplied. Not production-wide certification.",
+            "condition": "Setting preferred: true on a supplier product when the same product already has a different preferred supplier product.",
+            "write_rule": "Use SupplierProductService_updateUsingUUID per new preferred supplier product, not SupplierProductService_batchUpdateSupplierProducts, to switch the preferred supplier.",
+            "single_update": "Set preferred: true on the new supplier product. The report says one update sets the new preferred link and unsets the old one; do not add a separate unset-old write.",
+            "body_rule": "Resolve the numeric webshopId for the same tenant as the new supplier-product link; supply it in the single-update body and use that link UUID in the path. Path-only tenant binding cannot verify webshopId.",
+            "batch_failure": "The report observed HTTP 500 INTERNAL_ERROR and no items written when a batch contains a preferred-supplier switch; one switch fails the whole batch. This is not a universal atomicity or no-write guarantee for other errors.",
+            "batch_allowed": "Keep the batch endpoint for other fields. Setting preferred where the product has no preferred supplier product also worked in the report; do not mix a switch into such a batch.",
+            "verification": "Read back both the new and previous supplier-product preferred flags after an authorized switch. Reconcile errors or unknown outcomes before retrying; no automatic split, fallback or retry.",
+            "lift_when": "Keep this rule until Ricardo confirms the backend fix has shipped and Atlas reviews that evidence. No expiry date or fix shipment is established."
+        },
         "semantics": {
             "webshopId": "Numeric webshop ID in the body, even though the path takes a UUID.",
         },
@@ -387,7 +401,21 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
         'response_contract': 'v1CreateSupplierProductResponse contains result (boolean), not an identifier. Reconcile with a scoped queryData.query lookup and verify the exact product/supplier pair. Do not assume recency order or that an absent item in a truncated list proves absence.',
     },
     "SupplierProductService_batchUpdateSupplierProducts": {
-        "caution": "Bulk update of supplier-product links — not yet verified working.",
+        "preferred_supplier_switch": {
+            "status": "temporary-workaround",
+            "observed_at": "2026-12-07",
+            "source": "Ricardo maintainer testing report, 2026-12-07; see ACCEPTANCE_CONTRACTS.md",
+            "evidence_scope": "Operator-reported live test on one test webshop; no independent SDK replay or deployed service revision supplied. Not production-wide certification.",
+            "condition": "Setting preferred: true on a supplier product when the same product already has a different preferred supplier product.",
+            "write_rule": "Use SupplierProductService_updateUsingUUID per new preferred supplier product, not SupplierProductService_batchUpdateSupplierProducts, to switch the preferred supplier.",
+            "single_update": "Set preferred: true on the new supplier product. The report says one update sets the new preferred link and unsets the old one; do not add a separate unset-old write.",
+            "body_rule": "Resolve the numeric webshopId for the same tenant as the new supplier-product link; supply it in the single-update body and use that link UUID in the path. Path-only tenant binding cannot verify webshopId.",
+            "batch_failure": "The report observed HTTP 500 INTERNAL_ERROR and no items written when a batch contains a preferred-supplier switch; one switch fails the whole batch. This is not a universal atomicity or no-write guarantee for other errors.",
+            "batch_allowed": "Keep the batch endpoint for other fields. Setting preferred where the product has no preferred supplier product also worked in the report; do not mix a switch into such a batch.",
+            "verification": "Read back both the new and previous supplier-product preferred flags after an authorized switch. Reconcile errors or unknown outcomes before retrying; no automatic split, fallback or retry.",
+            "lift_when": "Keep this rule until Ricardo confirms the backend fix has shipped and Atlas reviews that evidence. No expiry date or fix shipment is established."
+        },
+        "caution": "Bulk update: use the temporary preferred-supplier switch rule below; other fields remain available.",
     },
     "PromotionServiceV2_create": {
         "required": ["webshopUUID", "name", "startDate", "endDate"],

@@ -22,9 +22,9 @@
       "sha256": "7df5e781c1d86774053f6e45e5c34b3bd492ff5a64ac6a6f1a4a08014a8feb75"
     },
     "ACCEPTANCE_CONTRACTS.md": {
-      "bytes": 8355,
+      "bytes": 10189,
       "executable": false,
-      "sha256": "1dbda461e67385653ecc49e697f89bdb38ce10efdc8456d36d8c321bc6683adc"
+      "sha256": "aad10ebb4ab8e039efbef378277b5f14b859313eba03bf3576e223427239ad0b"
     },
     "CLAUDE.md": {
       "bytes": 5165,
@@ -52,9 +52,9 @@
       "sha256": "92ada9c4c783e075f02e0150542913f567417b68750c9a04ff517d5295f7fafb"
     },
     "README.md": {
-      "bytes": 16684,
+      "bytes": 17123,
       "executable": false,
-      "sha256": "97cb6d62fd7b31ee49afd8517d98d65b30ebe7fa717e9db0d44a7e5841d6a78d"
+      "sha256": "a9f56bc84f7f20b8a8792c78188d1e11fe88ce5bb16fd5bd70cf46889c08017d"
     },
     "UPDATING.md": {
       "bytes": 31585,
@@ -117,9 +117,9 @@
       "sha256": "5dac2b9395e1c8060393f014ad71193f45af24c292b5ccf4f1b3f491bd4f2924"
     },
     "optiply/params.py": {
-      "bytes": 73111,
+      "bytes": 77259,
       "executable": false,
-      "sha256": "4a59b4ea47a0f98ca3efe294822acddb1dca28672e5273d0bb409766293e5b64"
+      "sha256": "7685821e29317a4414614e5bc5ff7cb8311f10650fe8df5be783b72824276367"
     },
     "optiply/production_surface.json": {
       "bytes": 90901,
@@ -210,6 +210,11 @@
       "bytes": 4960,
       "executable": false,
       "sha256": "ffc6997b14a385ac772127415f97ad7964efc9209eed382b0ea817c54a5d5808"
+    },
+    "tests/test_preferred_supplier_switch.py": {
+      "bytes": 4004,
+      "executable": false,
+      "sha256": "a30f1fefe41dcea80410fe2236cdfa5e4f70fc2d445bdce0dd4c247a62bc61ad"
     },
     "tests/test_production_surface.py": {
       "bytes": 3172,
@@ -1173,7 +1178,7 @@
   "raw_rest_operation_count": 227,
   "rollback_revision": "d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2",
   "sdk_version": "0.3.1",
-  "source_tree_sha256": "9e880016ca6493006e3af2ec52663d623d4b8ae63901b087c45088f86f3ffa7c",
+  "source_tree_sha256": "57e14a2715e717fda8dcc4a25c675a1c3cacebade0163e1ef020df4949b3f199",
   "spec_sha256": "74d39c4eef708205221e57f8c976e09e2b4e05650ae728dc77056222b45b9ea1",
   "unique_operation_count": 227
 }

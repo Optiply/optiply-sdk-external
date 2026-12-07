@@ -333,3 +333,10 @@ clean-environment installation and rollback. The 0.1.1 packaging candidate bundl
 its matching API spec; an explicit spec path is optional. No consumer callback to
 Atlas is required. API-surface review and publication readiness are separate from
 successful local packaging checks.
+
+### Temporary preferred-supplier switch rule
+
+Use `SupplierProductService_updateUsingUUID` per new preferred supplier product
+to switch a product away from an existing preferred supplier. Do not put that
+switch in `SupplierProductService_batchUpdateSupplierProducts`; keep batch updates
+for other fields. See [the temporary rule and evidence scope](ACCEPTANCE_CONTRACTS.md#temporary-rule-switch-a-products-preferred-supplier-2026-12-07).

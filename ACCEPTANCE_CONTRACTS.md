@@ -117,3 +117,31 @@ real order solely to unblock tests. Service owners/Morph own healthy-environment
 reproduction of the unresolved observations using an explicitly approved fixture.
 The local offline tests check request construction, evidence scoping, descriptions
 and no-retry behavior; they do not execute business writes or prove deployed parity.
+
+## Temporary rule: switch a product's preferred supplier (2026-12-07)
+
+To change which supplier product is preferred, use
+`SupplierProductService_updateUsingUUID` **per new preferred supplier product**, not
+`SupplierProductService_batchUpdateSupplierProducts`. Set `preferred: true` on the
+new link. The reported single call sets it and unsets the previous preferred link;
+do not add a separate unset-old write. Keep the required numeric `webshopId` in the
+body, resolved for the same tenant as the new supplier-product link, and that
+link UUID in the path. Path-only tenant binding cannot verify this body tenant ID.
+
+Ricardo's 2026-12-07 live testing report on one test webshop observed HTTP 500
+`INTERNAL_ERROR` from `PATCH /api/supply/v2/{webshopUuid}/supplier-products/update`
+when any item sets `preferred: true` while the same product has a different preferred
+supplier product. No items were written in that reported batch, so one switch failed
+all items. Ricardo reported the backend bug to the supply team. This is scoped
+operator testimony, not an independent SDK replay, deployed-revision proof, or a
+universal transaction/rollback guarantee for all failures.
+
+Keep the batch endpoint for other fields. The report also says setting preferred
+where the product has none works; do not mix a switch into an otherwise safe batch.
+After an authorized single switch, directly read both links and verify the new one
+is preferred and the old one is not. Reconcile failures before retrying. The SDK
+only discloses this guidance: it does not automatically split batches, retry writes
+or silently fall back to another endpoint, and caller approval remains required.
+
+This temporary workaround stays active until Ricardo confirms the backend fix has
+shipped and Atlas reviews the evidence. No fix shipment or expiry date is claimed.
