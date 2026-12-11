@@ -21,7 +21,7 @@ write-ups go there, not here.
    consumers verify every file against `UPDATE_MANIFEST.json` byte for byte
    (`UPDATING.md`).
 3. **Run the offline tests before committing.** `python -m pytest tests`
-   (`pip install -e . pytest anyio`, which keeps `mcp<2`); they never contact
+   (`pip install -e . pytest`); they never contact
    an API. URL parity against an independent FE catalog is
    `tools/check_production_parity.py` (`UPDATING.md`).
 4. **Credentials come from the environment only.** Never accept them as

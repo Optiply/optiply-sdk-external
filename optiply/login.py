@@ -1,4 +1,4 @@
-"""Customer sign-in: the same Optiply login page as the web app and the MCP.
+"""Customer sign-in: the same Optiply login page as the web app and the Optiply Agent connector.
 
 `optiply login` signs a person in through login.optiply.com and keeps their
 refresh token in the operating system's credential store (macOS Keychain,
@@ -20,7 +20,7 @@ Access tokens live in memory only; only the refresh token and the signed-in
 e-mail are stored. Tokens are never printed, logged or returned by tools.
 
 Refresh tokens rotate, and Auth0 revokes the whole sign-in when a used one is
-presented again. Several processes (an MCP server in two assistants, a script)
+presented again. Several processes (two scripts, a notebook)
 share one stored sign-in, so every refresh runs under a cross-process lock
 (a lock file that holds no credential) and starts from the stored token.
 """

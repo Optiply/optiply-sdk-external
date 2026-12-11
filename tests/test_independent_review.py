@@ -1,11 +1,9 @@
 """Offline reproductions for independent review; never use live credentials."""
 import unittest,copy,json,sys
 from pathlib import Path
-from unittest.mock import patch
 import httpx
 from optiply import OptiplyClient,OptiplyError
 from optiply.client import TenantMismatch
-from mcp.server.fastmcp.exceptions import ToolError
 from optiply.auth import Credentials,TokenManager,AuthError,DEFAULT_TOKEN_URL
 from optiply.spec import Spec
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -84,7 +82,6 @@ class IndependentReviewRegression(unittest.TestCase):
         self.assertEqual(required,{'webshop_uuid','bo_ids','mode'})
 
     def test_linked_configuration_query_and_secret_boundary(self):
-        from optiply import mcp_server
         c=self.client()
         for action in ('retrieveLinkedSources','retrieveLinkedTargets'):
             op='Frontend_integrations_v1_'+action+'_get'
@@ -92,9 +89,6 @@ class IndependentReviewRegression(unittest.TestCase):
             preview=c.call(op,path_params=args,dry_run=True)
             self.assertEqual(preview.data['query']['config'],'true')
             with self.assertRaises(OptiplyError): c.call(op,path_params=args,query={'config':False},dry_run=True)
-            with patch.object(mcp_server,'_client',c):
-                with self.assertRaises(ToolError) as caught: mcp_server.optiply_call(op,path_params=args)
-                self.assertIn('"error"',str(caught.exception))
         c._http.close(); c._http=httpx.Client(transport=httpx.MockTransport(lambda r:httpx.Response(200,json={'config':{'opaque':'offline-value'}})))
         result=c.call('Frontend_integrations_v1_retrieveLinkedSources_get',path_params=args)
         self.assertEqual(result.data['config']['opaque'],'offline-value')
@@ -173,5 +167,24 @@ class IndependentReviewRegression(unittest.TestCase):
                           'webshopLegacy.v1.updateEmailTemplates'])
         self.assertEqual(report['known_runtime_blockers'],[])
         self.assertFalse(report['publication_authorized'])
+
+class CredentialBearingPreviewTests(unittest.TestCase):
+    """The spec's mcp_blocker marks credential-bearing operations: a dry run
+    never echoes their request body (client.call, dry_run=True)."""
+
+    def test_every_credential_bearing_body_is_redacted_in_previews(self):
+        c=OptiplyClient(bearer_token='offline-api',app_bearer_token='offline-app',default_webshop_uuid='shop-a')
+        self.addCleanup(c.close)
+        values={'flowID':'fixture-flow','webshopID':1,'tenant':1}
+        checked=[]
+        for op in c.spec:
+            if not op.mcp_blocker or not op.body_ref and not any(p.location=='body' for p in op.params): continue
+            args={p.name:values[p.name] for p in op.params if p.location=='path' and p.name in values}
+            preview=c.call(op.operation_id,path_params=args,body={'opaque':'secret-fixture-value'},dry_run=True)
+            self.assertEqual(preview.data['body'],{'redacted':True},op.operation_id)
+            self.assertNotIn('secret-fixture-value',json.dumps(preview.to_dict()),op.operation_id)
+            checked.append(op.operation_id)
+        # The two that take a body; the others (two reads, one body-less create) have nothing to echo.
+        self.assertEqual(sorted(checked),['Frontend_integrations_v1_createLinkedSource_post','Frontend_integrations_v1_createOptiplyAPIAccess_post'])
 
 if __name__=='__main__': unittest.main()

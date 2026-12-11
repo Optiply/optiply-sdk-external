@@ -912,7 +912,7 @@ ORDER_LINE_EDITOR_CONTRACT: dict[str, object] = {
     "persistence": "WebSocket edits stay in the session until a REST save using that exact sessionUuid. A fresh session reads the saved draft unchanged before save. After save read back with a separate fresh session to verify persistence.",
     "session_isolation": "Generate a fresh dedicated session for each edit flow, never the read session and never another flow's session. This external edition has no session-delete operation; do not place an order just to clean up. Placement with purchaseSettings.sessionUuid clears edits; otherwise abandon the session and never reuse it.",
     "runtime_evidence": "Operator-reported 2026-11-14 production test-webshop checks: quantity change, removal and addition persisted for concept update and proposed create; test drafts deleted, no orders placed. Not independently replayed by Atlas; not general production certification.",
-    "scope": "Purchase-order editor only; not composed-assembly channels. Python call() and MCP optiply_call remain REST-only; use an approved external WebSocket transport. No new live test, auth, retry or mutation approval is implied.",
+    "scope": "Purchase-order editor only; not composed-assembly channels. Python call() remains REST-only; use an approved external WebSocket transport. No new live test, auth, retry or mutation approval is implied.",
 }
 
 ORDER_EDITOR_SESSION_CONTRACT: dict[str, object] = {

@@ -1,8 +1,6 @@
-"""MCP tool errors, list truncation and backend-detail redaction.
+"""List truncation and backend-detail redaction against a mocked HTTP transport.
 
-Runs the real FastMCP server over an in-memory MCP session against a mocked
-HTTP transport, so `isError` is checked on the actual protocol result. Uses
-stdlib unittest because that is the repository's documented maintainer gate.
+Uses stdlib unittest because that is the repository's documented maintainer gate.
 """
 
 from __future__ import annotations
@@ -12,9 +10,7 @@ import unittest
 from pathlib import Path
 
 import httpx
-from mcp.shared.memory import create_connected_server_and_client_session
 
-from optiply import mcp_server
 from optiply.client import OptiplyClient, OptiplyError, shows_internal_details
 
 SPEC = Path(__file__).resolve().parent.parent / "api_swagger.json"
@@ -45,68 +41,6 @@ def _items(n: int) -> list[dict]:
     return [{"uuid": f"{i:08d}", "name": f"Supplier product {i}", "notes": "x" * 400} for i in range(n)]
 
 
-async def _call_tool(client: OptiplyClient, name: str, arguments: dict):
-    mcp_server._client = client
-    try:
-        async with create_connected_server_and_client_session(mcp_server.mcp._mcp_server) as session:
-            return await session.call_tool(name, arguments)
-    finally:
-        mcp_server._client = None
-        client.close()
-
-
-def _payload(result) -> dict:
-    text = result.content[0].text
-    return json.loads(text[text.index("{"):])
-
-
-class McpProtocolErrorTests(unittest.IsolatedAsyncioTestCase):
-    async def test_api_error_is_reported_as_tool_error(self):
-        client = _client(lambda req: httpx.Response(400, json={"code": 3, "message": "Invalid filter field"}))
-        # size=0 is refused before sending since 2026-09-29 (spec minimum 1),
-        # so this uses a valid size and lets the API answer 400.
-        result = await _call_tool(client, "optiply_list_suppliers", {"size": 25})
-        self.assertIs(result.isError, True)
-        payload = _payload(result)
-        self.assertEqual(payload["error"], "api_error")
-        self.assertEqual(payload["status"], 400)
-        self.assertIn("Invalid filter field", payload["message"])
-
-    async def test_sdk_refusal_is_reported_as_tool_error(self):
-        client = _client(lambda req: httpx.Response(200, json={}), allow_writes=False)
-        result = await _call_tool(
-            client,
-            "optiply_call",
-            {"operation_id": "SupplierService_update", "path_params": {"uuid": "abc"}, "body": {"name": "x"}},
-        )
-        self.assertIs(result.isError, True)
-        self.assertEqual(_payload(result)["error"], "confirmation_required")
-
-    async def test_unknown_operation_is_reported_as_tool_error(self):
-        client = _client(lambda req: httpx.Response(200, json={}))
-        result = await _call_tool(client, "optiply_describe_operation", {"operation_id": "no_such_operation"})
-        self.assertIs(result.isError, True)
-        self.assertEqual(_payload(result)["error"], "unknown_operation")
-
-    async def test_success_is_not_an_error(self):
-        client = _client(lambda req: httpx.Response(200, json={"suppliers": _items(3)}))
-        result = await _call_tool(client, "optiply_list_suppliers", {})
-        self.assertIs(result.isError, False)
-
-    async def test_server_error_does_not_leak_sql_or_class_names(self):
-        client = _client(lambda req: httpx.Response(500, json=SQL_500))
-        result = await _call_tool(client, "optiply_list_supplier_products", {})
-        self.assertIs(result.isError, True)
-        text = result.content[0].text
-        for leaked in ("jdbc", "BadSqlGrammarException", "select sp.id", "from supplier_products", "optiply-ms-supply"):
-            with self.subTest(leaked=leaked):
-                self.assertNotIn(leaked, text)
-        payload = _payload(result)
-        self.assertEqual(payload["status"], 500)
-        self.assertNotIn("body", payload)
-        self.assertIn("INTERNAL_ERROR [1000]", payload["message"])
-
-
 class ErrorRedactionAndTruncationTests(unittest.TestCase):
     def test_raw_detail_stays_on_the_exception_for_callers(self):
         client = _client(lambda req: httpx.Response(500, json=SQL_500))
@@ -119,7 +53,11 @@ class ErrorRedactionAndTruncationTests(unittest.TestCase):
         exc = caught.exception
         self.assertIn("BadSqlGrammarException", str(exc))
         self.assertEqual(exc.body, SQL_500)
-        self.assertNotIn("BadSqlGrammarException", exc.public_message)
+        for leaked in ("jdbc", "BadSqlGrammarException", "select sp.id", "from supplier_products", "optiply-ms-supply"):
+            with self.subTest(leaked=leaked):
+                self.assertNotIn(leaked, exc.public_message)
+        self.assertIn("INTERNAL_ERROR [1000]", exc.public_message)
+        self.assertEqual(exc.status, 500)
         self.assertIsNone(exc.public_body)
 
     def test_validation_style_server_error_keeps_its_message(self):
