@@ -53,7 +53,8 @@ Customer guide: https://help.optiply.com/developers/guides/python-sdk-and-mcp-se
 | `api_swagger.json` | The bundled spec — the 227 operations the production web app sends |
 | `README.md` | Architecture, safety model, verification status |
 | `IDENTIFIERS.md` | Which identifier every operation needs |
-| `CLAUDE.md` | How this SDK was derived, and what's still open |
+| `OPERATOR_SCOPE.md` | Which web-app operations are in scope, and why the rest are excluded |
+| `UPDATING.md` | What changed in each version, and how consumers update |
 
 ## Known limits
 

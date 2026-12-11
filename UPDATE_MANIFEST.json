@@ -12,9 +12,9 @@
   "customer_safe": false,
   "files": {
     ".env.example": {
-      "bytes": 1039,
+      "bytes": 1038,
       "executable": false,
-      "sha256": "cfe210ce7ae7741907ad81d3d41d2d833ea0e082e071939b586deb8ec629cb44"
+      "sha256": "86cde5b50ef5e7c2b3113c66f2e35d0f5afb13c0f23aa19a5f124aaf637ed78e"
     },
     ".gitignore": {
       "bytes": 66,
@@ -47,14 +47,14 @@
       "sha256": "33bc55f2e586f95d012227b64c29f5352499f7ea4ee0cdc5d3af7c98ba3c6ae8"
     },
     "QUICKSTART.md": {
-      "bytes": 2383,
+      "bytes": 2487,
       "executable": false,
-      "sha256": "6cff8703688cafcfd037e9cc9e49964d609bbd5d56f3b05e5bbb36c3fa01a81c"
+      "sha256": "eb234c5e50f9d579b9282f050a8bb15ffb991335f72289edc7e1bfd28c846bc2"
     },
     "README.md": {
-      "bytes": 19664,
+      "bytes": 19766,
       "executable": false,
-      "sha256": "ec4866526a9642097e28a28e1dad0f038c5ba5c50c50f6bc2980f964d9acb081"
+      "sha256": "3008508e84b2552e2af8f403d5365f67338f8ca7a19407ae46627e7fa3cbf6af"
     },
     "UPDATING.md": {
       "bytes": 34081,
@@ -122,9 +122,9 @@
       "sha256": "1ab6c2a6ca3f215ac6d559232bb3db0b4d282c8e867523377fd2eb973358f31c"
     },
     "optiply/mcp_server.py": {
-      "bytes": 20728,
+      "bytes": 20738,
       "executable": false,
-      "sha256": "cced1484d4fcf1b05ab02c40ac393fbcf1352039fbd35d620e74a1f346657fc6"
+      "sha256": "e2722c28facfec7bf9d6108eadfb855d9106f17ea41ac02b04c0d429c9b8415c"
     },
     "optiply/params.py": {
       "bytes": 77259,
@@ -1193,7 +1193,7 @@
   "raw_rest_operation_count": 227,
   "rollback_revision": "d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2",
   "sdk_version": "0.4.1",
-  "source_tree_sha256": "5d420f1530fe4eaee09b7e7af08c065d79860322ca7b75d3d7cc9f8f85199a54",
+  "source_tree_sha256": "64b631cec430637d2e77dd00727d26c3f858a8d8ed9fc6eaae79b92dd2fd68b5",
   "spec_sha256": "74d39c4eef708205221e57f8c976e09e2b4e05650ae728dc77056222b45b9ea1",
   "unique_operation_count": 227
 }
