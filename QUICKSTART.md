@@ -1,6 +1,7 @@
 # Quickstart
 
 ```bash
+git clone https://github.com/Optiply/optiply-sdk-external
 cd optiply-sdk-external
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
@@ -21,27 +22,27 @@ diagnosis rather than a traceback.
 ## Once the smoke test passes
 
 ```bash
-python -m optiply.mcp_server          # full access; your agent owns approval
-python -m optiply.mcp_server --read-only
+optiply-mcp --read-only          # refuses every change
+optiply-mcp                      # full access; your agent owns approval
 ```
 
-MCP client config (after `optiply login`, no credentials are needed here; add
-`OPTIPLY_CLIENT_ID` / `OPTIPLY_CLIENT_SECRET` to `env` only for service credentials):
+MCP client config, with the full path to `optiply-mcp` in your virtual
+environment. After `optiply login` no credentials are needed here (the spec is
+bundled); add `OPTIPLY_CLIENT_ID` / `OPTIPLY_CLIENT_SECRET` to `env` only for
+service credentials:
 
 ```json
 {
   "mcpServers": {
     "optiply": {
-      "command": "python",
-      "args": ["-m", "optiply.mcp_server"],
-      "env": {
-        "OPTIPLY_SPEC_PATH": "/absolute/path/to/api_swagger.json",
-        "OPTIPLY_BASE_URL": "https://api.optiply.com"
-      }
+      "command": "/full/path/to/venv/bin/optiply-mcp",
+      "args": ["--read-only"]
     }
   }
 }
 ```
+
+Customer guide: https://help.optiply.com/developers/guides/python-sdk-and-mcp-server.
 
 ## What's here
 
@@ -49,16 +50,17 @@ MCP client config (after `optiply login`, no credentials are needed here; add
 |---|---|
 | `optiply/` | The SDK — spec registry, auth, transport, MCP server |
 | `smoke_test.py` | Read-only first contact with the live API. Start here. |
-| `api_swagger.json` | The curated spec — 150 customer/agent-safe operations |
+| `api_swagger.json` | The bundled spec — the 227 operations the production web app sends |
 | `README.md` | Architecture, safety model, verification status |
 | `IDENTIFIERS.md` | Which identifier every operation needs |
-| `CLAUDE.md` | How this SDK was derived, and what's still open |
+| `OPERATOR_SCOPE.md` | Which web-app operations are in scope, and why the rest are excluded |
+| `UPDATING.md` | What changed in each version, and how consumers update |
 
 ## Known limits
 
 - Verification is operation-specific; inspect the current operation description.
   Production-configuration coverage is not live verification.
-- 150 of the full internal API's 245 operations are present here by design —
-  see `CLAUDE.md` for what was excluded and why.
+- The SDK covers exactly the 227 operations the current production web app
+  sends; the 38 scope exclusions and their reasons are in `OPERATOR_SCOPE.md`.
 - Writes/destructive operations vary in verification status — check
   `optiply_describe_effect` before calling one your agent hasn't used before.

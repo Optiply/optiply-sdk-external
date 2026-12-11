@@ -6,9 +6,8 @@ resources; catalog completeness is not callable-contract or release completeness
 Library stream() handles event streams. Credentials stay outside tool arguments.
 
 Run:
-    OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... \
-    OPTIPLY_SPEC_PATH=./api_swagger.json \
-    python -m optiply.mcp_server
+    optiply login && optiply-mcp --read-only
+    (or with service credentials: OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... optiply-mcp)
 """
 
 from __future__ import annotations

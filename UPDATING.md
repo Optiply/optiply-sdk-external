@@ -2,6 +2,15 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Public repository: customer-facing setup docs (2026-12-11, 0.4.1)
+
+Documentation and package metadata only; no code or API surface change.
+README and QUICKSTART lead with the customer path (`pip install
+"git+https://github.com/Optiply/optiply-sdk-external"`, `optiply login`,
+`optiply-mcp`), link the help-center guide, and state the current 227
+operations (they said 150). The version is bumped because pip reinstalls a git
+URL only when the version string changes: bump it on every release.
+
 ## Customer sign-in: `optiply login` (2026-12-11, 0.4.0)
 
 Authentication change; no API surface change.

@@ -1,15 +1,25 @@
 # Optiply SDK (external)
 
+**Using the SDK?** Install it, sign in with your own Optiply account, and follow
+the guide at https://help.optiply.com/developers/guides/python-sdk-and-mcp-server:
+
+```bash
+pip install "git+https://github.com/Optiply/optiply-sdk-external"
+optiply login
+```
+
+The rest of this README describes how the SDK is built and maintained.
+
 A Python SDK and MCP server targeting **all and only the reviewed FE endpoint
-inventory**, with paired production/acceptance routing in the 0.3.1 candidate.
+inventory**, with paired production/acceptance routing.
 The production configuration remains the canonical operation-contract catalog;
 acceptance uses the corresponding configured API and application routes.
 The full sanitized inventory is bundled; a missing method contract stays visible
 instead of silently removing the resource.
 
-**0.3.0 is the production-configuration SDK source update.**
-Consume the complete immutable merged revision, not the review-branch head.
-Source availability does not certify live API availability or consumer installation.
+Maintainers and consuming agents: consume the complete merged revision with its
+manifest (`UPDATING.md`). Source availability does not certify live API
+availability.
 Since 2026-11-16 the SDK is **FE-exact**: it exposes exactly the method + URL
 pairs that the web app's current production build sends (FE `7237259e`,
 2026-11-11). It retains all 265 configuration entries for accounting and
@@ -39,7 +49,9 @@ The agent discovers what it needs, inspects the schema, then calls it.
 ```
 optiply/
   spec.py         # indexes all operations, resolves $refs, classifies risk
-  auth.py         # Auth0 client_credentials, token cache + refresh
+  auth.py         # service credentials (client_credentials) and pasted tokens
+  login.py        # `optiply login`: browser/device sign-in, OS credential store
+  cli.py          # the `optiply` command (login, status, logout)
   client.py       # one generic call() for every operation, with gating
   params.py       # canonical identifier map, risk overrides, wire-format contracts
   identifiers.py  # generates IDENTIFIERS.md
@@ -133,31 +145,30 @@ rather than spending a round trip on a call already known to fail.
 ## Setup
 
 ```bash
-pip install -e .
-cp .env.example .env   # fill in, then export
-export OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... OPTIPLY_SPEC_PATH=./api_swagger.json
-python -m optiply.mcp_server              # full access; agent owns approval
-python -m optiply.mcp_server --read-only  # optional second line of defence
+pip install "git+https://github.com/Optiply/optiply-sdk-external"   # or, in a clone: pip install -e .
+# update later: pip install --upgrade --force-reinstall "git+https://github.com/Optiply/optiply-sdk-external"
+optiply login                    # your own Optiply account (or: optiply login --device)
+optiply-mcp --read-only          # MCP server; drop --read-only to allow changes
 ```
 
-MCP client config:
+The spec is bundled, so no `OPTIPLY_SPEC_PATH` is needed. MCP client config,
+with the full path to `optiply-mcp` in your virtual environment:
 
 ```json
 {
   "mcpServers": {
     "optiply": {
-      "command": "python",
-      "args": ["-m", "optiply.mcp_server"],
-      "env": {
-        "OPTIPLY_CLIENT_ID": "...",
-        "OPTIPLY_CLIENT_SECRET": "...",
-        "OPTIPLY_SPEC_PATH": "/absolute/path/to/api_swagger.json",
-        "OPTIPLY_BASE_URL": "https://api.optiply.com"
-      }
+      "command": "/full/path/to/venv/bin/optiply-mcp",
+      "args": ["--read-only"]
     }
   }
 }
 ```
+
+For service credentials instead of a sign-in, set `OPTIPLY_CLIENT_ID` and
+`OPTIPLY_CLIENT_SECRET` in the server's `env` (see "Authentication" below).
+In library use, `allow_writes=False` refuses writes only: also pass
+`allow_destructive=False` to refuse deletes and externally visible actions.
 
 Credentials/tokens are read from the environment only, or passed to
 `OptiplyClient(...)` directly in library use. They are never MCP tool
@@ -172,11 +183,11 @@ token better than env vars set once at process startup.
 ```python
 from optiply import OptiplyClient
 
-with OptiplyClient(spec_path="api_swagger.json", default_webshop_uuid="...") as c:
+with OptiplyClient(default_webshop_uuid="...", allow_writes=False, allow_destructive=False) as c:
     print(c.call("SupplierService_findAll", body={"queryData": {"page": {"size": 5}}}).data)
 ```
 
-## Production and acceptance routing (0.3.1 candidate)
+## Production and acceptance routing
 
 Select the environment once when constructing the client:
 
@@ -204,8 +215,8 @@ canonical production contract catalog. Both environments expose the same reviewe
 227 operations; the 38 scope exclusions (see `OPERATOR_SCOPE.md`) stay excluded in both. Arbitrary hosts,
 HTTP, redirects and cross-environment M2M endpoint mismatches are rejected.
 
-This review candidate has offline routing evidence, not a fresh live-service test
-or consumer installation receipt. See `UPDATING.md` for source pins and rollback.
+Acceptance routing has offline routing evidence, not a fresh live-service test.
+See `UPDATING.md` for source pins and rollback.
 
 ## Authentication
 
@@ -251,7 +262,7 @@ and webshop access. Nothing to configure: no client id, no secret.
 
 If the calling agent already receives the logged-in user's own
 frontend-issued access token on every request it handles (the same token
-`optiply-frontend-v2` sends to `api.optiply.com` /
+the Optiply web app sends to `api.optiply.com` /
 `api-accept.optiply.com` — not an ID token), pass it straight through:
 
 ```python
@@ -272,9 +283,8 @@ shared credential reaching the wrong tenant, because there is no shared
 credential in this mode.
 
 **Confirmed, and worth qualifying**: this narrowing does not hold the same
-way for an *Optiply staff member's* own token — tested with a real employee
-login and it saw 315 webshops, barely fewer than a shared service
-credential's 324. Staff identities apparently carry broad cross-customer
+way for an *Optiply staff member's* own token: tested with a real employee
+login, it saw almost as many webshops as a shared service credential. Staff identities apparently carry broad cross-customer
 visibility through employee-level access, separate from the API-client grant
 this SDK otherwise depends on. The tenant-safety argument above is about
 *whose* token gets passed in — confirm this SDK actually receives an
@@ -330,7 +340,7 @@ per-user token available — e.g. a background job with no "current user"
 context. This repository intentionally does not assume which Auth0 client
 credentials it runs with in this mode. For a genuine security boundary
 between this external SDK and Optiply's internal API surface, use a distinct
-Auth0 client provisioned with only the permission scopes the 150 operations
+Auth0 client provisioned with only the permission scopes the operations
 here actually need — not the credentials used by the internal SDK. A
 code-level split (this repo not containing the internal operations'
 definitions at all) controls discoverability; a credential/scope-level split
@@ -364,9 +374,8 @@ python -m optiply.identifiers api_swagger.json   # IDENTIFIERS.md
 ## Versioned updates
 
 See [UPDATING.md](UPDATING.md) for the pull-only manifest, complete snapshots,
-clean-environment installation and rollback. The 0.1.1 packaging candidate bundles
-its matching API spec; an explicit spec path is optional. No consumer callback to
-Atlas is required. API-surface review and publication readiness are separate from
+clean-environment installation and rollback. The package bundles its matching
+API spec; `--spec` / `OPTIPLY_SPEC_PATH` is optional. API-surface review and publication readiness are separate from
 successful local packaging checks.
 
 ### Temporary preferred-supplier switch rule
