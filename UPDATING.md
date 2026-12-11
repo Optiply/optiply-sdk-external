@@ -2,6 +2,17 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## SDK reference export: `reference/openapi.json` (2026-12-11, 0.5.0)
+
+New file, no behaviour change. `tools/export_reference.py --write` turns the
+bundled Swagger 2.0 spec plus the SDK's own operation metadata into an OpenAPI
+3.1 reference: every operation with its service, host (`servers`), parameters,
+body and response schemas, and `x-optiply-*` extensions for risk,
+verification, identifiers, side effects and MCP/transport blockers. The help
+center (help.optiply.com/developers) renders its SDK reference from a pinned
+copy. `tests/test_reference_export.py` fails when the committed file is stale
+or disagrees with the client; CLAUDE.md rule 2 now regenerates it first.
+
 ## Public repository: customer-facing setup docs (2026-12-11, 0.4.1)
 
 Documentation and package metadata only; no code or API surface change.

@@ -1,6 +1,6 @@
 [project]
 name = "optiply-sdk-external"
-version = "0.4.1"
+version = "0.5.0"
 description = "Python SDK and MCP server for the Optiply API: the operations the Optiply web app uses, with your own Optiply sign-in"
 requires-python = ">=3.10"
 dependencies = ["httpx>=0.27", "mcp>=1.2,<2", "keyring>=25"]

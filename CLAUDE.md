@@ -14,8 +14,10 @@ write-ups go there, not here.
    repository's `main` and pushes a verified update straight to the agent's own
    `main`, which deploys its fast track, so a merge here ships downstream
    without further review.
-2. **Every change regenerates the manifest in the same commit.** Run
-   `python tools/sdk_update.py --write`, then `python tools/sdk_update.py --check`;
+2. **Every change regenerates the reference and the manifest in the same commit.**
+   Run `python tools/export_reference.py --write` (the OpenAPI reference the help
+   center renders, `reference/openapi.json`), then `python tools/sdk_update.py --write`
+   and `python tools/sdk_update.py --check`;
    consumers verify every file against `UPDATE_MANIFEST.json` byte for byte
    (`UPDATING.md`).
 3. **Run the offline tests before committing.** `python -m pytest tests`
