@@ -47,19 +47,19 @@
       "sha256": "33bc55f2e586f95d012227b64c29f5352499f7ea4ee0cdc5d3af7c98ba3c6ae8"
     },
     "QUICKSTART.md": {
-      "bytes": 2234,
+      "bytes": 2383,
       "executable": false,
-      "sha256": "2936d8d31ec6b7acc74a7d6381b89bf78d03d3cbda6c3f89f057b7bd0db3873a"
+      "sha256": "6cff8703688cafcfd037e9cc9e49964d609bbd5d56f3b05e5bbb36c3fa01a81c"
     },
     "README.md": {
-      "bytes": 19184,
+      "bytes": 19664,
       "executable": false,
-      "sha256": "5ab6cc879734141e7594a86a1d462609058af5ea4495c3f6c37728b81ce6182a"
+      "sha256": "ec4866526a9642097e28a28e1dad0f038c5ba5c50c50f6bc2980f964d9acb081"
     },
     "UPDATING.md": {
-      "bytes": 33584,
+      "bytes": 34081,
       "executable": false,
-      "sha256": "6915643883c651c723952899f856b422d83a5a50c9e24233453aebf6be5900f2"
+      "sha256": "faf0deacbabc3009c62f984933988976813fa7e8413d675d1dc1fc68a4db83c1"
     },
     "api_swagger.json": {
       "bytes": 752304,
@@ -152,9 +152,9 @@
       "sha256": "26f168efce281260291e7252fc1b45546de19c14e7150744c74836cdf1ae2179"
     },
     "pyproject.toml": {
-      "bytes": 579,
+      "bytes": 596,
       "executable": false,
-      "sha256": "89ec04fca963b642ad4e2d95aa2929a79997ddc826a3e8281d4f28fc2a928f5c"
+      "sha256": "2a97144ec866b66e214f33b05e90cee5b86b3ec747368fbb0ba1f90788da7a5a"
     },
     "sdk-maintenance.json": {
       "bytes": 1222,
@@ -1192,8 +1192,8 @@
   "owner": "Atlas",
   "raw_rest_operation_count": 227,
   "rollback_revision": "d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2",
-  "sdk_version": "0.4.0",
-  "source_tree_sha256": "49afe0a4c81b5553291ab2930e623c7019ecf7abae5420a669cb7a506c3f7d8d",
+  "sdk_version": "0.4.1",
+  "source_tree_sha256": "5d420f1530fe4eaee09b7e7af08c065d79860322ca7b75d3d7cc9f8f85199a54",
   "spec_sha256": "74d39c4eef708205221e57f8c976e09e2b4e05650ae728dc77056222b45b9ea1",
   "unique_operation_count": 227
 }

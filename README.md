@@ -1,7 +1,17 @@
 # Optiply SDK (external)
 
+**Using the SDK?** Install it, sign in with your own Optiply account, and follow
+the guide at https://help.optiply.com/developers/guides/python-sdk-and-mcp-server:
+
+```bash
+pip install "git+https://github.com/Optiply/optiply-sdk-external"
+optiply login
+```
+
+The rest of this README describes how the SDK is built and maintained.
+
 A Python SDK and MCP server targeting **all and only the reviewed FE endpoint
-inventory**, with paired production/acceptance routing in the 0.3.1 candidate.
+inventory**, with paired production/acceptance routing.
 The production configuration remains the canonical operation-contract catalog;
 acceptance uses the corresponding configured API and application routes.
 The full sanitized inventory is bundled; a missing method contract stays visible
@@ -133,31 +143,29 @@ rather than spending a round trip on a call already known to fail.
 ## Setup
 
 ```bash
-pip install -e .
-cp .env.example .env   # fill in, then export
-export OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... OPTIPLY_SPEC_PATH=./api_swagger.json
-python -m optiply.mcp_server              # full access; agent owns approval
-python -m optiply.mcp_server --read-only  # optional second line of defence
+pip install "git+https://github.com/Optiply/optiply-sdk-external"   # or, in a clone: pip install -e .
+optiply login                    # your own Optiply account (or: optiply login --device)
+optiply-mcp --read-only          # MCP server; drop --read-only to allow changes
 ```
 
-MCP client config:
+The spec is bundled, so no `OPTIPLY_SPEC_PATH` is needed. MCP client config,
+with the full path to `optiply-mcp` in your virtual environment:
 
 ```json
 {
   "mcpServers": {
     "optiply": {
-      "command": "python",
-      "args": ["-m", "optiply.mcp_server"],
-      "env": {
-        "OPTIPLY_CLIENT_ID": "...",
-        "OPTIPLY_CLIENT_SECRET": "...",
-        "OPTIPLY_SPEC_PATH": "/absolute/path/to/api_swagger.json",
-        "OPTIPLY_BASE_URL": "https://api.optiply.com"
-      }
+      "command": "/full/path/to/venv/bin/optiply-mcp",
+      "args": ["--read-only"]
     }
   }
 }
 ```
+
+For service credentials instead of a sign-in, set `OPTIPLY_CLIENT_ID` and
+`OPTIPLY_CLIENT_SECRET` in the server's `env` (see "Authentication" below).
+In library use, `allow_writes=False` refuses writes only: also pass
+`allow_destructive=False` to refuse deletes and externally visible actions.
 
 Credentials/tokens are read from the environment only, or passed to
 `OptiplyClient(...)` directly in library use. They are never MCP tool
@@ -330,7 +338,7 @@ per-user token available — e.g. a background job with no "current user"
 context. This repository intentionally does not assume which Auth0 client
 credentials it runs with in this mode. For a genuine security boundary
 between this external SDK and Optiply's internal API surface, use a distinct
-Auth0 client provisioned with only the permission scopes the 150 operations
+Auth0 client provisioned with only the permission scopes the operations
 here actually need — not the credentials used by the internal SDK. A
 code-level split (this repo not containing the internal operations'
 definitions at all) controls discoverability; a credential/scope-level split
