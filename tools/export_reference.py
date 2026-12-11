@@ -40,7 +40,7 @@ PARAMETER_KEYS = {"name", "in", "required", "description", "schema", *SCHEMA_KEY
 
 # Headers the client sets itself (client.py): the caller never passes them.
 SDK_HEADERS = {
-    "X-User-UUID": ("user_uuid", "Set by the SDK from the client's user_uuid (required for this operation); you do not pass it."),
+    "X-User-UUID": ("user_uuid", "Set by the SDK from the client's `user_uuid` (required for this operation); you do not pass it."),
     "X-Webshop-UUID": ("webshop path parameter", "Set by the SDK from the webshop in the path; you do not pass it."),
 }
 
@@ -49,11 +49,11 @@ SDK_HEADERS = {
 SECURITY_SCHEMES = {
     "optiplySignIn": {
         "type": "http", "scheme": "bearer",
-        "description": "Your `optiply login` sign-in, OPTIPLY_BEARER_TOKEN, or service credentials. The SDK adds it for you.",
+        "description": "Your `optiply login` sign-in, `OPTIPLY_BEARER_TOKEN`, or service credentials. The SDK adds it for you.",
     },
     "optiplyAppSignIn": {
         "type": "http", "scheme": "bearer",
-        "description": "Your `optiply login` sign-in or an explicit app_bearer_token only; API credentials are never sent to the app host.",
+        "description": "Your `optiply login` sign-in or an explicit `app_bearer_token` only; API credentials are never sent to the app host.",
     },
 }
 
