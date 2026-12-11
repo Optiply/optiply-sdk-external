@@ -23,7 +23,9 @@ write-ups go there, not here.
    an API. URL parity against an independent FE catalog is
    `tools/check_production_parity.py` (`UPDATING.md`).
 4. **Credentials come from the environment only.** Never accept them as
-   function arguments, never write them to a file, never commit them.
+   function arguments, never write them to a file, never commit them. The one
+   stored credential is a person's own sign-in (`optiply login`): its refresh
+   token lives in the OS credential store via `keyring`, never in a file.
 5. **Live calls run on the approved test webshop only** (`2d1495ff-2e85-4c0e-a82f-538ebfbc42bd`,
    `optiply-demo.ls`). The SDK does not gate writes; the calling agent owns
    customer approval, so a careless call changes real customer data.

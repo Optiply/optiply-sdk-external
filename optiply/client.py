@@ -12,12 +12,18 @@ import re
 import base64
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, unquote, urlsplit
 
 import httpx
 
 from .auth import AuthError, BearerToken, Credentials, TokenManager
+
+if TYPE_CHECKING:
+    # Imported lazily below: optiply-agent vendors a fixed file list
+    # (scripts/sync_sdk_vendor.py there) that has client.py but not login.py,
+    # and always passes bearer_token, so it must never import login.py.
+    from .login import UserLogin
 from .environments import API_BASE_URLS, environment_for, operation_route, validate_token_environment
 from . import params as param_map
 from .spec import Operation, Spec, default_spec_path, load_spec
@@ -335,16 +341,38 @@ class OptiplyClient:
         app_bearer_token = app_bearer_token or os.environ.get("OPTIPLY_APP_BEARER_TOKEN")
         self._app_tokens = BearerToken(app_bearer_token) if app_bearer_token else None
         self.user_uuid = user_uuid or os.environ.get("OPTIPLY_USER_UUID")
-        self._tokens: BearerToken | TokenManager
+        # Identity, in order: an explicit bearer token, service credentials,
+        # then the person signed in with `optiply login` (OS credential store).
+        self._tokens: "BearerToken | TokenManager | UserLogin"
         self._m2m_credentials = None
+        self._http = httpx.Client(timeout=timeout)
         if bearer_token:
             self._tokens = BearerToken(bearer_token)
+            self.auth_mode = "bearer_token"
         else:
-            self._m2m_credentials = credentials or Credentials.from_env()
-            self._validate_environment()
-        self._http = httpx.Client(timeout=timeout)
-        if self._m2m_credentials is not None:
-            self._tokens = TokenManager(self._m2m_credentials, self._http)
+            self._m2m_credentials = credentials or Credentials.from_env_optional()
+            if self._m2m_credentials is not None:
+                self._validate_environment()
+                self._tokens = TokenManager(self._m2m_credentials, self._http)
+                self.auth_mode = "service_credentials"
+            else:
+                try:
+                    from .login import LOGIN_CLIENTS, UserLogin
+                except ImportError:  # a vendored copy without login.py
+                    raise AuthError("No Optiply credentials: set OPTIPLY_BEARER_TOKEN, or "
+                                    "OPTIPLY_CLIENT_ID and OPTIPLY_CLIENT_SECRET.") from None
+                user = UserLogin.from_store(self._environment, http=self._http)
+                if user is None:
+                    sign_in = ("sign in with `optiply login` (or `optiply login --device`), or "
+                               if self._environment in LOGIN_CLIENTS else
+                               f"signing in is not available for {self._environment}; ")
+                    raise AuthError(
+                        f"No Optiply credentials: {sign_in}set OPTIPLY_BEARER_TOKEN, or "
+                        "OPTIPLY_CLIENT_ID and OPTIPLY_CLIENT_SECRET."
+                    )
+                self._validate_environment()
+                self._tokens = user
+                self.auth_mode = "user_sign_in"
 
     def _validate_environment(self):
         if self.base_url != API_BASE_URLS[self._environment]:
@@ -445,7 +473,7 @@ class OptiplyClient:
         if not isinstance(self._tokens, BearerToken):
             raise OptiplyError(
                 "set_bearer_token() only applies to a client constructed with "
-                "bearer_token=... — this client authenticates via client_credentials."
+                f"bearer_token=... — this client authenticates via {self.auth_mode}."
             )
         self._tokens.replace(token)
 
@@ -692,7 +720,11 @@ class OptiplyClient:
             try:
                 response = self._send(op, url, query, body, files=files) if files else self._send(op, url, query, body)
             except AuthError:
-                pass
+                # Only a BearerToken's refusal is swallowed. A sign-in or
+                # service credential that cannot refresh says why (for a
+                # sign-in: run `optiply login`), not a bare 401.
+                if not isinstance(tokens, BearerToken):
+                    raise
 
         result = self._shape(op, response, body)
         result.risk = op.risk
@@ -780,12 +812,16 @@ class OptiplyClient:
             raise OptiplyError('Stream interrupted; write outcome unknown. Do not blindly retry.',
                                body={'operation_id':operation_id,'outcome':'unknown','retry_safe':False}) from exc
 
-    def _tokens_for(self, op: Operation) -> BearerToken | TokenManager:
+    def _tokens_for(self, op: Operation) -> "BearerToken | TokenManager | UserLogin":
         if op.origin == "https://api.optiply.com":
             return self._tokens
         if op.origin == "https://app.optiply.com" and self._app_tokens is not None:
             return self._app_tokens
-        raise OptiplyError("App-host operations require an explicit app_bearer_token; API credentials are never forwarded")
+        # A person's own sign-in token is what the web app sends to both hosts;
+        # a service credential or a pasted API token is still never forwarded.
+        if op.origin == "https://app.optiply.com" and self.auth_mode == "user_sign_in":
+            return self._tokens
+        raise OptiplyError("App-host operations require an explicit app_bearer_token or `optiply login`; API credentials are never forwarded")
 
     def _path_values(self, op, url):
         _, path = self._route(op)
