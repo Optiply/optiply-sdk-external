@@ -1,7 +1,6 @@
 """Offline reproductions for independent review; never use live credentials."""
 import unittest,copy,json,sys
 from pathlib import Path
-from unittest.mock import patch
 import httpx
 from optiply import OptiplyClient,OptiplyError
 from optiply.client import TenantMismatch
@@ -168,5 +167,24 @@ class IndependentReviewRegression(unittest.TestCase):
                           'webshopLegacy.v1.updateEmailTemplates'])
         self.assertEqual(report['known_runtime_blockers'],[])
         self.assertFalse(report['publication_authorized'])
+
+class CredentialBearingPreviewTests(unittest.TestCase):
+    """The spec's mcp_blocker marks credential-bearing operations: a dry run
+    never echoes their request body (client.call, dry_run=True)."""
+
+    def test_every_credential_bearing_body_is_redacted_in_previews(self):
+        c=OptiplyClient(bearer_token='offline-api',app_bearer_token='offline-app',default_webshop_uuid='shop-a')
+        self.addCleanup(c.close)
+        values={'flowID':'fixture-flow','webshopID':1,'tenant':1}
+        checked=[]
+        for op in c.spec:
+            if not op.mcp_blocker or not op.body_ref and not any(p.location=='body' for p in op.params): continue
+            args={p.name:values[p.name] for p in op.params if p.location=='path' and p.name in values}
+            preview=c.call(op.operation_id,path_params=args,body={'opaque':'secret-fixture-value'},dry_run=True)
+            self.assertEqual(preview.data['body'],{'redacted':True},op.operation_id)
+            self.assertNotIn('secret-fixture-value',json.dumps(preview.to_dict()),op.operation_id)
+            checked.append(op.operation_id)
+        # The two that take a body; the others (two reads, one body-less create) have nothing to echo.
+        self.assertEqual(sorted(checked),['Frontend_integrations_v1_createLinkedSource_post','Frontend_integrations_v1_createOptiplyAPIAccess_post'])
 
 if __name__=='__main__': unittest.main()

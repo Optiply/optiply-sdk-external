@@ -53,7 +53,11 @@ class ErrorRedactionAndTruncationTests(unittest.TestCase):
         exc = caught.exception
         self.assertIn("BadSqlGrammarException", str(exc))
         self.assertEqual(exc.body, SQL_500)
-        self.assertNotIn("BadSqlGrammarException", exc.public_message)
+        for leaked in ("jdbc", "BadSqlGrammarException", "select sp.id", "from supplier_products", "optiply-ms-supply"):
+            with self.subTest(leaked=leaked):
+                self.assertNotIn(leaked, exc.public_message)
+        self.assertIn("INTERNAL_ERROR [1000]", exc.public_message)
+        self.assertEqual(exc.status, 500)
         self.assertIsNone(exc.public_body)
 
     def test_validation_style_server_error_keeps_its_message(self):

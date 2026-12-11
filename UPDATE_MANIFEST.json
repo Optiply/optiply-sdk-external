@@ -197,14 +197,14 @@
       "sha256": "9bd9fec7e13997dbf27f8c0982f27f9dd4c5ee60772e62f1e46c2b54c474e33b"
     },
     "tests/test_errors_and_truncation.py": {
-      "bytes": 5920,
+      "bytes": 6186,
       "executable": false,
-      "sha256": "8defff75efe6b4eb15fedea7d5c077850091e8e7f3cf6fe1b4f7bce7fb5d80f2"
+      "sha256": "08e073d3f2ee26d541295a7a9347e65c27ce7f55c935e31b53f79f0fea11b9a1"
     },
     "tests/test_independent_review.py": {
-      "bytes": 11491,
+      "bytes": 12804,
       "executable": false,
-      "sha256": "512e2904f8dc4e3bdad0e89fde19baf9d1f80ef22b58539a842771621c1f6377"
+      "sha256": "ed76112ede0ca93bbdf8ffc3cf135c00ab803346a9bef642404818c7db482898"
     },
     "tests/test_library_only.py": {
       "bytes": 1085,
@@ -247,9 +247,9 @@
       "sha256": "5f79aa13c7e95b91fc093f4fa22a11b11ed00382a913fc7f754251ff035ff63c"
     },
     "tests/test_qa_followup_2026_09_29.py": {
-      "bytes": 7858,
+      "bytes": 7843,
       "executable": false,
-      "sha256": "b499ee12c1e91efd4fba386eb18da1b2cd0522ca62762e2dce1c770aa55d710c"
+      "sha256": "f4b15f0eba03bf2b8d3f510cf233dd2a04f43983ed069e35c8056bd5b167fec4"
     },
     "tests/test_reference_export.py": {
       "bytes": 8781,
@@ -1213,7 +1213,7 @@
   "raw_rest_operation_count": 227,
   "rollback_revision": "d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2",
   "sdk_version": "0.6.0",
-  "source_tree_sha256": "609b50762bb6171181db3f9ccb5f3fe6216abb44523956b6b0c3321a9a1e4cec",
+  "source_tree_sha256": "14e7c28a34bbb0ef1afab151bcb03f7dd7face7b3bfcbf3e9fd07dbf235615b2",
   "spec_sha256": "74d39c4eef708205221e57f8c976e09e2b4e05650ae728dc77056222b45b9ea1",
   "unique_operation_count": 227
 }

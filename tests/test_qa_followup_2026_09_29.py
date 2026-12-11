@@ -5,7 +5,6 @@ past are not among them: the API accepts and stores them (live, 2026-12-04)."""
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 import unittest
