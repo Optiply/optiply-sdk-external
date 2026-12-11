@@ -233,11 +233,19 @@ and webshop access. Nothing to configure: no client id, no secret.
   on Linux) via `keyring`. Access tokens stay in memory. Refresh tokens rotate
   on every use, expire after 30 days unused and after 90 days at most; then run
   `optiply login` again.
+- Several programs can use one sign-in at the same time (an MCP server in two
+  assistants, a script): refreshes take turns through a lock file in
+  `~/.cache/optiply-sdk/` (`%LOCALAPPDATA%\optiply-sdk` on Windows), which holds
+  no credential, and always start from the stored token.
+- Signing in again replaces and revokes the previous sign-in on that machine.
+  `optiply logout` revokes and forgets it; if revocation cannot reach Auth0, it
+  says so and still forgets it locally.
 - The signed-in token also serves app-host operations, as in the web app.
   Service credentials and pasted API tokens are still never sent to the app host.
 - Production only for now: the acceptance tenant has no sign-in app yet.
-- On a server without a credential store, use `OPTIPLY_BEARER_TOKEN` or service
-  credentials instead.
+- On a server without a secure credential store, `optiply login` refuses before
+  you sign in (a plain-file keyring backend counts as none); use
+  `OPTIPLY_BEARER_TOKEN` or service credentials instead.
 
 ### Recommended for this SDK: the end user's own token
 

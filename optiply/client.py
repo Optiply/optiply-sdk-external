@@ -356,12 +356,19 @@ class OptiplyClient:
                 self._tokens = TokenManager(self._m2m_credentials, self._http)
                 self.auth_mode = "service_credentials"
             else:
-                from .login import UserLogin
+                try:
+                    from .login import LOGIN_CLIENTS, UserLogin
+                except ImportError:  # a vendored copy without login.py
+                    raise AuthError("No Optiply credentials: set OPTIPLY_BEARER_TOKEN, or "
+                                    "OPTIPLY_CLIENT_ID and OPTIPLY_CLIENT_SECRET.") from None
                 user = UserLogin.from_store(self._environment, http=self._http)
                 if user is None:
-                    raise OptiplyError(
-                        "No Optiply credentials. Sign in with `optiply login` (or `optiply login --device`), "
-                        "or set OPTIPLY_BEARER_TOKEN, or OPTIPLY_CLIENT_ID and OPTIPLY_CLIENT_SECRET."
+                    sign_in = ("sign in with `optiply login` (or `optiply login --device`), or "
+                               if self._environment in LOGIN_CLIENTS else
+                               f"signing in is not available for {self._environment}; ")
+                    raise AuthError(
+                        f"No Optiply credentials: {sign_in}set OPTIPLY_BEARER_TOKEN, or "
+                        "OPTIPLY_CLIENT_ID and OPTIPLY_CLIENT_SECRET."
                     )
                 self._validate_environment()
                 self._tokens = user
@@ -466,7 +473,7 @@ class OptiplyClient:
         if not isinstance(self._tokens, BearerToken):
             raise OptiplyError(
                 "set_bearer_token() only applies to a client constructed with "
-                "bearer_token=... — this client authenticates via client_credentials."
+                f"bearer_token=... — this client authenticates via {self.auth_mode}."
             )
         self._tokens.replace(token)
 
@@ -713,7 +720,11 @@ class OptiplyClient:
             try:
                 response = self._send(op, url, query, body, files=files) if files else self._send(op, url, query, body)
             except AuthError:
-                pass
+                # Only a BearerToken's refusal is swallowed. A sign-in or
+                # service credential that cannot refresh says why (for a
+                # sign-in: run `optiply login`), not a bare 401.
+                if not isinstance(tokens, BearerToken):
+                    raise
 
         result = self._shape(op, response, body)
         result.risk = op.risk

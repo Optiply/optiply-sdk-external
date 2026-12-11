@@ -31,7 +31,10 @@ def main(argv: list[str] | None = None) -> int:
             result = (login_device if args.device else login_browser)(args.environment)
             print(f"Signed in to Optiply ({args.environment}) as {result.get('email') or 'your account'}.")
         elif args.command == "logout":
-            print("Signed out." if logout(args.environment) else "Not signed in.")
+            outcome = logout(args.environment)
+            print({"signed_out": "Signed out.",
+                   "forgotten": "Sign-in removed from this machine (it could not be revoked; it expires on its own).",
+                   "not_signed_in": "Not signed in."}[outcome])
         else:
             current = status(args.environment)
             print(f"Signed in to Optiply ({args.environment}) as {current.get('email') or 'your account'}."
