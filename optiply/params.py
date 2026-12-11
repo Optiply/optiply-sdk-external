@@ -1218,6 +1218,20 @@ def side_effects(operation_id: str) -> str | None:
 OPERATOR_DISPATCH_OVERRIDES: dict[str, str] = {}
 
 
+# What each verification() value means, for anyone reading an operation's
+# verification (describe_operation, the published reference).
+VERIFICATION_LEVELS: dict[str, str] = {
+    "live-confirmed": "Called against a real webshop and behaved as described; not checked for every input.",
+    "live-broken": "Called against a real webshop and did not behave as described.",
+    "source-verified": "Its effect was confirmed by reading the backend source.",
+    "read-supported": "The backend source supports it as a read; not yet proven against arbitrary inputs.",
+    "infrastructure-write": "A read that can also write to an internal cache; it does not change your business data.",
+    "unresolved": "Its backend implementation could not be confirmed.",
+    "not-audited": "Not yet audited against the backend source.",
+    "operator-enabled": "Enabled by the owner although a live check found a problem.",
+}
+
+
 def verification(operation_id: str) -> str:
     """How well this operation's classification is established.
 

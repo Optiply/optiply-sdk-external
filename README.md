@@ -8,6 +8,9 @@ pip install "git+https://github.com/Optiply/optiply-sdk-external"
 optiply login
 ```
 
+Every operation, with its parameters, body, response and risk, is in the OpenAPI 3.1
+reference [`reference/openapi.json`](reference/openapi.json), generated from the SDK itself.
+
 The rest of this README describes how the SDK is built and maintained.
 
 A Python SDK and MCP server targeting **all and only the reviewed FE endpoint
