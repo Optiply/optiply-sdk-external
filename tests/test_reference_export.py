@@ -126,11 +126,13 @@ def test_reference_states_what_the_client_enforces():
             assert entry["security"] == [{"optiplyAppSignIn": []}], op.operation_id
         else:
             assert "security" not in entry, op.operation_id
+        # OptiplyClient._check_body refuses a call missing exactly body_fields()["required"].
         fields = sdk.body_fields(op.body_ref)
         required = {f["name"] for f in fields["required"]}
         if param_map.query_data_contract([f["name"] for bucket in fields.values() for f in bucket]):
-            required.add("queryData")
             assert entry["x-optiply-query-data"]["shape"] == param_map.QUERY_DATA_CONTRACT["shape"]
+        else:
+            assert "x-optiply-query-data" not in entry, op.operation_id
         assert set(entry.get("x-optiply-required-body-fields", [])) == required, op.operation_id
         if required:
             assert entry["requestBody"]["required"] is True, op.operation_id
@@ -141,6 +143,7 @@ def test_reference_states_what_the_client_enforces():
             param = next(p for p in entry["parameters"] if p["in"] == "query" and p["name"] == name)
             assert param["required"] and param["x-optiply-fixed"] and str(param["schema"]["const"]).lower() == value
         assert entry.get("x-optiply-admin-gated", False) == (op.operation_id in param_map.ADMIN_GATED)
+        assert entry.get("x-optiply-infrastructure-write", False) == bool(param_map.side_effects(op.operation_id)), op.operation_id
         raw = sdk.raw_operation(op)
         assert entry.get("x-optiply-sensitive-result") == raw.get("x-optiply-sensitive-result"), op.operation_id
         assert entry.get("x-optiply-exclusive-form-groups") == raw.get("x-optiply-exclusive-form-groups"), op.operation_id
@@ -154,8 +157,7 @@ def test_reference_is_written_for_the_public():
     for _, _, entry in _operations(reference):
         assert entry["summary"] and not entry["summary"].startswith("FE "), entry["operationId"]
         by_service.setdefault(entry["tags"][0], []).append(entry["summary"])
-        if "x-optiply-side-effects" in entry:
-            assert entry["x-optiply-side-effects"] == param_map.VERIFICATION_LEVELS[entry["x-optiply-verification"]]
+        assert "x-optiply-side-effects" not in entry, "audit wording is not published"
         assert entry["x-optiply-verification"] in reference["info"]["x-optiply-verification-levels"]
     for service, summaries in by_service.items():
         assert len(summaries) == len(set(summaries)), service

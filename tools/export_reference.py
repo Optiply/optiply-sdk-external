@@ -36,6 +36,8 @@ API_ORIGIN = "https://api.optiply.com"
 APP_ORIGIN = "https://app.optiply.com"
 SCHEMA_KEYS = ("type", "format", "enum", "default", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
                "multipleOf", "minLength", "maxLength", "pattern", "minItems", "maxItems", "uniqueItems", "items")
+# Names two operations of one service that would otherwise share a summary.
+METHOD_VERBS = {"get": "Get", "post": "Send", "put": "Replace", "patch": "Update", "delete": "Delete"}
 PARAMETER_KEYS = {"name", "in", "required", "description", "schema", *SCHEMA_KEYS}
 
 # Headers the client sets itself (client.py): the caller never passes them.
@@ -175,10 +177,10 @@ def export() -> dict[str, Any]:
             out["parameters"] = parameters
 
         body_fields = spec.body_fields(op.body_ref)
+        # Exactly what OptiplyClient._check_body refuses a call without.
         required_fields = [field["name"] for field in body_fields["required"]]
+        # The queryData.page contract is published beside it (x-optiply-query-data), not as an enforced field.
         query_data = param_map.query_data_contract([f["name"] for bucket in body_fields.values() for f in bucket])
-        if query_data and "queryData" not in required_fields:
-            required_fields.append("queryData")
         if body is not None:
             schema = convert_schema(body.get("schema", {}))
             media_types = list(raw.get("consumes") or ["application/json"])
@@ -217,8 +219,9 @@ def export() -> dict[str, Any]:
         if query_data:
             out["x-optiply-query-data"] = {"shape": query_data["shape"], "note": query_data["note"]}
         if param_map.side_effects(op.operation_id):
-            # The audit's own wording names internal components; publish what it means.
-            out["x-optiply-side-effects"] = param_map.VERIFICATION_LEVELS[verification]
+            # The audit's own wording names internal components; publish the fact
+            # (its meaning is VERIFICATION_LEVELS["infrastructure-write"]).
+            out["x-optiply-infrastructure-write"] = True
         for key, value in (("x-optiply-mcp-blocker", op.mcp_blocker),
                            ("x-optiply-transport-blocker", op.transport_blocker),
                            ("x-optiply-exclusive-form-groups", raw.get("x-optiply-exclusive-form-groups")),
@@ -247,7 +250,7 @@ def export() -> dict[str, Any]:
         for item in paths.values():
             for method, o in item.items():
                 if o["tags"] == [service] and counts[o["summary"]] > 1:
-                    o["summary"] = f"{o['summary']} ({method.upper()})"
+                    o["summary"] = f"{METHOD_VERBS[method]} {o['summary'][:1].lower()}{o['summary'][1:]}"
 
     schemas = {name: convert_schema(schema) for name, schema in sorted(swagger.get("definitions", {}).items())}
     return {

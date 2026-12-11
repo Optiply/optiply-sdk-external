@@ -491,7 +491,7 @@
     "x-optiply-risk": "read",
     "x-optiply-verification": "infrastructure-write",
     "x-optiply-needs-webshop": true,
-    "x-optiply-side-effects": "A read that can also write to an internal cache; it does not change your business data."
+    "x-optiply-infrastructure-write": true
    }
   },
   "/api/account/v2/{webshopUuid}/account/{uuid}/roles/assign": {
@@ -775,7 +775,7 @@
     "x-optiply-risk": "read",
     "x-optiply-verification": "infrastructure-write",
     "x-optiply-needs-webshop": true,
-    "x-optiply-side-effects": "A read that can also write to an internal cache; it does not change your business data."
+    "x-optiply-infrastructure-write": true
    }
   },
   "/api/account/v2/{webshopUuid}/persistence/settings": {
@@ -2636,7 +2636,7 @@
     "tags": [
      "FrontendAgents"
     ],
-    "summary": "Job (DELETE)",
+    "summary": "Delete job",
     "servers": [
      {
       "url": "https://app.optiply.com"
@@ -2717,7 +2717,7 @@
     "tags": [
      "FrontendAgents"
     ],
-    "summary": "Job (PATCH)",
+    "summary": "Update job",
     "servers": [
      {
       "url": "https://app.optiply.com"
@@ -2956,7 +2956,7 @@
     "tags": [
      "FrontendAgents"
     ],
-    "summary": "Note (DELETE)",
+    "summary": "Delete note",
     "servers": [
      {
       "url": "https://app.optiply.com"
@@ -3037,7 +3037,7 @@
     "tags": [
      "FrontendAgents"
     ],
-    "summary": "Note (PATCH)",
+    "summary": "Update note",
     "servers": [
      {
       "url": "https://app.optiply.com"
@@ -3642,7 +3642,7 @@
     "x-optiply-risk": "read",
     "x-optiply-verification": "infrastructure-write",
     "x-optiply-needs-webshop": true,
-    "x-optiply-side-effects": "A read that can also write to an internal cache; it does not change your business data."
+    "x-optiply-infrastructure-write": true
    }
   },
   "/api/buy-order/v1/order-moment/{webshopUUID}/update/{orderMomentUUID}": {
@@ -10375,7 +10375,7 @@
      }
     ],
     "requestBody": {
-     "required": true,
+     "required": false,
      "content": {
       "application/json": {
        "schema": {
@@ -10400,9 +10400,6 @@
     "x-optiply-risk": "write",
     "x-optiply-verification": "not-audited",
     "x-optiply-needs-webshop": true,
-    "x-optiply-required-body-fields": [
-     "queryData"
-    ],
     "x-optiply-query-data": {
      "shape": {
       "queryData": {
@@ -10462,7 +10459,7 @@
      }
     ],
     "requestBody": {
-     "required": true,
+     "required": false,
      "content": {
       "application/json": {
        "schema": {
@@ -10487,9 +10484,6 @@
     "x-optiply-risk": "write",
     "x-optiply-verification": "not-audited",
     "x-optiply-needs-webshop": true,
-    "x-optiply-required-body-fields": [
-     "queryData"
-    ],
     "x-optiply-query-data": {
      "shape": {
       "queryData": {
@@ -13278,7 +13272,7 @@
     "x-optiply-risk": "read",
     "x-optiply-verification": "infrastructure-write",
     "x-optiply-needs-webshop": true,
-    "x-optiply-side-effects": "A read that can also write to an internal cache; it does not change your business data."
+    "x-optiply-infrastructure-write": true
    }
   },
   "/api/stock/v1/{webshopUuid}/webshop-product/{productUuid}/timeseries/stock-out": {
@@ -13376,7 +13370,7 @@
     "x-optiply-risk": "read",
     "x-optiply-verification": "infrastructure-write",
     "x-optiply-needs-webshop": true,
-    "x-optiply-side-effects": "A read that can also write to an internal cache; it does not change your business data."
+    "x-optiply-infrastructure-write": true
    }
   },
   "/api/supply/v1/supplier/product": {
@@ -13737,7 +13731,7 @@
      }
     ],
     "requestBody": {
-     "required": true,
+     "required": false,
      "content": {
       "application/json": {
        "schema": {
@@ -13762,9 +13756,6 @@
     "x-optiply-risk": "write",
     "x-optiply-verification": "not-audited",
     "x-optiply-needs-webshop": true,
-    "x-optiply-required-body-fields": [
-     "queryData"
-    ],
     "x-optiply-query-data": {
      "shape": {
       "queryData": {
@@ -13812,7 +13803,7 @@
      }
     ],
     "requestBody": {
-     "required": true,
+     "required": false,
      "content": {
       "application/json": {
        "schema": {
@@ -13837,9 +13828,6 @@
     "x-optiply-risk": "write",
     "x-optiply-verification": "not-audited",
     "x-optiply-needs-webshop": true,
-    "x-optiply-required-body-fields": [
-     "queryData"
-    ],
     "x-optiply-query-data": {
      "shape": {
       "queryData": {
