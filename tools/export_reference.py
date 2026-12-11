@@ -250,7 +250,6 @@ def export() -> dict[str, Any]:
                     o["summary"] = f"{o['summary']} ({method.upper()})"
 
     schemas = {name: convert_schema(schema) for name, schema in sorted(swagger.get("definitions", {}).items())}
-    levels = " ".join(f"`{name}`: {meaning}" for name, meaning in param_map.VERIFICATION_LEVELS.items())
     return {
         "openapi": "3.1.0",
         "info": {
@@ -261,10 +260,11 @@ def export() -> dict[str, Any]:
                 "Every operation the Optiply Python SDK (optiply-sdk-external) can call, generated from the SDK itself. "
                 "Call one with client.call(\"<operationId>\", path_params=..., query=..., body=...), with files=... for a "
                 "multipart operation and client.stream(...) for a streaming one, or through the MCP server with optiply_call. "
-                "x-optiply-risk says whether an operation changes business data (read, write, destructive). "
-                f"x-optiply-verification says how well that is established: {levels} "
+                "x-optiply-risk says whether an operation changes business data (read, write, destructive); "
+                "x-optiply-verification says how well that is established (info.x-optiply-verification-levels). "
                 "Source: https://github.com/Optiply/optiply-sdk-external"
             ),
+            "x-optiply-verification-levels": dict(param_map.VERIFICATION_LEVELS),
         },
         "servers": [{"url": API_ORIGIN}],
         "security": [{"optiplySignIn": []}],

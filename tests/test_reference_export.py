@@ -149,13 +149,14 @@ def test_reference_states_what_the_client_enforces():
 def test_reference_is_written_for_the_public():
     """Every operation is named; internal audit wording and FE catalog labels stay out."""
     reference = json.loads((ROOT / "reference" / "openapi.json").read_text(encoding="utf-8"))
+    assert reference["info"]["x-optiply-verification-levels"] == param_map.VERIFICATION_LEVELS
     by_service: dict[str, list[str]] = {}
     for _, _, entry in _operations(reference):
         assert entry["summary"] and not entry["summary"].startswith("FE "), entry["operationId"]
         by_service.setdefault(entry["tags"][0], []).append(entry["summary"])
         if "x-optiply-side-effects" in entry:
             assert entry["x-optiply-side-effects"] == param_map.VERIFICATION_LEVELS[entry["x-optiply-verification"]]
-        assert entry["x-optiply-verification"] in param_map.VERIFICATION_LEVELS
+        assert entry["x-optiply-verification"] in reference["info"]["x-optiply-verification-levels"]
     for service, summaries in by_service.items():
         assert len(summaries) == len(set(summaries)), service
     for _, _, entry in _operations(reference):

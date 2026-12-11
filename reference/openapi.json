@@ -4,7 +4,17 @@
   "title": "Optiply Python SDK",
   "version": "0.5.0",
   "summary": "The operations of the Optiply Python SDK and MCP server.",
-  "description": "Every operation the Optiply Python SDK (optiply-sdk-external) can call, generated from the SDK itself. Call one with client.call(\"<operationId>\", path_params=..., query=..., body=...), with files=... for a multipart operation and client.stream(...) for a streaming one, or through the MCP server with optiply_call. x-optiply-risk says whether an operation changes business data (read, write, destructive). x-optiply-verification says how well that is established: `live-confirmed`: Called against a real webshop and behaved as described; not checked for every input. `live-broken`: Called against a real webshop and did not behave as described. `source-verified`: Its effect was confirmed by reading the backend source. `read-supported`: The backend source supports it as a read; not yet proven against arbitrary inputs. `infrastructure-write`: A read that can also write to an internal cache; it does not change your business data. `unresolved`: Its backend implementation could not be confirmed. `not-audited`: Not yet audited against the backend source. `operator-enabled`: Enabled by the owner although a live check found a problem. Source: https://github.com/Optiply/optiply-sdk-external"
+  "description": "Every operation the Optiply Python SDK (optiply-sdk-external) can call, generated from the SDK itself. Call one with client.call(\"<operationId>\", path_params=..., query=..., body=...), with files=... for a multipart operation and client.stream(...) for a streaming one, or through the MCP server with optiply_call. x-optiply-risk says whether an operation changes business data (read, write, destructive); x-optiply-verification says how well that is established (info.x-optiply-verification-levels). Source: https://github.com/Optiply/optiply-sdk-external",
+  "x-optiply-verification-levels": {
+   "live-confirmed": "Called against a real webshop and behaved as described; not checked for every input.",
+   "live-broken": "Called against a real webshop and did not behave as described.",
+   "source-verified": "Its effect was confirmed by reading the backend source.",
+   "read-supported": "The backend source supports it as a read; not yet proven against arbitrary inputs.",
+   "infrastructure-write": "A read that can also write to an internal cache; it does not change your business data.",
+   "unresolved": "Its backend implementation could not be confirmed.",
+   "not-audited": "Not yet audited against the backend source.",
+   "operator-enabled": "Enabled by the owner although a live check found a problem."
+  }
  },
  "servers": [
   {
