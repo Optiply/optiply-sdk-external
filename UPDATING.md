@@ -2,6 +2,28 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Customer sign-in: `optiply login` (2026-12-11, 0.4.0)
+
+Authentication change; no API surface change.
+
+- New `optiply` command: `login` (browser, PKCE + loopback 127.0.0.1:8765-8767),
+  `login --device` (device code), `status`, `logout`. It signs in through
+  login.optiply.com with the Auth0 app "Optiply SDK" (production tenant, public
+  native client `MTmFy3eMOHXVqaQkJnqfuMdj2AjPoPTQ`, rotating refresh tokens:
+  30 days idle, 90 days at most) for the `/internal` audience.
+- `OptiplyClient` picks its identity in this order: explicit bearer token,
+  service credentials, then the stored sign-in. Existing configurations keep
+  their behaviour. With none, the error lists all three options.
+- The signed-in token also serves app-host operations (the web app sends the
+  same user token to both hosts). Service credentials and pasted API tokens are
+  still never forwarded to the app host.
+- The refresh token and e-mail are stored in the OS credential store via
+  `keyring` (new dependency, `keyring>=25`); never in a file (CLAUDE.md rule 4).
+- `optiply_session_info` reports `auth` and `signed_in_as`.
+- Production only: the acceptance tenant has no sign-in app.
+- Consumers that vendor the source and pass `bearer_token=` (optiply-agent) are
+  unaffected: `keyring` is imported only when no other identity is configured.
+
 ## Promotion dates in the past are accepted (2026-12-04)
 
 No API surface, authentication or tenant change; the spec's promotion date

@@ -440,6 +440,8 @@ def optiply_session_info() -> dict[str, Any]:
     c = client()
     return {
         "base_url": c.base_url,
+        "auth": c.auth_mode,
+        "signed_in_as": getattr(c._tokens, "email", None) if c.auth_mode == "user_sign_in" else None,
         "bound_webshop_uuid": c.default_webshop_uuid,
         "bound_by": c.webshop_bound_by,
         "writes_enabled": c.allow_writes,

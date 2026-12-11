@@ -209,8 +209,35 @@ or consumer installation receipt. See `UPDATING.md` for source pins and rollback
 
 ## Authentication
 
-Two modes, chosen by which argument you pass to `OptiplyClient` (or which
-environment variable is set):
+Three modes. The client uses the first one present: an explicit bearer token,
+then service credentials, then the person signed in with `optiply login`.
+
+### Sign in with your Optiply account (customers)
+
+```bash
+optiply login            # opens login.optiply.com in your browser
+optiply login --device   # no browser on this machine: confirm a code on another device
+optiply status           # who is signed in
+optiply logout           # revoke and forget the sign-in
+```
+
+This is the same Optiply login page as the web app and the Optiply MCP. The SDK
+then calls the API with your own token, so the backend applies your own roles
+and webshop access. Nothing to configure: no client id, no secret.
+
+- Browser sign-in uses the authorization code flow with PKCE and a loopback
+  redirect to `http://127.0.0.1:8765/callback` (8766 and 8767 if that port is
+  busy). `--device` uses the device authorization flow.
+- Only the refresh token and your e-mail are stored, in the operating system's
+  credential store (macOS Keychain, Windows Credential Manager, Secret Service
+  on Linux) via `keyring`. Access tokens stay in memory. Refresh tokens rotate
+  on every use, expire after 30 days unused and after 90 days at most; then run
+  `optiply login` again.
+- The signed-in token also serves app-host operations, as in the web app.
+  Service credentials and pasted API tokens are still never sent to the app host.
+- Production only for now: the acceptance tenant has no sign-in app yet.
+- On a server without a credential store, use `OPTIPLY_BEARER_TOKEN` or service
+  credentials instead.
 
 ### Recommended for this SDK: the end user's own token
 

@@ -61,6 +61,15 @@ class Credentials:
                 "Set OPTIPLY_CLIENT_ID and OPTIPLY_CLIENT_SECRET."
             ) from exc
 
+    @classmethod
+    def from_env_optional(cls) -> "Credentials | None":
+        """Service credentials from the environment, or None when neither
+        variable is set (the client then looks for a stored sign-in). Exactly
+        one of the two set is a configuration mistake and raises."""
+        if not os.environ.get("OPTIPLY_CLIENT_ID") and not os.environ.get("OPTIPLY_CLIENT_SECRET"):
+            return None
+        return cls.from_env()
+
     def __repr__(self) -> str:  # never leak the secret into logs or tracebacks
         return f"Credentials(client_id={self.client_id!r}, audience={self.audience!r})"
 

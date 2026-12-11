@@ -6,7 +6,7 @@ possible order, and answers in one run the questions no amount of source review
 could settle:
 
   - is the base URL right?
-  - does the client-credentials flow work?
+  - does authentication work (your `optiply login` sign-in, or service credentials)?
   - which identity do these credentials resolve to, and what can it see?
   - what do real responses and real errors actually look like?
   - what are the real pagination defaults?
@@ -14,18 +14,17 @@ could settle:
 It calls only operations verified as `read-supported`, never a write, and stops
 at the first failure with a diagnosis.
 
-    OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... \
-    OPTIPLY_SPEC_PATH=./api_swagger.json python smoke_test.py
+    optiply login && python smoke_test.py
+    # or: OPTIPLY_CLIENT_ID=... OPTIPLY_CLIENT_SECRET=... python smoke_test.py
 """
 
 from __future__ import annotations
 
 import json
-import os
 import sys
 
 from optiply import OptiplyClient, params
-from optiply.auth import AuthError, Credentials, TokenManager
+from optiply.auth import AuthError
 from optiply.client import OptiplyError
 
 
@@ -33,16 +32,16 @@ def show(label: str, value: object = "") -> None:
     print(f"{label:<34} {value}")
 
 
-def step_token() -> str:
+def step_token(client: OptiplyClient) -> str:
     print("\n[1/5] Token")
-    credentials = Credentials.from_env()
-    show("token url", credentials.token_url)
-    show("audience", credentials.audience)
+    show("identity", client.auth_mode)
+    if client.auth_mode == "user_sign_in":
+        show("signed in as", getattr(client._tokens, "email", None) or "(e-mail unknown)")
     try:
-        token = TokenManager(credentials).token()
+        token = client._tokens.token()
     except AuthError as exc:
         print(f"\nFAILED: {exc}")
-        print("Check OPTIPLY_CLIENT_ID / OPTIPLY_CLIENT_SECRET and the audience.")
+        print("Run `optiply login`, or check OPTIPLY_CLIENT_ID / OPTIPLY_CLIENT_SECRET and the audience.")
         raise SystemExit(1)
     show("acquired", f"{len(token)} chars")
     payload = token.split(".")
@@ -144,13 +143,13 @@ def step_summary(client: OptiplyClient) -> None:
 
 
 def main() -> None:
-    if not os.environ.get("OPTIPLY_SPEC_PATH"):
-        print("Set OPTIPLY_SPEC_PATH to the swagger file.")
+    try:
+        client = OptiplyClient(allow_writes=False, allow_destructive=False)
+    except (OptiplyError, AuthError) as exc:
+        print(f"\nFAILED: {exc}")
         raise SystemExit(1)
-
-    step_token()
-    client = OptiplyClient(allow_writes=False, allow_destructive=False)
     show("base url", client.base_url)
+    step_token(client)
 
     shops = step_webshops(client)
     if not shops:
