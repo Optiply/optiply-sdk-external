@@ -7,8 +7,12 @@ Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpS
 New file, no behaviour change. `tools/export_reference.py --write` turns the
 bundled Swagger 2.0 spec plus the SDK's own operation metadata into an OpenAPI
 3.1 reference: every operation with its service, host (`servers`), parameters,
-body and response schemas, and `x-optiply-*` extensions for risk,
-verification, identifiers, side effects and MCP/transport blockers. The help
+body and response schemas, the sign-in each host accepts, and `x-optiply-*`
+extensions for what the client enforces: risk, verification, identifiers,
+required body fields, the `queryData.page` contract, headers the SDK sets,
+fixed query values, side effects and MCP/transport blockers. Only
+`optiply/params.py` gains a definition (`VERIFICATION_LEVELS`, what each
+verification value means); no call behaves differently. The help
 center (help.optiply.com/developers) renders its SDK reference from a pinned
 copy. `tests/test_reference_export.py` fails when the committed file is stale
 or disagrees with the client; CLAUDE.md rule 2 now regenerates it first.
