@@ -5,7 +5,8 @@ import unittest
 from typing import Any, cast
 from unittest.mock import patch
 
-from optiply import params, mcp_server
+from optiply import params
+from optiply.describe import describe_operation
 from optiply.client import OptiplyClient
 from optiply.spec import default_spec_path, load_spec
 
@@ -64,20 +65,20 @@ class OrderLineEditorTests(unittest.TestCase):
     def test_describe_and_effect_surface_contracts_without_transport(self):
         client = OptiplyClient(bearer_token="synthetic-offline-token")
         try:
-            with patch.object(mcp_server, "client", return_value=client), patch.object(client, "_send", side_effect=AssertionError("network forbidden")):
+            with patch.object(client, "_send", side_effect=AssertionError("network forbidden")):
                 for op, key in (
                     ("BuyOrderConceptServiceV2_update", "draft_line_workflow"),
                     ("BuyOrderConceptServiceV2_create", "proposed_line_workflow"),
                     ("ProposedBuyOrderServiceV2_findProposedBuyOrderOverview", "order_moment_lookup"),
                 ):
                     with self.subTest(op=op):
-                        desc = mcp_server.optiply_describe_operation(op)
+                        desc = describe_operation(client.spec, op)
                         self.assertIn(key, desc["wire_semantics"])
                         effect = client.effect(op)
                         self.assertIn(key, effect["wire_semantics"])
-                        json.dumps(desc)  # MCP payload is serializable, no transport needed.
+                        json.dumps(desc)  # serializable, no transport needed.
                 for op in ("BuyOrderConceptServiceV2_findConceptOrderLines", "ProposedBuyOrderServiceV2_findProposedBuyOrderLines"):
-                    desc = mcp_server.optiply_describe_operation(op)
+                    desc = describe_operation(client.spec, op)
                     self.assertEqual(desc["wire_semantics"]["order_line_editor"]["channels"], params.ORDER_LINE_EDITOR_CONTRACT["channels"])
         finally:
             client.close()
@@ -95,7 +96,7 @@ class OrderLineEditorTests(unittest.TestCase):
         self.assertEqual(examples[2]["orderType"], "CONCEPT")
         self.assertEqual(examples[3]["orderType"], "PROPOSED")
         self.assertEqual(examples[2]["sessionUuid"], examples[3]["sessionUuid"])
-        self.assertIn("not WebSocket clients", doc)
+        self.assertIn("not a WebSocket client", doc)
 
 
 if __name__ == "__main__":

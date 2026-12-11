@@ -11,7 +11,7 @@ python smoke_test.py
 ```
 
 `optiply login` signs you in through login.optiply.com and keeps the sign-in in
-your OS credential store; the SDK and its MCP server then act as you. Service
+your OS credential store; the SDK then acts as you. Service
 credentials (`OPTIPLY_CLIENT_ID` / `OPTIPLY_CLIENT_SECRET`) and a pasted
 `OPTIPLY_BEARER_TOKEN` still work and take precedence (README "Authentication").
 
@@ -21,34 +21,23 @@ diagnosis rather than a traceback.
 
 ## Once the smoke test passes
 
-```bash
-optiply-mcp --read-only          # refuses every change
-optiply-mcp                      # full access; your agent owns approval
+```python
+from optiply import OptiplyClient
+
+with OptiplyClient(default_webshop_uuid="YOUR-WEBSHOP-UUID",
+                   allow_writes=False, allow_destructive=False) as client:
+    print(client.call("SupplierService_findAll", body={"queryData": {"page": {"size": 5}}}).data)
 ```
 
-MCP client config, with the full path to `optiply-mcp` in your virtual
-environment. After `optiply login` no credentials are needed here (the spec is
-bundled); add `OPTIPLY_CLIENT_ID` / `OPTIPLY_CLIENT_SECRET` to `env` only for
-service credentials:
-
-```json
-{
-  "mcpServers": {
-    "optiply": {
-      "command": "/full/path/to/venv/bin/optiply-mcp",
-      "args": ["--read-only"]
-    }
-  }
-}
-```
-
-Customer guide: https://help.optiply.com/developers/guides/python-sdk-and-mcp-server.
+Customer guide: https://help.optiply.com/developers/guides/python-sdk-getting-started.
+Every operation: https://help.optiply.com/developers#sdk. For an AI assistant,
+connect the Optiply Agent instead: https://help.optiply.com/article/optiply-agent-claude-and-slack.
 
 ## What's here
 
 | Path | What it is |
 |---|---|
-| `optiply/` | The SDK — spec registry, auth, transport, MCP server |
+| `optiply/` | The SDK — spec registry, auth, transport, operation descriptions |
 | `smoke_test.py` | Read-only first contact with the live API. Start here. |
 | `api_swagger.json` | The bundled spec — the 227 operations the production web app sends |
 | `README.md` | Architecture, safety model, verification status |

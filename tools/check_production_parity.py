@@ -68,7 +68,6 @@ def audit(expected, spec, expected_contracts=None):
     report['transport_blockers']=[{'operation_id':op.operation_id,'reason':op.transport_blocker}
                                   for op in discovered if op.transport_blocker]
     report['known_runtime_blockers']=[op.operation_id for op in discovered if op.operation_id in policy.PAPIV2_REQUIRED or policy.verification(op.operation_id)=='live-broken']
-    report['mcp_only_blockers']=[op.operation_id for op in discovered if op.mcp_blocker]
     report['unbound_configured_resources']=[r['resource'] for r in rows if r['resource'] not in index]
     report['invalid_resource_bindings']=invalid_bindings
     actual=contract_fingerprints(spec)
@@ -78,7 +77,6 @@ def audit(expected, spec, expected_contracts=None):
     report['contract_mismatches']=sorted(k for k in set(actual)|set(reviewed) if actual.get(k)!=reviewed.get(k)) if supplied else []
     report['request_contracts_match']=supplied and not report['contract_mismatches']
     report['candidate_surface_ready']=bool(report['matches_configured_urls'] and report['request_contracts_match'] and not any(report[k] for k in ('transport_blockers','known_runtime_blockers','unbound_configured_resources','invalid_resource_bindings')))
-    report['mcp_surface_ready']=report['candidate_surface_ready'] and not report['mcp_only_blockers']
     report['publication_authorized']=False
     report['verification_scope']='static URL/resource/contract reconciliation; offline transport tests, live compatibility and delivery remain separate'
     return report

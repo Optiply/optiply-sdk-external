@@ -28,18 +28,15 @@ class OfflineSDKTests(unittest.TestCase):
         self.addCleanup(self.client.close)
 
     def test_default_spec_discovery_and_all_operation_descriptions(self):
-        from optiply import mcp_server
-        mcp_server._client = self.client
-        try:
-            count = len(self.client.spec)
-            self.assertGreater(count, 0)
-            self.assertEqual(sum(s["operations"] for s in self.client.spec.services()), count)
-            for op in self.client.spec:
-                info = mcp_server.optiply_describe_operation(op.operation_id)
-                self.assertEqual(info["operation_id"], op.operation_id)
-            self.assertEqual(mcp_server.optiply_session_info()["operations_available"], count)
-        finally:
-            mcp_server._client = None
+        from optiply.describe import describe_operation
+        count = len(self.client.spec)
+        self.assertGreater(count, 0)
+        self.assertEqual(sum(s["operations"] for s in self.client.spec.services()), count)
+        for op in self.client.spec:
+            info = describe_operation(self.client.spec, op.operation_id)
+            self.assertEqual(info["operation_id"], op.operation_id)
+        with self.assertRaises(KeyError):
+            describe_operation(self.client.spec, "no_such_operation")
 
     def test_pagination_dry_run_and_tenant_rejection(self):
         result = self.client.call("SupplierService_findAll", body={"queryData": {"page": {"size": 5}}}, dry_run=True)

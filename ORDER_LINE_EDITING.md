@@ -2,8 +2,8 @@
 
 Audience: SDK consumers and maintainers, not customer HelpSite. Source reviewed
 2026-11-15. Runtime checks below were reported by the operator on 2026-11-14;
-Atlas did not replay them. This is protocol guidance: SDK `call()` and MCP
-`optiply_call` are REST-only, not WebSocket clients. Use your approved WebSocket
+Atlas did not replay them. This is protocol guidance: SDK `call()` is
+REST-only, not a WebSocket client. Use your approved WebSocket
 transport and existing authentication. Never log tokens or send credentials here.
 All mutations and especially placement still need the caller's scoped approval.
 

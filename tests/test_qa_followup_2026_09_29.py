@@ -15,9 +15,7 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import httpx
-from mcp.shared.memory import create_connected_server_and_client_session
 
-from optiply import mcp_server
 from optiply.client import InvalidBody, OptiplyClient, body_value_problems
 
 SPEC = Path(__file__).resolve().parent.parent / "api_swagger.json"
@@ -159,26 +157,3 @@ class BodyValues(_Base):
         problems = self.problems(client, "SupplierService_create", {"deliveryTime": {"value": -3}})
         self.assertEqual(problems, ["deliveryTime.value=-3 is below the minimum 0"])
 
-    def test_mcp_reports_it_as_a_failed_call(self):
-        client = self.client()
-
-        async def run():
-            mcp_server._client = client
-            try:
-                async with create_connected_server_and_client_session(mcp_server.mcp._mcp_server) as s:
-                    return await s.call_tool(
-                        "optiply_call",
-                        {"operation_id": "SupplierService_update", "path_params": {"uuid": SUPPLIER},
-                         "body": {"deliveryTime": -3}},
-                    )
-            finally:
-                mcp_server._client = None
-
-        result = asyncio.run(run())
-        self.assertTrue(result.isError)
-        self.assertIn('"invalid_body"', result.content[0].text)
-        self.assertEqual(self.requests, [])
-
-
-if __name__ == "__main__":
-    unittest.main()
