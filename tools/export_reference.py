@@ -222,8 +222,7 @@ def export() -> dict[str, Any]:
             # The audit's own wording names internal components; publish the fact
             # (its meaning is VERIFICATION_LEVELS["infrastructure-write"]).
             out["x-optiply-infrastructure-write"] = True
-        for key, value in (("x-optiply-mcp-blocker", op.mcp_blocker),
-                           ("x-optiply-transport-blocker", op.transport_blocker),
+        for key, value in (("x-optiply-transport-blocker", op.transport_blocker),
                            ("x-optiply-exclusive-form-groups", raw.get("x-optiply-exclusive-form-groups")),
                            ("x-optiply-sensitive-result", raw.get("x-optiply-sensitive-result")),
                            ("x-optiply-admin-gated", op.operation_id in param_map.ADMIN_GATED)):
@@ -258,11 +257,11 @@ def export() -> dict[str, Any]:
         "info": {
             "title": "Optiply Python SDK",
             "version": read_version(),
-            "summary": "The operations of the Optiply Python SDK and MCP server.",
+            "summary": "Call the operations the Optiply web app uses from Python, signed in as yourself.",
             "description": (
                 "Every operation the Optiply Python SDK (optiply-sdk-external) can call, generated from the SDK itself. "
                 "Call one with client.call(\"<operationId>\", path_params=..., query=..., body=...), with files=... for a "
-                "multipart operation and client.stream(...) for a streaming one, or through the MCP server with optiply_call. "
+                "multipart operation and client.stream(...) for a streaming one. "
                 "x-optiply-risk says whether an operation changes business data (read, write, destructive); "
                 "x-optiply-verification says how well that is established (info.x-optiply-verification-levels). "
                 "Source: https://github.com/Optiply/optiply-sdk-external"

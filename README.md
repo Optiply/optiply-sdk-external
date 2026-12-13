@@ -1,19 +1,24 @@
 # Optiply SDK (external)
 
 **Using the SDK?** Install it, sign in with your own Optiply account, and follow
-the guide at https://help.optiply.com/developers/guides/python-sdk-and-mcp-server:
+the guide at https://help.optiply.com/developers/guides/python-sdk-getting-started:
 
 ```bash
 pip install "git+https://github.com/Optiply/optiply-sdk-external"
 optiply login
 ```
 
-Every operation, with its parameters, body, response and risk, is in the OpenAPI 3.1
-reference [`reference/openapi.json`](reference/openapi.json), generated from the SDK itself.
+Every operation, with its parameters, body, response and risk, is in the
+[SDK reference](https://help.optiply.com/developers#sdk), rendered from the OpenAPI 3.1
+file [`reference/openapi.json`](reference/openapi.json) that the SDK generates from itself.
+
+The SDK is a Python library. To use Optiply in an AI assistant such as Claude,
+connect the Optiply Agent instead:
+https://help.optiply.com/article/optiply-agent-claude-and-slack.
 
 The rest of this README describes how the SDK is built and maintained.
 
-A Python SDK and MCP server targeting **all and only the reviewed FE endpoint
+A Python SDK targeting **all and only the reviewed FE endpoint
 inventory**, with paired production/acceptance routing.
 The production configuration remains the canonical operation-contract catalog;
 acceptance uses the corresponding configured API and application routes.
@@ -43,11 +48,10 @@ boundaries remain. The full internal API is not exported wholesale.
 
 ## Why it's built this way
 
-Generating one MCP tool per operation would give an agent hundreds of tools to choose
-between, which degrades tool selection and floods context with schemas.
-Instead the server exposes a small, fixed set of discovery/dispatch tools
-plus a handful of curated shortcuts for the operations agents reach for most.
-The agent discovers what it needs, inspects the schema, then calls it.
+Generating one method per operation would give hundreds of methods whose
+contracts (identifiers, tenancy, risk) still need checking per call. Instead
+there is one generic `call()` that every operation goes through, with the
+gating and tenant checks in one place, plus discovery over the bundled spec.
 
 ```
 optiply/
@@ -56,48 +60,23 @@ optiply/
   login.py        # `optiply login`: browser/device sign-in, OS credential store
   cli.py          # the `optiply` command (login, status, logout)
   client.py       # one generic call() for every operation, with gating
+  describe.py     # describe_operation(): the full call signature of one operation
   params.py       # canonical identifier map, risk overrides, wire-format contracts
   identifiers.py  # generates IDENTIFIERS.md
-  mcp_server.py   # the agent-facing tools
 ```
 
-## Tools
+## Discovery
 
-Discovery and dispatcher:
-
-| Tool | Purpose |
+| Call | Purpose |
 |---|---|
-| `optiply_list_services` | Service groups with operation counts |
-| `optiply_search_operations` | Keyword search across all operations |
-| `optiply_list_operations` | Every operation in one service |
-| `optiply_describe_operation` | Full signature: path, query, body, response |
-| `optiply_call` | Execute any operation, with gating and dry-run |
-| `optiply_list_webshops` | Discovery of associated webshops |
-| `optiply_bind_webshop` | Bind the session to a webshop |
-| `optiply_describe_effect` | Risk + required fields, for approval prompts |
-| `optiply_audit_status` | Read verification status, live and source-audited |
-| `optiply_session_info` | Current base URL, webshop, permissions |
-| `optiply_list_identifiers` | The canonical identifier model |
-
-Curated read shortcuts, each pre-filling the confirmed `queryData.page`
-pagination envelope:
-
-| Tool | Wraps |
-|---|---|
-| `optiply_list_suppliers` | `SupplierService_findAll` |
-| `optiply_list_webshop_products` | `WebshopProductService_findAll` |
-| `optiply_list_supplier_products` | `SupplierProductService_findAllSupplierProducts` |
-| `optiply_list_buy_order_concepts` | `BuyOrderConceptServiceV2_findAllBuyOrderConceptOverviews` |
-| `optiply_list_proposed_orders` | `ProposedBuyOrderServiceV2_findAllProposedBuyOrdersOverviews` |
-| `optiply_list_promotions` | `PromotionServiceV2_findAll` |
-| `optiply_list_product_issues` | `WebshopProductService_findProductsIssues` |
-| `optiply_get_purchase_advice` | `ProposedBuyOrderServiceV2_findPurchaseAdvice` |
-| `optiply_get_stock_forecast` | `StockForecastService_GetProductStockForecastTimeSeries` |
-| `optiply_get_sales_history` | `SalesGraphService_FetchGraph` |
-
-All curated shortcuts are reads. Writes go through `optiply_call` +
-`optiply_describe_effect` — there is no shortcut around the
-approval-disclosure flow for anything that mutates data.
+| `client.spec.services()` | Service groups with operation counts |
+| `client.spec.search("purchase advice")` | Keyword search across all operations |
+| `describe_operation(client.spec, id)` (`optiply.describe`) | Full signature: path, query, body, response, wire contracts |
+| `client.effect(id)` | Risk, identifiers and required fields, for approval prompts |
+| `client.call(id, ...)` / `client.stream(id, ...)` | Execute an operation, with gating and `dry_run=True` |
+| `client.bind_webshop(uuid)` | Bind the client to a webshop |
+| `optiply.params.READ_VERIFICATION_SUMMARY` | Read verification status, live and source-audited |
+| `optiply.params.ENTITIES` | The canonical identifier model (`IDENTIFIERS.md`) |
 
 ## Acceptance contract guidance
 
@@ -109,13 +88,13 @@ reconciliation. Acceptance report outcomes are scoped, not production certificat
 
 The calling agent owns customer approval, so the SDK **discloses rather than
 blocks**. Every result carries a `risk` field (`read` / `write` /
-`destructive`); `optiply_describe_effect` returns risk, required identifiers
-and required body fields so the agent can render an approval prompt without a
+`destructive`); `client.effect()` returns risk, required identifiers
+and required body fields so the caller can render an approval prompt without a
 round trip. `dry_run=True` shows the exact request that would be sent without
 sending it.
 
-Write-approval flags `--read-only`, `--no-destructive` and
-`--require-confirmation` remain optional. Verified UUID tenant bindings are strict
+Write-approval options `allow_writes=False`, `allow_destructive=False` and
+`require_confirmation=True` remain optional. Verified UUID tenant bindings are strict
 by default; explicitly rebind before switching webshop. This is not a substitute
 for backend authorization or proof that an unmapped numeric ID belongs to a UUID.
 
@@ -128,8 +107,8 @@ wording:
 
 - An unbound session refuses webshop-scoped calls rather than guessing.
 - A call whose verified webshop UUID differs from its binding is rejected,
-  including previews. The library-only explicit `strict_tenant=False` option
-  retains advisory warnings; the MCP server stays strict. Conflicting identifiers
+  including previews. The explicit `strict_tenant=False` option
+  retains advisory warnings. Conflicting identifiers
   across path/query/body are rejected independently of that option.
 
 ## Verification status
@@ -142,7 +121,7 @@ default — `verification` and `risk` together are what an agent should use to
 decide whether to proceed without asking, not either alone.
 
 Known-broken operations (confirmed via live testing, not just source review)
-are refused pre-flight by `optiply_call` — see `KnownBroken` in `client.py` —
+are refused pre-flight by `call()` — see `KnownBroken` in `client.py` —
 rather than spending a round trip on a call already known to fail.
 
 ## Setup
@@ -151,31 +130,16 @@ rather than spending a round trip on a call already known to fail.
 pip install "git+https://github.com/Optiply/optiply-sdk-external"   # or, in a clone: pip install -e .
 # update later: pip install --upgrade --force-reinstall "git+https://github.com/Optiply/optiply-sdk-external"
 optiply login                    # your own Optiply account (or: optiply login --device)
-optiply-mcp --read-only          # MCP server; drop --read-only to allow changes
 ```
 
-The spec is bundled, so no `OPTIPLY_SPEC_PATH` is needed. MCP client config,
-with the full path to `optiply-mcp` in your virtual environment:
-
-```json
-{
-  "mcpServers": {
-    "optiply": {
-      "command": "/full/path/to/venv/bin/optiply-mcp",
-      "args": ["--read-only"]
-    }
-  }
-}
-```
-
-For service credentials instead of a sign-in, set `OPTIPLY_CLIENT_ID` and
-`OPTIPLY_CLIENT_SECRET` in the server's `env` (see "Authentication" below).
+The spec is bundled, so no `OPTIPLY_SPEC_PATH` is needed. For service
+credentials instead of a sign-in, set `OPTIPLY_CLIENT_ID` and
+`OPTIPLY_CLIENT_SECRET` in the environment (see "Authentication" below).
 In library use, `allow_writes=False` refuses writes only: also pass
 `allow_destructive=False` to refuse deletes and externally visible actions.
 
 Credentials/tokens are read from the environment only, or passed to
-`OptiplyClient(...)` directly in library use. They are never MCP tool
-arguments, so an agent cannot see or echo them. See "Authentication" below —
+`OptiplyClient(...)` directly in library use. See "Authentication" below —
 the `OPTIPLY_CLIENT_ID`/`SECRET` shown here is the client_credentials mode;
 if the calling agent already has the end user's own token per request,
 library use with `bearer_token=`/`set_bearer_token()` fits a per-request
@@ -235,7 +199,7 @@ optiply status           # who is signed in
 optiply logout           # revoke and forget the sign-in
 ```
 
-This is the same Optiply login page as the web app and the Optiply MCP. The SDK
+This is the same Optiply login page as the web app and the Optiply Agent connector. The SDK
 then calls the API with your own token, so the backend applies your own roles
 and webshop access. Nothing to configure: no client id, no secret.
 
@@ -247,8 +211,8 @@ and webshop access. Nothing to configure: no client id, no secret.
   on Linux) via `keyring`. Access tokens stay in memory. Refresh tokens rotate
   on every use, expire after 30 days unused and after 90 days at most; then run
   `optiply login` again.
-- Several programs can use one sign-in at the same time (an MCP server in two
-  assistants, a script): refreshes take turns through a lock file in
+- Several programs can use one sign-in at the same time (two scripts, a
+  notebook): refreshes take turns through a lock file in
   `~/.cache/optiply-sdk/` (`%LOCALAPPDATA%\optiply-sdk` on Windows), which holds
   no credential, and always start from the stored token.
 - Signing in again replaces and revokes the previous sign-in on that machine.
@@ -298,7 +262,7 @@ The SDK cannot refresh a token it didn't mint itself — call
 `client.set_bearer_token(fresh_token)` with each new incoming user request
 rather than reconstructing the client (and reparsing the spec) every time.
 Reusing a token this SDK has already had rejected once, without replacing it,
-raises `AuthError` (`{"error": "auth_expired", ...}` from the MCP tools). A
+raises `AuthError`. A
 fresh token's *first* 401 (wrong environment, revoked, actually expired — the
 server doesn't distinguish these for us) surfaces as a normal `OptiplyError`
 carrying the real `status`/`body` from the gateway, not a generic message —

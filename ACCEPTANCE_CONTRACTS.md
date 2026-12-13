@@ -74,8 +74,8 @@ proposed order, and every test draft was deleted. Observed on acceptance on
   failure or success. The report found a created promotion after a 45-second
   timeout. This client already does not retry timeouts, 429s or 5xx automatically;
   only its existing 401 authentication refresh path retries. Transport errors now
-  disclose `outcome: unknown` and `retry_safe: false` through `OptiplyError.body`
-  and MCP error output. Read/reconcile before retrying. Do not add blind retries,
+  disclose `outcome: unknown` and `retry_safe: false` through `OptiplyError.body`.
+  Read/reconcile before retrying. Do not add blind retries,
   assume idempotency or create a second object merely because no ID was returned.
 - Pagination is `queryData.page = {"size": 100, "from": "1"}` for page-number
   mode; `page.number` is not in `searchv1Page`. `pageById` changes `from` to an

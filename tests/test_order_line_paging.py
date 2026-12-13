@@ -6,7 +6,8 @@ from typing import Any, cast
 
 import httpx
 
-from optiply import params, mcp_server
+from optiply import params
+from optiply.describe import describe_operation
 from optiply.client import OptiplyClient
 
 READS = (
@@ -28,10 +29,10 @@ class OrderLinePagingTests(unittest.TestCase):
     def test_describe_and_effect_expose_all_six_conservative_recipes(self):
         client = OptiplyClient(bearer_token="synthetic-offline-token")
         self.addCleanup(client.close)
-        with patch.object(mcp_server, "client", return_value=client), patch.object(client, "_send", side_effect=AssertionError("network forbidden")):
+        with patch.object(client, "_send", side_effect=AssertionError("network forbidden")):
             for op in READS:
                 with self.subTest(op=op):
-                    desc = mcp_server.optiply_describe_operation(op)["wire_semantics"]
+                    desc = describe_operation(client.spec, op)["wire_semantics"]
                     paging = desc["line_read_paging"]
                     self.assertEqual(paging["recommended_max_page_size"], 25)
                     self.assertEqual(paging["first_page"], {"size": 25, "from": "0"})

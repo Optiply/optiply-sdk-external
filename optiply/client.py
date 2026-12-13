@@ -71,8 +71,8 @@ _SAME_AS_BODY = object()
 
 class OptiplyError(RuntimeError):
     """`str(exc)` and `body` keep the backend's error verbatim, for code that
-    classifies or logs failures. Anything shown to a person (an MCP client,
-    an end user) uses `public_message` and `public_body` instead, which leave
+    classifies or logs failures. Anything shown to a person (an end user, an
+    assistant's output) uses `public_message` and `public_body` instead, which leave
     out backend internals — see `shows_internal_details`. Both default to the
     raw values; only backend error responses (`_shape`) set them apart."""
 

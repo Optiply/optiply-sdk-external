@@ -4,7 +4,8 @@ import unittest
 from unittest.mock import patch
 
 import httpx
-from optiply import OptiplyClient, mcp_server
+from optiply import OptiplyClient
+from optiply.describe import describe_operation
 
 UUID = "00000000-0000-0000-0000-000000000001"
 SINGLE = "SupplierProductService_updateUsingUUID"
@@ -24,15 +25,12 @@ class PreferredSupplierSwitchTests(unittest.TestCase):
                                     side_effect=AssertionError("Network prohibited"))
         self.send = self.network.start()
         self.addCleanup(self.network.stop)
-        old = mcp_server._client
-        mcp_server._client = self.client
-        self.addCleanup(setattr, mcp_server, "_client", old)
 
     def test_both_write_packets_disclose_temporary_routing_and_scope(self):
         rules = []
         for operation in (SINGLE, BATCH):
-            info = mcp_server.optiply_describe_operation(operation)
-            effect = mcp_server.optiply_describe_effect(operation)
+            info = describe_operation(self.client.spec, operation)
+            effect = self.client.effect(operation)
             self.assertEqual(info["wire_semantics"], effect["wire_semantics"])
             rule = info["wire_semantics"]["preferred_supplier_switch"]
             rules.append(rule)

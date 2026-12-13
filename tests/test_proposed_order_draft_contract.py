@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 import httpx
 
-from optiply import OptiplyClient, mcp_server, params
+from optiply import OptiplyClient, params
+from optiply.describe import describe_operation
 
 
 UUID = "00000000-0000-0000-0000-000000000001"
@@ -33,8 +34,6 @@ class ProposedOrderDraftContractTests(unittest.TestCase):
             side_effect=AssertionError("Network prohibited"),
         ).start()
         self.addCleanup(patch.stopall)
-        mcp_server._client = self.client
-        self.addCleanup(setattr, mcp_server, "_client", None)
 
     def test_task_payload_uses_only_body_schema_fields(self):
         contract = params.body_contract("BuyOrderConceptServiceV2_create")
@@ -76,8 +75,8 @@ class ProposedOrderDraftContractTests(unittest.TestCase):
             self.assertIn(invalid, warning)
 
     def test_result_check_preserves_empty_draft_boundary(self):
-        wire_semantics = mcp_server.optiply_describe_operation(
-            "BuyOrderConceptServiceV2_create"
+        wire_semantics = describe_operation(
+            self.client.spec, "BuyOrderConceptServiceV2_create"
         )["wire_semantics"]
         result_check = wire_semantics["result_check"]
         self.assertIn("numberOfProducts", result_check)

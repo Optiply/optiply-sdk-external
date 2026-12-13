@@ -2,6 +2,20 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## The SDK is a Python library: `optiply-mcp` removed (2026-12-11, 0.6.0)
+
+Breaking for anyone running the local MCP server: the `optiply-mcp` command,
+`optiply/mcp_server.py` and the `mcp` dependency are gone. To use Optiply in an
+AI assistant, connect the Optiply Agent
+(https://help.optiply.com/article/optiply-agent-claude-and-slack): it is the
+supported route, with per-account enablement, user permissions and confirmed
+changes. Python use is unchanged. The full call signature the MCP tool
+`optiply_describe_operation` gave is now `optiply.describe.describe_operation(
+client.spec, operation_id)`; approval details stay `client.effect()`. The
+reference export no longer carries `x-optiply-mcp-blocker` (the spec's
+`mcp_blocker` field stays: `call(dry_run=True)` redacts those bodies).
+optiply-agent vendors none of the removed files.
+
 ## SDK reference export: `reference/openapi.json` (2026-12-11, 0.5.0)
 
 New file, no behaviour change. `tools/export_reference.py --write` turns the

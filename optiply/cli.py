@@ -16,7 +16,7 @@ from .login import LOGIN_CLIENTS, login_browser, login_device, logout, status
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="optiply", description="Sign in to Optiply for the SDK and its MCP server.")
+    parser = argparse.ArgumentParser(prog="optiply", description="Sign in to Optiply for the Python SDK.")
     parser.add_argument("--environment", choices=sorted(LOGIN_CLIENTS), default="production")
     commands = parser.add_subparsers(dest="command", required=True)
     login_parser = commands.add_parser("login", help="Sign in with your Optiply account")

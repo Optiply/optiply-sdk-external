@@ -224,20 +224,6 @@ class ConfiguredAdditionTests(unittest.TestCase):
         with self.assertRaisesRegex(OptiplyError,'not in the production configuration'):
             c.call_resource('unconfigured.v1.extra',dry_run=True)
 
-    def test_mcp_upload_decodes_bytes_without_reading_a_local_path(self):
-        from optiply import mcp_server
-        import base64
-        def handle(r):
-            self.assertIn(b'mcp-fixture-content',r.read())
-            self.assertIn(b'name="data"',r.read())
-            self.assertEqual(str(r.url),f'https://app.optiply.com/api/hotglue/v1/hotglue/{SHOP}/files/fixture-flow/1/upload/file')
-            return httpx.Response(200,json={'accepted':True})
-        c=self.client(handle,app_bearer_token='offline-app-fixture')
-        with patch.object(mcp_server,'_client',c):
-            result=mcp_server.optiply_call(UPLOAD,path_params=PATH,files=[{
-                'field':'data','filename':'fixture.csv','content_base64':base64.b64encode(b'mcp-fixture-content').decode()}])
-        self.assertTrue(result['data']['accepted'])
-
     def test_all_reviewed_operations_construct_only_their_declared_origin_and_path(self):
         c=self.client(lambda r:self.fail('must not send'),app_bearer_token='offline-app-fixture',user_uuid=IMPORT)
         count=0
