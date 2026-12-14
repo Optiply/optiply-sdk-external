@@ -354,6 +354,7 @@ for other fields. See [the temporary rule and evidence scope](ACCEPTANCE_CONTRAC
 
 ## License
 
-MIT; see [LICENSE](LICENSE). The license covers this SDK's code. Using the
-Optiply API still needs an Optiply account, and what you can do is governed by
-your Optiply agreement and your user's permissions.
+MIT; see [LICENSE](LICENSE). It covers the contents of this repository (the SDK
+code, its docs and the bundled API description) and grants no access to the
+Optiply API or service: that still needs an Optiply account, under your Optiply
+agreement and the permissions of your Optiply user.
