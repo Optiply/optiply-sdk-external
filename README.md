@@ -351,3 +351,9 @@ Use `SupplierProductService_updateUsingUUID` per new preferred supplier product
 to switch a product away from an existing preferred supplier. Do not put that
 switch in `SupplierProductService_batchUpdateSupplierProducts`; keep batch updates
 for other fields. See [the temporary rule and evidence scope](ACCEPTANCE_CONTRACTS.md#temporary-rule-switch-a-products-preferred-supplier-2026-12-07).
+
+## License
+
+MIT; see [LICENSE](LICENSE). The license covers this SDK's code. Using the
+Optiply API still needs an Optiply account, and what you can do is governed by
+your Optiply agreement and your user's permissions.

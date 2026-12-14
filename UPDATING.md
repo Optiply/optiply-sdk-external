@@ -2,6 +2,13 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## MIT license (2026-12-14, 0.6.0)
+
+No behaviour change. The repository is MIT licensed (`LICENSE`, copyright
+Optiply B.V.), declared in `pyproject.toml` as `license = "MIT"` with
+`license-files` (PEP 639, so the build now needs `hatchling>=1.27`).
+optiply-agent vendors none of these files.
+
 ## The SDK is a Python library: `optiply-mcp` removed (2026-12-11, 0.6.0)
 
 Breaking for anyone running the local MCP server: the `optiply-mcp` command,
