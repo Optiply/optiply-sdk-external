@@ -399,6 +399,15 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
     "SupplierProductService_create": {
         'caution': 'Uses numeric webshopId, supplierId and webshopProductId, not UUIDs; no webshop path binding. Resolve the correct tenant explicitly.',
         'response_contract': 'v1CreateSupplierProductResponse contains result (boolean), not an identifier. Reconcile with a scoped queryData.query lookup and verify the exact product/supplier pair. Do not assume recency order or that an absent item in a truncated list proves absence.',
+        "existing_link": {
+            "observed_at": "2026-12-16",
+            "source": "Supply backend (database constraint), 2026-12-16; reads and the status update run live on the test webshop 2026-12-16; see docs/HISTORY.md",
+            "rule": "A webshop product holds at most one non-deleted supplier product per supplier, enabled or disabled. A create for a product that already has one fails with HTTP 500 INTERNAL_ERROR, which does not name the existing link; a 500 has other causes too, so it alone does not show a duplicate.",
+            "hidden_when_disabled": "SupplierProductService_findLinkedSupplierProducts, SupplierService_findSupplierLinkedSupplierProducts and SupplierProductService_findAllSupplierProducts leave disabled links out: a product missing from them can still hold a disabled link to the supplier.",
+            "precheck": "Before proposing creates, read SupplierService_findDisconnectedWebshopProducts for the supplier: it lists the webshop products with no link to it, enabled or disabled, by the same numeric id the create's webshopProductId takes. Create only for products in that list; any other product is already linked to this supplier.",
+            "already_linked": "Tell the customer the product is already linked to this supplier, possibly disabled. To enable a disabled link, SupplierProductService_updateUsingUUID takes status \"enabled\" (lower case; \"ENABLED\" is refused with 400 CONSTRAINT_ERROR) with the numeric webshopId, on that link's uuid, which the link lists above do not show. A link the webshop's integration created can be changed back by its next sync.",
+            "lift_when": "Revise the rule's HTTP 500 sentence once the supply backend answers a duplicate create with a 4xx.",
+        },
     },
     "SupplierProductService_batchUpdateSupplierProducts": {
         "preferred_supplier_switch": {
