@@ -264,7 +264,6 @@ The removal also exposed a fragile search ranking: "link predecessor" scored the
 writes 6.57 against 6.56 for the linked-source operations, and losing one linked-source operation
 flipped them. Rarity is now squared in `Spec.search`.
 
-
 ## 2026-12-16: one supplier link per product and supplier
 
 On 2026-12-14 an agent proposed 50 `SupplierProductService_create` calls for one supplier on a
@@ -272,9 +271,15 @@ customer webshop; 47 answered HTTP 500 INTERNAL_ERROR. Each of those 47 products
 disabled, not deleted, link to that supplier, created by the webshop's integration; the 3 that
 succeeded had none. The supply backend confirmed on 2026-12-16 that a second link to the same
 supplier is refused by a database constraint unless the first is soft-deleted, and is evaluating
-a 4xx (`already_exists`) in place of the 500. The create's body names product and supplier by
-numeric id, and no list read takes a filter on them, so the check is the product's own links
-(`SupplierProductService_findLinkedSupplierProducts`, verified on the test webshop 2026-12-16: it
-lists every link of a product with `supplier.id` and `supplierProduct.status`). The
-`existing_link` contract note on the create says this; drop the HTTP 500 part once the backend
-answers with a 4xx.
+a 4xx (`already_exists`) in place of the 500.
+
+Checked on the test webshop the same day, on one manual link (no coupling) that was disabled and
+enabled again: `updateUsingUUID` takes `status` `"disabled"` / `"enabled"` in lower case and
+refuses `"DISABLED"` with 400 CONSTRAINT_ERROR [1002]; once disabled, the link is missing from
+`findLinkedSupplierProducts`, `findSupplierLinkedSupplierProducts` and `findAllSupplierProducts`
+(whose total dropped by one) while `findOneSupplierProduct` reads it as `DISABLED`; and the
+product stayed out of `findDisconnectedWebshopProducts` for that supplier, which lists products
+by numeric `id`. That list is the pre-check in the create's `existing_link` contract. Not
+checked: that a product with no link at all appears in it (the list held 9,059 products of that
+webshop, which has no link to the supplier for most of them), and whether a soft-deleted link
+counts as connected. No list read on these services honoured a filter on product or supplier id.
