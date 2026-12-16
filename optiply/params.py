@@ -399,6 +399,7 @@ BODY_CONTRACTS: dict[str, dict[str, object]] = {
     "SupplierProductService_create": {
         'caution': 'Uses numeric webshopId, supplierId and webshopProductId, not UUIDs; no webshop path binding. Resolve the correct tenant explicitly.',
         'response_contract': 'v1CreateSupplierProductResponse contains result (boolean), not an identifier. Reconcile with a scoped queryData.query lookup and verify the exact product/supplier pair. Do not assume recency order or that an absent item in a truncated list proves absence.',
+        'existing_link': 'A webshop product holds at most one supplier product per supplier that is not deleted, disabled ones included (database constraint, confirmed by the supply backend 2026-12-16); creating a second one fails with HTTP 500 INTERNAL_ERROR, not a 4xx naming the existing link (observed 47 times on 2026-12-14). Before proposing a create, read the product\'s links with SupplierProductService_findLinkedSupplierProducts (its webshopProductUuid) and check whether one has this supplier.id. If one does, the product is already linked: propose SupplierProductService_updateUsingUUID on that link instead (its status, to enable a disabled one), or say it is already linked.',
     },
     "SupplierProductService_batchUpdateSupplierProducts": {
         "preferred_supplier_switch": {

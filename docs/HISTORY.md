@@ -264,3 +264,17 @@ The removal also exposed a fragile search ranking: "link predecessor" scored the
 writes 6.57 against 6.56 for the linked-source operations, and losing one linked-source operation
 flipped them. Rarity is now squared in `Spec.search`.
 
+
+## 2026-12-16: one supplier link per product and supplier
+
+On 2026-12-14 an agent proposed 50 `SupplierProductService_create` calls for one supplier on a
+customer webshop; 47 answered HTTP 500 INTERNAL_ERROR. Each of those 47 products already had a
+disabled, not deleted, link to that supplier, created by the webshop's integration; the 3 that
+succeeded had none. The supply backend confirmed on 2026-12-16 that a second link to the same
+supplier is refused by a database constraint unless the first is soft-deleted, and is evaluating
+a 4xx (`already_exists`) in place of the 500. The create's body names product and supplier by
+numeric id, and no list read takes a filter on them, so the check is the product's own links
+(`SupplierProductService_findLinkedSupplierProducts`, verified on the test webshop 2026-12-16: it
+lists every link of a product with `supplier.id` and `supplierProduct.status`). The
+`existing_link` contract note on the create says this; drop the HTTP 500 part once the backend
+answers with a 4xx.
