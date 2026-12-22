@@ -19934,63 +19934,72 @@
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat AX",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatAY": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat AY",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatAZ": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat AZ",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatBX": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat BX",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatBY": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat BY",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatBZ": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat BZ",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatCX": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat CX",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatCY": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat CY",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "serviceLevelCatCZ": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of a webshop service level cat CZ",
       "minimum": 0,
-      "maximum": 99.99
+      "maximum": 99.99,
+      "description": "The service level for this category In percentage points (95 means 95%)."
      },
      "marginCatX": {
       "type": "number",
@@ -21002,14 +21011,14 @@
      "lostSalesReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's lost sales reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+      "description": "OPTIONAL. Definition of a supplier's lost sales reaction.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
       "minimum": 0,
       "maximum": 9.9
      },
      "lostSalesMovReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's lost sales mov reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+      "description": "OPTIONAL. Definition of a supplier's lost sales mov reaction.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
       "minimum": 0,
       "maximum": 9.9
      },
@@ -21020,14 +21029,14 @@
      "backorderThreshold": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's backorder threshold.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+      "description": "OPTIONAL. Definition of a supplier's backorder threshold.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
       "minimum": 0,
       "maximum": 9.9
      },
      "backorderReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's backorder reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+      "description": "OPTIONAL. Definition of a supplier's backorder reaction.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
       "minimum": 0,
       "maximum": 9.9
      },
@@ -28422,7 +28431,7 @@
      },
      "manualServiceLevel": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "description": "OPTIONAL. Definition of a webshop product manual service level.",
+      "description": "OPTIONAL. Definition of a webshop product manual service level. In percentage points (95 means 95%).",
       "minimum": 0,
       "maximum": 99
      },
@@ -28612,7 +28621,7 @@
      },
      "manualServiceLevel": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "description": "OPTIONAL. Definition of a webshop product manual service level.",
+      "description": "OPTIONAL. Definition of a webshop product manual service level. In percentage points (95 means 95%).",
       "minimum": 0,
       "maximum": 99
      },

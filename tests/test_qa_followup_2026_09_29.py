@@ -158,8 +158,8 @@ class BodyValues(_Base):
 
 
 class AllowedRanges(_Base):
-    """Optiply's own allowed values (2026-12-22): the frontend's limits, which
-    the API does not enforce: it stores a supplier lead time of 0 with a 200."""
+    """Optiply's own allowed values (2026-12-22): the frontend's limits and the
+    documented field rules, checked before a write is sent."""
 
     def test_values_outside_the_allowed_range_are_refused(self):
         client = self.client()
@@ -239,3 +239,89 @@ class AllowedRanges(_Base):
             with self.subTest(operation_id=operation_id):
                 self.assertEqual(self.problems(client, operation_id, body), [])
 
+
+
+# Every write body that carries one of these fields holds it to this range:
+# (minimum, maximum or None, exclusiveMinimum). Per-definition exceptions below.
+_LEAD = (1, 365, False)
+_FIELD_RANGES = {
+    "deliveryTime": _LEAD,
+    "replenishmentPeriodUserSpecified": _LEAD,
+    "userReplenishmentPeriod": _LEAD,
+    "coverageTime": _LEAD,
+    "fixedCosts": (0, None, False),
+    "minimumOrderValue": (0, 999999.99, False),
+    "maxLoadCapacity": (0, None, True),
+    "containerVolume": (0, None, True),
+    "purchaseInQuantitiesOf": (1, None, False),
+    "lotSize": (1, None, False),
+    "minimumPurchaseQuantity": (1, None, False),
+    "moq": (1, None, False),
+    "eoq": (0, None, False),
+    "price": (0, None, False),
+    "costPrice": (0, None, False),
+    "discountPrice": (0, None, False),
+    "secondaryCurrencyPrice": (0, None, False),
+    "minimumStock": (0, None, False),
+    "maximumStock": (0, None, False),
+    "factor": (0, None, True),
+    "backorderThreshold": (0, 9.9, False),
+    "backordersReaction": (0, 9.9, False),
+    "backorderReaction": (0, 9.9, False),
+    "lostSalesReaction": (0, 9.9, False),
+    "lostSalesMovReaction": (0, 9.9, False),
+    "manualServiceLevel": (0, 99, False),
+    **{f"serviceLevelCat{c}": (0, 99.99, False)
+       for c in ("AX", "AY", "AZ", "BX", "BY", "BZ", "CX", "CY", "CZ")},
+}
+_DEFINITION_RANGES = {
+    ("OrderMomentServiceuserManualReplanAgendaBody", "replenishmentPeriod"): _LEAD,
+    ("v2ContainerSimulation", "replenishmentPeriod"): (1, None, False),
+    ("v2ContainerSimulation", "targetFillRate"): (0, 1, True),
+    ("v2MultipleBuyOrderLineUpdateRequestBuyOrderLine", "quantity"): (1, None, False),
+    # Above 0 on create, as the service requires.
+    ("v2CreateBuyOrderLineRequestBuyOrderLine", "quantity"): (0, None, True),
+    ("v2CreateBuyOrderLineRequestBuyOrderLine", "price"): (0, None, True),
+}
+
+
+class EveryWriteBodyCarriesItsRange(unittest.TestCase):
+    """The ranges above hold on every definition a write operation's body
+    reaches, so a field added to another write body cannot slip through."""
+
+    def test_every_write_body_field_has_its_range(self):
+        from optiply.spec import load_spec
+
+        raw = json.loads(SPEC.read_text())["definitions"]
+        spec = load_spec(SPEC)
+        ops = spec.operations.values() if isinstance(spec.operations, dict) else spec.operations
+        reached: set[str] = set()
+
+        def walk(name: str) -> None:
+            if name in reached or name not in raw:
+                return
+            reached.add(name)
+            for meta in (raw[name].get("properties") or {}).values():
+                ref = meta.get("$ref") or (meta.get("items") or {}).get("$ref")
+                if ref:
+                    target = ref.rsplit("/", 1)[-1]
+                    if not target.startswith(("v1Nullable", "protobuf")):
+                        walk(target)
+
+        for op in ops:
+            if op.risk != "read" and op.body_ref:
+                walk(op.body_ref)
+        checked = 0
+        for name in sorted(reached):
+            for field, meta in (raw[name].get("properties") or {}).items():
+                expected = _DEFINITION_RANGES.get((name, field)) or _FIELD_RANGES.get(field)
+                if expected is None:
+                    continue
+                lo, hi, exclusive = expected
+                with self.subTest(definition=name, field=field):
+                    self.assertEqual(meta.get("minimum"), lo)
+                    self.assertEqual(meta.get("maximum"), hi)
+                    self.assertEqual(bool(meta.get("exclusiveMinimum")), exclusive)
+                checked += 1
+        # Not a check over nothing.
+        self.assertGreater(checked, 80)
