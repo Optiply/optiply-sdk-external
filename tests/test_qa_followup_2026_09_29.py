@@ -194,6 +194,11 @@ class AllowedRanges(_Base):
              "factor=0 must be above 0"),
             ("BuyOrderService_createBuyOrderLine", {"buyOrderLine": {"quantity": 0}},
              "buyOrderLine.quantity=0 must be above 0"),
+            # A quoted number is still the number.
+            ("SupplierService_update", {"deliveryTime": "0"},
+             "deliveryTime=0.0 is below the minimum 1"),
+            ("SupplierService_update", {"containerVolume": 0},
+             "containerVolume=0 must be above 0"),
         ]
         for operation_id, body, expected in cases:
             with self.subTest(operation_id=operation_id, body=body):

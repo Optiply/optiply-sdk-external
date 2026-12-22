@@ -12,14 +12,21 @@ time of 0, for one, where the app allows 1-365).
 - The checker enforces `maximum`, and swagger 2's `exclusiveMinimum` /
   `exclusiveMaximum` flags, besides `minimum`; a nullable wrapper's `value` is
   held to the bound on its property.
-- 57 write-body fields gained bounds, each from the web app's own form limits
-  (frontend `v2`, 2026-12-21), kept no stricter than the values in common use: lead time (supplier and supplier product), reorder
+- 57 write-body fields gained bounds, from the web app's form limits (frontend
+  `v2`, 2026-12-21) and the services' own, kept no stricter than the values in
+  common use. The 365-day caps on supplier-product lead time and on producer
+  suppliers come from the service (it refuses a longer lead time; no stored
+  value exceeds 365), not from those forms, and the replan period's from the
+  order-agenda validator. The bounds: lead time (supplier and supplier product), reorder
   period and coverage time 1-365; the order-agenda replan period 1-365; fixed
-  costs, MOV, max load and container volume, lot size, MOQ, EOQ, prices, and
-  minimum/maximum stock at least 0 (a lot size or MOQ of 0 is common and means
-  no rounding); an order-size factor above 0; a container target fill rate
-  above 0 and at most 1. A buy-order line's quantity on create must now be above
-  0, as the spec already said (`exclusiveMinimum`) and the service enforces.
+  costs, MOV, lot size, MOQ, EOQ, prices, and minimum/maximum stock at least 0
+  (a lot size or MOQ of 0 is common and means no rounding); max load and
+  container volume above 0 (the app clears them with null, not 0); an
+  order-size factor above 0; a container target fill rate above 0 and at most
+  1; a line quantity on the bulk line update at least 0. A buy-order line's
+  quantity and price on create must now be above 0, as the spec already said
+  (`exclusiveMinimum`) and the service enforces. A number sent as a string
+  ("0") is checked as the number.
 - Not bounded yet, pending the product rules: whether a purchase price may be
   0, the backorder and lost-sales reactions, service levels and promotion
   uplifts.

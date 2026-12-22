@@ -62,14 +62,14 @@
       "sha256": "e665665250fae49cc3144386de616951ee48e03cb0c5d15809b433d8084614c8"
     },
     "UPDATING.md": {
-      "bytes": 37562,
+      "bytes": 38004,
       "executable": false,
-      "sha256": "335f4772870581ea98b151a1c6d1dc8cef7ee8b8947ccfabf7ce8e34754e23c5"
+      "sha256": "361c03dfe26606912915cbb8557ce74bc1c0d770bbd8a06b6183620ff49467e2"
     },
     "api_swagger.json": {
-      "bytes": 754034,
+      "bytes": 754250,
       "executable": false,
-      "sha256": "3753dd1ac85f9e65f120d78f145f790b81c6ed390e5589682963f59de76a623a"
+      "sha256": "2936e714eac4c1d48ea98f825f97a3c4d2d9d20f9d595969b6af2897ebf3f3a6"
     },
     "docs/HISTORY.md": {
       "bytes": 19044,
@@ -97,9 +97,9 @@
       "sha256": "bfca32d6cde6fdb48316f62e803855dd04cf30a97e98662236ed616450aa05e9"
     },
     "optiply/client.py": {
-      "bytes": 54777,
+      "bytes": 55029,
       "executable": false,
-      "sha256": "b0e3e23387709380e6b569296a34af5f488c5a71d899992356736f3ef1321a02"
+      "sha256": "026d92671d5b3c07f5aafe5ccf763f8aa4b478e310c81876445c7a896496cded"
     },
     "optiply/describe.py": {
       "bytes": 2765,
@@ -114,7 +114,7 @@
     "optiply/external_surface.json": {
       "bytes": 21787,
       "executable": false,
-      "sha256": "9498ea9d316d33ab11e1acb35fe371c2dc6c270d097506defa653101a4b47b24"
+      "sha256": "1c14111094fd002ca5ad4539f5cf1bfb836cc508270c80e1208d97f007c21623"
     },
     "optiply/identifiers.py": {
       "bytes": 3276,
@@ -162,9 +162,9 @@
       "sha256": "7e6e407b85a185d0e21b1c98f26d44d26dc5cb65e0dc34e554c83a9d468edd76"
     },
     "reference/openapi.json": {
-      "bytes": 824821,
+      "bytes": 824875,
       "executable": false,
-      "sha256": "21f94a31247cca9bf3ed957bd8e2613a89d62307addcaca9966a5b40f86dad49"
+      "sha256": "fb4dcda193ff07b52c32b978c21f1508dedbea51110ac933013f077f924abd8c"
     },
     "sdk-maintenance.json": {
       "bytes": 1222,
@@ -252,9 +252,9 @@
       "sha256": "5f79aa13c7e95b91fc093f4fa22a11b11ed00382a913fc7f754251ff035ff63c"
     },
     "tests/test_qa_followup_2026_09_29.py": {
-      "bytes": 11398,
+      "bytes": 11682,
       "executable": false,
-      "sha256": "e94cb5a6e3a248e0f5a798562473b8fdf42029488b45566b94f4f12752f9b7ba"
+      "sha256": "74524248fe941a5259f25f20f3a4ad2243b04abc2b282c4ed6f0ae73554d1039"
     },
     "tests/test_reference_export.py": {
       "bytes": 8781,
@@ -1223,7 +1223,7 @@
   "raw_rest_operation_count": 227,
   "rollback_revision": "d0f622b1b0d038045a0d1b062bf9723ec1cf6ce2",
   "sdk_version": "0.7.0",
-  "source_tree_sha256": "d4762c7ff227f84cb7507ef59ac0feec84f0aacea1ff13b1cd280cea607a4a68",
-  "spec_sha256": "7c94e2f40008dbad41b08d3c70769d0733ab9951b519c1af95f0d038c36ee24e",
+  "source_tree_sha256": "181f8ff5958ed1f8e36c7ead61234d7ec78f3ed101afa4cc5df678e120c0000a",
+  "spec_sha256": "96243edc35b8581e4983035bfffc87b36c81e00c4599350710ba5107a474f0eb",
   "unique_operation_count": 227
 }

@@ -163,6 +163,12 @@ def _out_of_range(path: str, value: Any, meta: dict[str, Any]) -> list[str]:
     `exclusiveMaximum` are flags on them) broken by `value`. Optiply's own
     allowed values: the API stores several values its frontend refuses
     (a supplier lead time of 0, with a 200)."""
+    if isinstance(value, str) and meta.get("type") in ("integer", "number"):
+        # A JSON gateway accepts a quoted number for a numeric field: "0" is 0.
+        try:
+            value = float(value)
+        except ValueError:
+            return []
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return []
     low, high = meta.get("minimum"), meta.get("maximum")

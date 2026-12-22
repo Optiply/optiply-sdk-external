@@ -12360,13 +12360,15 @@
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier max load capacity in kilograms",
-          "minimum": 0
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "containerVolume": {
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier container volume in cubic meters",
-          "minimum": 0
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "resetMaxLoadCapacity": {
           "type": "boolean",
@@ -17508,12 +17510,14 @@
         "maxLoadCapacity": {
           "$ref": "#/definitions/v1NullableDoubleValue",
           "description": "OPTIONAL. Nullable field. Definition of a supplier's max load capacity in kg.",
-          "minimum": 0
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "containerVolume": {
           "$ref": "#/definitions/v1NullableDoubleValue",
           "description": "OPTIONAL. Nullable field. Definition of a supplier's container volume in m3.",
-          "minimum": 0
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "cutoff": {
           "$ref": "#/definitions/v1NullableStringValue",
@@ -19486,13 +19490,15 @@
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier max load capacity in kilograms",
-          "minimum": 0
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "containerVolume": {
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier container volume in cubic meters",
-          "minimum": 0
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "resetMaxLoadCapacity": {
           "type": "boolean",
