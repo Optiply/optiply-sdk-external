@@ -181,8 +181,25 @@ class AllowedRanges(_Base):
              "deliveryTime.value=0 is below the minimum 1"),
             ("SupplierProductService_updateUsingUUID", {"deliveryTime": 0},
              "deliveryTime=0 is below the minimum 1"),
-            ("SupplierProductService_updateUsingUUID", {"purchaseInQuantitiesOf": -2},
-             "purchaseInQuantitiesOf=-2 is below the minimum 0"),
+            ("SupplierProductService_updateUsingUUID", {"purchaseInQuantitiesOf": 0},
+             "purchaseInQuantitiesOf=0 is below the minimum 1"),
+            # lotSize sets the same field: no way around the minimum.
+            ("SupplierProductService_updateUsingUUID", {"lotSize": 0},
+             "lotSize=0 is below the minimum 1"),
+            ("SupplierProductService_updateUsingUUID", {"minimumPurchaseQuantity": 0},
+             "minimumPurchaseQuantity=0 is below the minimum 1"),
+            ("SupplierService_update", {"backorderThreshold": 10},
+             "backorderThreshold=10 is above the maximum 9.9"),
+            ("SupplierService_update", {"minimumOrderValue": 1000000},
+             "minimumOrderValue=1000000 is above the maximum 999999.99"),
+            # Percentage points: 95 is 95%.
+            ("WebshopProductService_update", {"manualServiceLevel": {"value": 100}},
+             "manualServiceLevel.value=100 is above the maximum 99"),
+            ("WebshopService_updateAdvancedCategorization", {"serviceLevelCatAX": 100},
+             "serviceLevelCatAX=100 is above the maximum 99.99"),
+            # Quantity 0 is not a removal on the bulk line update.
+            ("BuyOrderService_multipleBuyOrderLinesUpdate", {"lines": [{"uuid": SUPPLIER, "quantity": 0}]},
+             "lines[0].quantity=0 is below the minimum 1"),
             ("SupplierProductService_batchUpdateSupplierProducts",
              {"supplierProducts": [{"uuid": SUPPLIER, "deliveryTime": {"value": 400}}]},
              "supplierProducts[0].deliveryTime.value=400 is above the maximum 365"),
@@ -210,9 +227,11 @@ class AllowedRanges(_Base):
             ("SupplierService_update", {"deliveryTime": 1, "coverageTime": 365,
                                         "replenishmentPeriodUserSpecified": 365, "fixedCosts": 0}),
             ("SupplierService_create", {"deliveryTime": {"value": 365}}),
-            # A lot size or MOQ of 0 is common and valid (0 = no rounding).
-            ("SupplierProductService_updateUsingUUID", {"deliveryTime": 1, "purchaseInQuantitiesOf": 0,
-                                                        "minimumPurchaseQuantity": 0, "price": 0}),
+            # A purchase price of 0 is allowed; an EOQ of 0 too.
+            ("SupplierProductService_updateUsingUUID", {"deliveryTime": 1, "purchaseInQuantitiesOf": 1,
+                                                        "minimumPurchaseQuantity": 1, "eoq": 0, "price": 0}),
+            ("SupplierService_update", {"backorderThreshold": 0.5, "lostSalesReaction": 9.9}),
+            ("WebshopProductService_update", {"manualServiceLevel": {"value": 95}}),
             ("BuyOrderConceptServiceV2_update", {"factor": 0.5}),
             ("OrderMomentService_userManualReplanAgenda", {"replenishmentPeriod": 365}),
         ]

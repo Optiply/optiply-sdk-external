@@ -19,17 +19,22 @@ time of 0, for one, where the app allows 1-365).
   value exceeds 365), not from those forms, and the replan period's from the
   order-agenda validator. The bounds: lead time (supplier and supplier product), reorder
   period and coverage time 1-365; the order-agenda replan period 1-365; fixed
-  costs, MOV, lot size, MOQ, EOQ, prices, and minimum/maximum stock at least 0
-  (a lot size or MOQ of 0 is common and means no rounding); max load and
+  costs, EOQ, prices (a purchase price of 0 is allowed), and minimum/maximum
+  stock at least 0; MOV 0-999,999.99; the order multiple
+  (`purchaseInQuantitiesOf`, and `lotSize`, which sets the same field) and the
+  MOQ at least 1; the backorder and lost-sales threshold and reactions 0-9.9
+  (multipliers, not switches); service levels in percentage points, 0-99 per
+  product and 0-99.99 per category; max load and
   container volume above 0 (the app clears them with null, not 0); an
   order-size factor above 0; a container target fill rate above 0 and at most
-  1; a line quantity on the bulk line update at least 0. A buy-order line's
+  1; a line quantity on the bulk line update at least 1 (0 does not remove a
+  line there). A buy-order line's
   quantity and price on create must now be above 0, as the spec already said
   (`exclusiveMinimum`) and the service enforces. A number sent as a string
   ("0") is checked as the number.
-- Not bounded yet, pending the product rules: whether a purchase price may be
-  0, the backorder and lost-sales reactions, service levels and promotion
-  uplifts.
+- Conservative where the product rule is not settled: fixed costs at least 0,
+  the order multiple at least 1 under either name. Promotion uplifts are not
+  bounded yet.
 
 ## MIT license (2026-12-14, 0.6.0)
 

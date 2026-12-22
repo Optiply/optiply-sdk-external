@@ -12292,17 +12292,23 @@
         "backorderThreshold": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier backorder threshold."
+          "description": "OPTIONAL. Definition of a supplier backorder threshold.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "backordersReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier backorder reaction."
+          "description": "OPTIONAL. Definition of a supplier backorder reaction.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "lostSalesReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier lost sales reaction."
+          "description": "OPTIONAL. Definition of a supplier lost sales reaction.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "backorders": {
           "type": "boolean",
@@ -12315,7 +12321,9 @@
         "lostSalesMovReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier lost sales mov reaction."
+          "description": "OPTIONAL. Definition of a supplier lost sales mov reaction.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "agendaManagedManually": {
           "type": "boolean",
@@ -12336,7 +12344,8 @@
           "type": "number",
           "format": "double",
           "description": "OPTIONAL. Definition of a supplier minimum order value.",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 999999.99
         },
         "replenishmentPeriodUserSpecified": {
           "type": "integer",
@@ -14347,47 +14356,65 @@
         "serviceLevelCatAX": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat AX"
+          "title": "OPTIONAL. Definition of a webshop service level cat AX",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatAY": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat AY"
+          "title": "OPTIONAL. Definition of a webshop service level cat AY",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatAZ": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat AZ"
+          "title": "OPTIONAL. Definition of a webshop service level cat AZ",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatBX": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat BX"
+          "title": "OPTIONAL. Definition of a webshop service level cat BX",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatBY": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat BY"
+          "title": "OPTIONAL. Definition of a webshop service level cat BY",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatBZ": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat BZ"
+          "title": "OPTIONAL. Definition of a webshop service level cat BZ",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatCX": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat CX"
+          "title": "OPTIONAL. Definition of a webshop service level cat CX",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatCY": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat CY"
+          "title": "OPTIONAL. Definition of a webshop service level cat CY",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "serviceLevelCatCZ": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop service level cat CZ"
+          "title": "OPTIONAL. Definition of a webshop service level cat CZ",
+          "minimum": 0,
+          "maximum": 99.99
         },
         "marginCatX": {
           "type": "number",
@@ -14812,7 +14839,7 @@
           "type": "integer",
           "format": "int32",
           "title": "OPTIONAL. Definition of a quantity",
-          "minimum": 0
+          "minimum": 1
         },
         "completedAt": {
           "type": "string",
@@ -15714,7 +15741,9 @@
         },
         "manualServiceLevel": {
           "$ref": "#/definitions/v1NullableDoubleValue",
-          "description": "OPTIONAL. Definition of a webshop product manual service level."
+          "description": "OPTIONAL. Definition of a webshop product manual service level.",
+          "minimum": 0,
+          "maximum": 99
         },
         "stockMeasurementUnit": {
           "$ref": "#/definitions/v1NullableStringValue",
@@ -16360,13 +16389,13 @@
           "type": "integer",
           "format": "int32",
           "title": "the product MOQ",
-          "minimum": 0
+          "minimum": 1
         },
         "purchaseInQuantitiesOf": {
           "type": "integer",
           "format": "int32",
           "title": "the product purchase in quantities of",
-          "minimum": 0
+          "minimum": 1
         },
         "supplierId": {
           "type": "string",
@@ -16917,7 +16946,9 @@
         },
         "manualServiceLevel": {
           "$ref": "#/definitions/v1NullableDoubleValue",
-          "description": "OPTIONAL. Definition of a webshop product manual service level."
+          "description": "OPTIONAL. Definition of a webshop product manual service level.",
+          "minimum": 0,
+          "maximum": 99
         },
         "stockMeasurementUnit": {
           "$ref": "#/definitions/v1NullableStringValue",
@@ -17472,7 +17503,8 @@
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of the supplier minimum order value",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 999999.99
         },
         "fixedCosts": {
           "$ref": "#/definitions/v1NullableDoubleValue",
@@ -17486,12 +17518,16 @@
         "lostSalesReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier's lost sales reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+          "description": "OPTIONAL. Definition of a supplier's lost sales reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "lostSalesMovReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier's lost sales mov reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+          "description": "OPTIONAL. Definition of a supplier's lost sales mov reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "backorders": {
           "type": "boolean",
@@ -17500,12 +17536,16 @@
         "backorderThreshold": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier's backorder threshold.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+          "description": "OPTIONAL. Definition of a supplier's backorder threshold.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "backorderReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier's backorder reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+          "description": "OPTIONAL. Definition of a supplier's backorder reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "maxLoadCapacity": {
           "$ref": "#/definitions/v1NullableDoubleValue",
@@ -19422,17 +19462,23 @@
         "backorderThreshold": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier backorder threshold."
+          "description": "OPTIONAL. Definition of a supplier backorder threshold.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "backordersReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier backorder reaction."
+          "description": "OPTIONAL. Definition of a supplier backorder reaction.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "lostSalesReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier lost sales reaction."
+          "description": "OPTIONAL. Definition of a supplier lost sales reaction.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "backorders": {
           "type": "boolean",
@@ -19445,7 +19491,9 @@
         "lostSalesMovReaction": {
           "type": "number",
           "format": "double",
-          "description": "OPTIONAL. Definition of a supplier lost sales mov reaction."
+          "description": "OPTIONAL. Definition of a supplier lost sales mov reaction.",
+          "minimum": 0,
+          "maximum": 9.9
         },
         "agendaManagedManually": {
           "type": "boolean",
@@ -19466,7 +19514,8 @@
           "type": "number",
           "format": "double",
           "description": "OPTIONAL. Definition of a supplier minimum order value.",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 999999.99
         },
         "replenishmentPeriodUserSpecified": {
           "type": "integer",
@@ -19658,13 +19707,13 @@
           "type": "integer",
           "format": "int32",
           "title": "OPTIONAL. Definition of a supplier product minimum purchase quantity",
-          "minimum": 0
+          "minimum": 1
         },
         "moq": {
           "type": "integer",
           "format": "int32",
           "title": "OPTIONAL. Definition of a supplier product moq",
-          "minimum": 0
+          "minimum": 1
         },
         "price": {
           "type": "number",
@@ -19681,13 +19730,13 @@
           "type": "integer",
           "format": "int32",
           "title": "OPTIONAL. Definition of a supplier product purchase in quantities of value",
-          "minimum": 0
+          "minimum": 1
         },
         "lotSize": {
           "type": "integer",
           "format": "int32",
           "title": "OPTIONAL. Definition of a supplier product lot size",
-          "minimum": 0
+          "minimum": 1
         },
         "name": {
           "type": "string",
@@ -20946,13 +20995,13 @@
           "type": "integer",
           "format": "int32",
           "title": "OPTIONAL. Definition of the new minimum purchase quantity",
-          "minimum": 0
+          "minimum": 1
         },
         "purchaseInQuantitiesOf": {
           "type": "integer",
           "format": "int32",
           "title": "OPTIONAL. Definition of the new purchase in quantities of",
-          "minimum": 0
+          "minimum": 1
         },
         "status": {
           "$ref": "#/definitions/apiv2ProductStatus",
