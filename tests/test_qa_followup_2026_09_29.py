@@ -218,6 +218,12 @@ class AllowedRanges(_Base):
              "deliveryTime=0.0 is below the minimum 1"),
             ("SupplierService_update", {"containerVolume": 0},
              "containerVolume=0 must be above 0"),
+            # Not a number at all.
+            ("SupplierService_update", {"deliveryTime": "nan"},
+             "deliveryTime=nan is not a number within its range"),
+            # A bare number sent for a {"value": N} wrapper is still checked.
+            ("WebshopProductService_update", {"manualServiceLevel": 100},
+             "manualServiceLevel=100 is above the maximum 99"),
         ]
         for operation_id, body, expected in cases:
             with self.subTest(operation_id=operation_id, body=body):

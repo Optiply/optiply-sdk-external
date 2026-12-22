@@ -289,6 +289,6 @@ counts as connected. No list read on these services honoured a filter on product
 The spec's `minimum: 0` on lead time (2026-09-29, against negatives) still let a lead time of 0
 through, while the web app allows 1-365. Write-body bounds now follow the web app's form limits
 (frontend `v2`) and the services' own validation, and `body_value_problems` enforces `maximum`
-and the exclusive flags. Lot size, MOQ, the emergency coefficients and service levels follow Optiply's
+and the exclusive flags. Lot size, MOQ, the backorder and lost-sales multipliers and service levels follow Optiply's
 documented field rules; fixed costs at least 0 is conservative where the product rule is open.
 Promotion uplifts are not bounded yet.

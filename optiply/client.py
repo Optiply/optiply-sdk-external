@@ -7,6 +7,7 @@ Configured-but-unresolved resources remain visible, not silently callable.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import base64
@@ -160,9 +161,8 @@ def _hint(meta: dict[str, Any]) -> str:
 
 def _out_of_range(path: str, value: Any, meta: dict[str, Any]) -> list[str]:
     """The spec's `minimum`/`maximum` (swagger 2: `exclusiveMinimum` and
-    `exclusiveMaximum` are flags on them) broken by `value`. Optiply's own
-    allowed values: the API stores several values its frontend refuses
-    (a supplier lead time of 0, with a 200)."""
+    `exclusiveMaximum` are flags on them) broken by `value`: Optiply's own
+    allowed values, checked before sending."""
     if isinstance(value, str) and meta.get("type") in ("integer", "number"):
         # A JSON gateway accepts a quoted number for a numeric field: "0" is 0.
         try:
@@ -170,6 +170,10 @@ def _out_of_range(path: str, value: Any, meta: dict[str, Any]) -> list[str]:
         except ValueError:
             return []
     if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return []
+    if isinstance(value, float) and not math.isfinite(value):
+        if meta.get("minimum") is not None or meta.get("maximum") is not None:
+            return [f"{path}={value} is not a number within its range"]
         return []
     low, high = meta.get("minimum"), meta.get("maximum")
     if isinstance(low, (int, float)):
@@ -206,6 +210,9 @@ def _value_problems(
                 if "value" in value:
                     problems += _out_of_range(f"{path}.value", value.get("value"), meta)
                 problems += _value_problems(spec, props, value, f"{path}.", depth + 1)
+            else:
+                # A bare number sent for a wrapper is still held to its range.
+                problems += _out_of_range(path, value, meta)
             continue
         scalar = meta.get("type")
         if scalar in _SCALAR_TYPES and isinstance(value, (dict, list)):

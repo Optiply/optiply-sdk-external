@@ -14359,7 +14359,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat AX",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatAY": {
           "type": "number",
@@ -14367,7 +14367,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat AY",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatAZ": {
           "type": "number",
@@ -14375,7 +14375,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat AZ",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatBX": {
           "type": "number",
@@ -14383,7 +14383,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat BX",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatBY": {
           "type": "number",
@@ -14391,7 +14391,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat BY",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatBZ": {
           "type": "number",
@@ -14399,7 +14399,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat BZ",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatCX": {
           "type": "number",
@@ -14407,7 +14407,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat CX",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatCY": {
           "type": "number",
@@ -14415,7 +14415,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat CY",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "serviceLevelCatCZ": {
           "type": "number",
@@ -14423,7 +14423,7 @@
           "title": "OPTIONAL. Definition of a webshop service level cat CZ",
           "minimum": 0,
           "maximum": 99.99,
-          "description": "The service level for this category In percentage points (95 means 95%)."
+          "description": "The service level for this category, in percentage points (95 means 95%)."
         },
         "marginCatX": {
           "type": "number",
@@ -22552,19 +22552,19 @@
           "type": "number",
           "minimum": 0,
           "maximum": 99,
-          "description": "The service level target for this category, in percentage points (95 means 95%); the web app allows whole numbers from 0 to 99."
+          "description": "The service level target for this category, in percentage points (95 means 95%), from 0 to 99; the web app takes whole numbers."
         },
         "serviceLevelCatB": {
           "type": "number",
           "minimum": 0,
           "maximum": 99,
-          "description": "The service level target for this category, in percentage points (95 means 95%); the web app allows whole numbers from 0 to 99."
+          "description": "The service level target for this category, in percentage points (95 means 95%), from 0 to 99; the web app takes whole numbers."
         },
         "serviceLevelCatC": {
           "type": "number",
           "minimum": 0,
           "maximum": 99,
-          "description": "The service level target for this category, in percentage points (95 means 95%); the web app allows whole numbers from 0 to 99."
+          "description": "The service level target for this category, in percentage points (95 means 95%), from 0 to 99; the web app takes whole numbers."
         },
         "stockCosts": {
           "type": "number"

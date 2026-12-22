@@ -14,8 +14,7 @@ time of 0, for one, where the app allows 1-365).
   held to the bound on its property.
 - Write-body fields gained bounds, from the web app's form limits (frontend
   `v2`, 2026-12-21), the services' own validation and Optiply's documented
-  field rules. The 365-day caps on supplier-product lead time and on producer
-  suppliers come from the service, not from those forms, and the replan
+  field rules. The 365-day cap on supplier-product lead time comes from the service, not from those forms, and the replan
   period's from the order-agenda validator. A table-driven test pins every
   bound on every write body that carries the field. The bounds: lead time (supplier and supplier product), reorder
   period and coverage time 1-365; the order-agenda replan period 1-365; fixed
@@ -33,7 +32,7 @@ time of 0, for one, where the app allows 1-365).
   (`exclusiveMinimum`) and the service enforces. A number sent as a string
   ("0") is checked as the number.
 - Conservative where the product rule is not settled: fixed costs at least 0.
-  Promotion uplifts and simulation inputs are not bounded yet.
+  Promotion uplifts and the service-level simulation inputs are not bounded yet. The ranges apply to every request body the SDK sends, so the container-simulation inputs on the proposed-order line reads are checked too.
 - Descriptions say what the numbers mean: the backorder and lost-sales fields
   on supplier create are multipliers from 0 to 9.9, not 0/1 switches, and
   service levels are percentage points (95 means 95%), so a fraction such as
