@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Optiply Python SDK",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "summary": "Call the operations the Optiply web app uses from Python, signed in as yourself.",
   "description": "Every operation the Optiply Python SDK (optiply-sdk-external) can call, generated from the SDK itself. Call one with client.call(\"<operationId>\", path_params=..., query=..., body=...), with files=... for a multipart operation and client.stream(...) for a streaming one. x-optiply-risk says whether an operation changes business data (read, write, destructive); x-optiply-verification says how well that is established (info.x-optiply-verification-levels). Source: https://github.com/Optiply/optiply-sdk-external",
   "x-optiply-verification-levels": {
@@ -18837,13 +18837,22 @@
       "type": "number"
      },
      "serviceLevelCatA": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0,
+      "maximum": 99,
+      "description": "The service level target for this category, in percentage points (95 means 95%), from 0 to 99; the web app takes whole numbers."
      },
      "serviceLevelCatB": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0,
+      "maximum": 99,
+      "description": "The service level target for this category, in percentage points (95 means 95%), from 0 to 99; the web app takes whole numbers."
      },
      "serviceLevelCatC": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0,
+      "maximum": 99,
+      "description": "The service level target for this category, in percentage points (95 means 95%), from 0 to 99; the web app takes whole numbers."
      },
      "stockCosts": {
       "type": "number"
@@ -19091,7 +19100,9 @@
      "replenishmentPeriod": {
       "type": "integer",
       "format": "int32",
-      "description": "OPTIONAL. definition of the replenishment period in days used to replan the agenda.\nThe supplier's replenishment period is used when omitted."
+      "description": "OPTIONAL. definition of the replenishment period in days used to replan the agenda.\nThe supplier's replenishment period is used when omitted.",
+      "minimum": 1,
+      "maximum": 365
      }
     },
     "title": "definition of a replan request"
@@ -19509,17 +19520,20 @@
      "minimumPurchaseQuantity": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of a supplier product minimum purchase quantity"
+      "title": "OPTIONAL. Definition of a supplier product minimum purchase quantity",
+      "minimum": 1
      },
      "moq": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of a supplier product moq"
+      "title": "OPTIONAL. Definition of a supplier product moq",
+      "minimum": 1
      },
      "price": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a supplier product price"
+      "title": "OPTIONAL. Definition of a supplier product price",
+      "minimum": 0
      },
      "currentStockOnHand": {
       "type": "integer",
@@ -19529,12 +19543,14 @@
      "purchaseInQuantitiesOf": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of a supplier product purchase in quantities of value"
+      "title": "OPTIONAL. Definition of a supplier product purchase in quantities of value",
+      "minimum": 1
      },
      "lotSize": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of a supplier product lot size"
+      "title": "OPTIONAL. Definition of a supplier product lot size",
+      "minimum": 1
      },
      "name": {
       "type": "string",
@@ -19594,7 +19610,8 @@
       "type": "integer",
       "format": "int32",
       "description": "OPTIONAL. Definition of a supplier product delivery time.",
-      "minimum": 0
+      "minimum": 1,
+      "maximum": 365
      },
      "resetDeliveryTime": {
       "type": "boolean",
@@ -19603,7 +19620,8 @@
      "eoq": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of a supplier product EOQ"
+      "title": "OPTIONAL. Definition of a supplier product EOQ",
+      "minimum": 0
      },
      "resetEoq": {
       "type": "boolean",
@@ -19620,7 +19638,8 @@
      "discountPrice": {
       "type": "number",
       "format": "float",
-      "title": "OPTIONAL. Definition of a supplier product discount price"
+      "title": "OPTIONAL. Definition of a supplier product discount price",
+      "minimum": 0
      },
      "resetDiscountPrice": {
       "type": "boolean",
@@ -19629,7 +19648,8 @@
      "costPrice": {
       "type": "number",
       "format": "float",
-      "title": "OPTIONAL. Definition of a supplier product cost price"
+      "title": "OPTIONAL. Definition of a supplier product cost price",
+      "minimum": 0
      },
      "resetCostPrice": {
       "type": "boolean",
@@ -19638,7 +19658,8 @@
      "secondaryCurrencyPrice": {
       "type": "number",
       "format": "float",
-      "title": "OPTIONAL. Definition of a supplier product secondary currency price"
+      "title": "OPTIONAL. Definition of a supplier product secondary currency price",
+      "minimum": 0
      },
      "resetSecondaryCurrencyPrice": {
       "type": "boolean",
@@ -19920,47 +19941,74 @@
      "serviceLevelCatAX": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat AX"
+      "title": "OPTIONAL. Definition of a webshop service level cat AX",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatAY": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat AY"
+      "title": "OPTIONAL. Definition of a webshop service level cat AY",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatAZ": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat AZ"
+      "title": "OPTIONAL. Definition of a webshop service level cat AZ",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatBX": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat BX"
+      "title": "OPTIONAL. Definition of a webshop service level cat BX",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatBY": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat BY"
+      "title": "OPTIONAL. Definition of a webshop service level cat BY",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatBZ": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat BZ"
+      "title": "OPTIONAL. Definition of a webshop service level cat BZ",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatCX": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat CX"
+      "title": "OPTIONAL. Definition of a webshop service level cat CX",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatCY": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat CY"
+      "title": "OPTIONAL. Definition of a webshop service level cat CY",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "serviceLevelCatCZ": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a webshop service level cat CZ"
+      "title": "OPTIONAL. Definition of a webshop service level cat CZ",
+      "minimum": 0,
+      "maximum": 99.99,
+      "description": "The service level for this category, in percentage points (95 means 95%)."
      },
      "marginCatX": {
       "type": "number",
@@ -20158,17 +20206,20 @@
      "price": {
       "type": "number",
       "format": "double",
-      "title": "the product price"
+      "title": "the product price",
+      "minimum": 0
      },
      "minimumPurchaseQuantity": {
       "type": "integer",
       "format": "int32",
-      "title": "the product MOQ"
+      "title": "the product MOQ",
+      "minimum": 1
      },
      "purchaseInQuantitiesOf": {
       "type": "integer",
       "format": "int32",
-      "title": "the product purchase in quantities of"
+      "title": "the product purchase in quantities of",
+      "minimum": 1
      },
      "supplierId": {
       "type": "string",
@@ -20215,7 +20266,8 @@
       "type": "integer",
       "format": "int32",
       "description": "OPTIONAL. Definition of a supplier product delivery time.",
-      "minimum": 0
+      "minimum": 1,
+      "maximum": 365
      },
      "stockPosition": {
       "type": "integer",
@@ -20230,7 +20282,8 @@
      "eoq": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of a supplier product EOQ"
+      "title": "OPTIONAL. Definition of a supplier product EOQ",
+      "minimum": 0
      },
      "secondaryCurrency": {
       "type": "string",
@@ -20239,17 +20292,20 @@
      "discountPrice": {
       "type": "number",
       "format": "float",
-      "title": "OPTIONAL. Definition of a supplier product discount price"
+      "title": "OPTIONAL. Definition of a supplier product discount price",
+      "minimum": 0
      },
      "costPrice": {
       "type": "number",
       "format": "float",
-      "title": "OPTIONAL. Definition of a supplier product cost price"
+      "title": "OPTIONAL. Definition of a supplier product cost price",
+      "minimum": 0
      },
      "secondaryCurrencyPrice": {
       "type": "number",
       "format": "float",
-      "title": "OPTIONAL. Definition of a supplier product secondary currency price"
+      "title": "OPTIONAL. Definition of a supplier product secondary currency price",
+      "minimum": 0
      },
      "articleCode": {
       "type": "string",
@@ -20929,26 +20985,33 @@
      },
      "coverageTime": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
-      "title": "OPTIONAL. Nullable field. Definition of the supplier's coverage time"
+      "title": "OPTIONAL. Nullable field. Definition of the supplier's coverage time",
+      "minimum": 1,
+      "maximum": 365
      },
      "userReplenishmentPeriod": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
-      "title": "OPTIONAL. Nullable field. Definition of the supplier user replenishment period"
+      "title": "OPTIONAL. Nullable field. Definition of the supplier user replenishment period",
+      "minimum": 1,
+      "maximum": 365
      },
      "deliveryTime": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
       "title": "OPTIONAL. Nullable field. Definition of the supplier delivery time",
-      "minimum": 0
+      "minimum": 1,
+      "maximum": 365
      },
      "minimumOrderValue": {
       "type": "number",
       "format": "double",
       "title": "OPTIONAL. Definition of the supplier minimum order value",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 999999.99
      },
      "fixedCosts": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "description": "OPTIONAL. Nullable field. Definition of a supplier's fixed costs."
+      "description": "OPTIONAL. Nullable field. Definition of a supplier's fixed costs.",
+      "minimum": 0
      },
      "reactingToLostSales": {
       "type": "boolean",
@@ -20957,12 +21020,16 @@
      "lostSalesReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's lost sales reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+      "description": "OPTIONAL. Definition of a supplier's lost sales reaction.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "lostSalesMovReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's lost sales mov reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+      "description": "OPTIONAL. Definition of a supplier's lost sales mov reaction.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "backorders": {
       "type": "boolean",
@@ -20971,20 +21038,26 @@
      "backorderThreshold": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's backorder threshold.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+      "description": "OPTIONAL. Definition of a supplier's backorder threshold.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "backorderReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier's backorder reaction.\nThis field does not use a range. The only possible values are 0 and 1.\nThis data type is used to facilitate calculations in the service."
+      "description": "OPTIONAL. Definition of a supplier's backorder reaction.\nA multiplier from 0 to 9.9.\nThis data type is used to facilitate calculations in the service.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "maxLoadCapacity": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "description": "OPTIONAL. Nullable field. Definition of a supplier's max load capacity in kg."
+      "description": "OPTIONAL. Nullable field. Definition of a supplier's max load capacity in kg.",
+      "exclusiveMinimum": 0
      },
      "containerVolume": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "description": "OPTIONAL. Nullable field. Definition of a supplier's container volume in m3."
+      "description": "OPTIONAL. Nullable field. Definition of a supplier's container volume in m3.",
+      "exclusiveMinimum": 0
      },
      "cutoff": {
       "$ref": "#/components/schemas/v1NullableStringValue",
@@ -22500,7 +22573,8 @@
      "fixedCosts": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier fixed costs."
+      "description": "OPTIONAL. Definition of a supplier fixed costs.",
+      "minimum": 0
      },
      "exportQuantityAsLots": {
       "type": "boolean",
@@ -22513,17 +22587,23 @@
      "backorderThreshold": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier backorder threshold."
+      "description": "OPTIONAL. Definition of a supplier backorder threshold.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "backordersReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier backorder reaction."
+      "description": "OPTIONAL. Definition of a supplier backorder reaction.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "lostSalesReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier lost sales reaction."
+      "description": "OPTIONAL. Definition of a supplier lost sales reaction.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "backorders": {
       "type": "boolean",
@@ -22536,7 +22616,9 @@
      "lostSalesMovReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier lost sales mov reaction."
+      "description": "OPTIONAL. Definition of a supplier lost sales mov reaction.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "agendaManagedManually": {
       "type": "boolean",
@@ -22550,18 +22632,22 @@
       "type": "integer",
       "format": "int32",
       "description": "OPTIONAL. Definition of a supplier delivery time.",
-      "minimum": 0
+      "minimum": 1,
+      "maximum": 365
      },
      "minimumOrderValue": {
       "type": "number",
       "format": "double",
       "description": "OPTIONAL. Definition of a supplier minimum order value.",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 999999.99
      },
      "replenishmentPeriodUserSpecified": {
       "type": "integer",
       "format": "int32",
-      "description": "OPTIONAL. Definition of a supplier replenishment period user specified."
+      "description": "OPTIONAL. Definition of a supplier replenishment period user specified.",
+      "minimum": 1,
+      "maximum": 365
      },
      "resetEmails": {
       "type": "boolean",
@@ -22577,12 +22663,14 @@
      "maxLoadCapacity": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a supplier max load capacity in kilograms"
+      "title": "OPTIONAL. Definition of a supplier max load capacity in kilograms",
+      "exclusiveMinimum": 0
      },
      "containerVolume": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a supplier container volume in cubic meters"
+      "title": "OPTIONAL. Definition of a supplier container volume in cubic meters",
+      "exclusiveMinimum": 0
      },
      "resetMaxLoadCapacity": {
       "type": "boolean",
@@ -22631,7 +22719,9 @@
      "coverageTime": {
       "type": "integer",
       "format": "int32",
-      "description": "OPTIONAL. Definition of a supplier coverage time."
+      "description": "OPTIONAL. Definition of a supplier coverage time.",
+      "minimum": 1,
+      "maximum": 365
      },
      "resetCoverageTime": {
       "type": "boolean",
@@ -22921,7 +23011,8 @@
      "fixedCosts": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier fixed costs."
+      "description": "OPTIONAL. Definition of a supplier fixed costs.",
+      "minimum": 0
      },
      "exportQuantityAsLots": {
       "type": "boolean",
@@ -22934,17 +23025,23 @@
      "backorderThreshold": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier backorder threshold."
+      "description": "OPTIONAL. Definition of a supplier backorder threshold.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "backordersReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier backorder reaction."
+      "description": "OPTIONAL. Definition of a supplier backorder reaction.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "lostSalesReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier lost sales reaction."
+      "description": "OPTIONAL. Definition of a supplier lost sales reaction.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "backorders": {
       "type": "boolean",
@@ -22957,7 +23054,9 @@
      "lostSalesMovReaction": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a supplier lost sales mov reaction."
+      "description": "OPTIONAL. Definition of a supplier lost sales mov reaction.",
+      "minimum": 0,
+      "maximum": 9.9
      },
      "agendaManagedManually": {
       "type": "boolean",
@@ -22971,18 +23070,22 @@
       "type": "integer",
       "format": "int32",
       "description": "OPTIONAL. Definition of a supplier delivery time.",
-      "minimum": 0
+      "minimum": 1,
+      "maximum": 365
      },
      "minimumOrderValue": {
       "type": "number",
       "format": "double",
       "description": "OPTIONAL. Definition of a supplier minimum order value.",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 999999.99
      },
      "replenishmentPeriodUserSpecified": {
       "type": "integer",
       "format": "int32",
-      "description": "OPTIONAL. Supplier review period write field. Do not send userReplenishmentPeriod; that is a read-side name."
+      "description": "OPTIONAL. Supplier review period write field. Do not send userReplenishmentPeriod; that is a read-side name.",
+      "minimum": 1,
+      "maximum": 365
      },
      "resetEmails": {
       "type": "boolean",
@@ -22998,12 +23101,14 @@
      "maxLoadCapacity": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a supplier max load capacity in kilograms"
+      "title": "OPTIONAL. Definition of a supplier max load capacity in kilograms",
+      "exclusiveMinimum": 0
      },
      "containerVolume": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a supplier container volume in cubic meters"
+      "title": "OPTIONAL. Definition of a supplier container volume in cubic meters",
+      "exclusiveMinimum": 0
      },
      "resetMaxLoadCapacity": {
       "type": "boolean",
@@ -23052,7 +23157,9 @@
      "coverageTime": {
       "type": "integer",
       "format": "int32",
-      "description": "OPTIONAL. Definition of a supplier coverage time."
+      "description": "OPTIONAL. Definition of a supplier coverage time.",
+      "minimum": 1,
+      "maximum": 365
      },
      "resetCoverageTime": {
       "type": "boolean",
@@ -25154,17 +25261,20 @@
      "price": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of the new product price"
+      "title": "OPTIONAL. Definition of the new product price",
+      "minimum": 0
      },
      "minimumPurchaseQuantity": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of the new minimum purchase quantity"
+      "title": "OPTIONAL. Definition of the new minimum purchase quantity",
+      "minimum": 1
      },
      "purchaseInQuantitiesOf": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of the new purchase in quantities of"
+      "title": "OPTIONAL. Definition of the new purchase in quantities of",
+      "minimum": 1
      },
      "status": {
       "$ref": "#/components/schemas/apiv2ProductStatus",
@@ -25193,7 +25303,8 @@
      "deliveryTime": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
       "title": "OPTIONAL. Definition of the new delivery time",
-      "minimum": 0
+      "minimum": 1,
+      "maximum": 365
      },
      "freeStock": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
@@ -25201,19 +25312,23 @@
      },
      "eoq": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
-      "title": "OPTIONAL. Definition of the new economic order quantity"
+      "title": "OPTIONAL. Definition of the new economic order quantity",
+      "minimum": 0
      },
      "discountPrice": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "title": "OPTIONAL. Definition of the new discount price"
+      "title": "OPTIONAL. Definition of the new discount price",
+      "minimum": 0
      },
      "costPrice": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "title": "OPTIONAL. Definition of the new cost price"
+      "title": "OPTIONAL. Definition of the new cost price",
+      "minimum": 0
      },
      "secondaryCurrencyPrice": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "title": "OPTIONAL. Definition of the new secondary currency price"
+      "title": "OPTIONAL. Definition of the new secondary currency price",
+      "minimum": 0
      },
      "articleCode": {
       "$ref": "#/components/schemas/v1NullableStringValue",
@@ -25273,7 +25388,8 @@
      "factor": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Definition of a factor to be applied to the order lines of this order. Factor > 0.0\nIgnored when sessionUuid is null"
+      "title": "OPTIONAL. Definition of a factor to be applied to the order lines of this order. Factor > 0.0\nIgnored when sessionUuid is null",
+      "exclusiveMinimum": 0
      },
      "orderType": {
       "$ref": "#/components/schemas/v2OrderType",
@@ -25308,7 +25424,8 @@
      "factor": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. Mutually exclusive with containerSimulation. Rebuilds adjusted lines only when orderType is PROPOSED."
+      "title": "OPTIONAL. Mutually exclusive with containerSimulation. Rebuilds adjusted lines only when orderType is PROPOSED.",
+      "exclusiveMinimum": 0
      },
      "orderType": {
       "$ref": "#/components/schemas/v2OrderType",
@@ -25506,12 +25623,15 @@
      "replenishmentPeriod": {
       "type": "integer",
       "format": "int32",
-      "description": "OPTIONAL. Definition of a precomputed replenishment period override (R_new) in days,\nintended to be obtained via estimateFillMyContainerReplenishmentPeriod.\nApply-only: when containerSimulation is present, replenishmentPeriod must be supplied\nand is applied as-is, it is not derived automatically."
+      "description": "OPTIONAL. Definition of a precomputed replenishment period override (R_new) in days,\nintended to be obtained via estimateFillMyContainerReplenishmentPeriod.\nApply-only: when containerSimulation is present, replenishmentPeriod must be supplied\nand is applied as-is, it is not derived automatically.",
+      "minimum": 1
      },
      "targetFillRate": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of the maximum fraction of a single container's capacity the buyer\nwants used. Expressed as a ratio greater than 0 and at most 1.0. Defaults to 1.0 when absent.\nIt is a cap on per-container fill: it drives the reported number of containers and the\ncontainer details, but it does NOT change the ordered quantities.\nNOT the same as the targetFillRate on EstimateFillMyContainerReplenishmentPeriodRequest,\nwhich is a total fill goal that may exceed 1.0."
+      "description": "OPTIONAL. Definition of the maximum fraction of a single container's capacity the buyer\nwants used. Expressed as a ratio greater than 0 and at most 1.0. Defaults to 1.0 when absent.\nIt is a cap on per-container fill: it drives the reported number of containers and the\ncontainer details, but it does NOT change the ordered quantities.\nNOT the same as the targetFillRate on EstimateFillMyContainerReplenishmentPeriodRequest,\nwhich is a total fill goal that may exceed 1.0.",
+      "maximum": 1,
+      "exclusiveMinimum": 0
      }
     },
     "title": "Definition of a container simulation parameter"
@@ -26455,7 +26575,8 @@
      "quantity": {
       "type": "integer",
       "format": "int32",
-      "title": "OPTIONAL. Definition of a quantity"
+      "title": "OPTIONAL. Definition of a quantity",
+      "minimum": 1
      },
      "completedAt": {
       "type": "string",
@@ -26677,7 +26798,8 @@
      "factor": {
       "type": "number",
       "format": "double",
-      "title": "OPTIONAL. To be included when the user wants to update the factor"
+      "title": "OPTIONAL. To be included when the user wants to update the factor",
+      "exclusiveMinimum": 0
      }
     }
    },
@@ -28274,7 +28396,8 @@
      "price": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a webshop product price."
+      "description": "OPTIONAL. Definition of a webshop product price.",
+      "minimum": 0
      },
      "notBeingBought": {
       "type": "boolean",
@@ -28295,7 +28418,8 @@
      "minimumStock": {
       "type": "integer",
       "format": "int32",
-      "description": "OPTIONAL. Definition of a webshop product minimum stock."
+      "description": "OPTIONAL. Definition of a webshop product minimum stock.",
+      "minimum": 0
      },
      "ignored": {
       "type": "boolean",
@@ -28311,11 +28435,14 @@
      },
      "maximumStock": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
-      "description": "OPTIONAL. Definition of a webshop product maximum stock."
+      "description": "OPTIONAL. Definition of a webshop product maximum stock.",
+      "minimum": 0
      },
      "manualServiceLevel": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "description": "OPTIONAL. Definition of a webshop product manual service level."
+      "description": "OPTIONAL. Definition of a webshop product manual service level. In percentage points (95 means 95%).",
+      "minimum": 0,
+      "maximum": 99
      },
      "stockMeasurementUnit": {
       "$ref": "#/components/schemas/v1NullableStringValue",
@@ -28460,7 +28587,8 @@
      "price": {
       "type": "number",
       "format": "double",
-      "description": "OPTIONAL. Definition of a webshop product price."
+      "description": "OPTIONAL. Definition of a webshop product price.",
+      "minimum": 0
      },
      "notBeingBought": {
       "type": "boolean",
@@ -28480,7 +28608,8 @@
      },
      "minimumStock": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
-      "description": "OPTIONAL. Definition of a webshop product minimum stock."
+      "description": "OPTIONAL. Definition of a webshop product minimum stock.",
+      "minimum": 0
      },
      "ignored": {
       "type": "boolean",
@@ -28496,11 +28625,14 @@
      },
      "maximumStock": {
       "$ref": "#/components/schemas/v1NullableInt32Value",
-      "description": "OPTIONAL. Definition of a webshop product maximum stock."
+      "description": "OPTIONAL. Definition of a webshop product maximum stock.",
+      "minimum": 0
      },
      "manualServiceLevel": {
       "$ref": "#/components/schemas/v1NullableDoubleValue",
-      "description": "OPTIONAL. Definition of a webshop product manual service level."
+      "description": "OPTIONAL. Definition of a webshop product manual service level. In percentage points (95 means 95%).",
+      "minimum": 0,
+      "maximum": 99
      },
      "stockMeasurementUnit": {
       "$ref": "#/components/schemas/v1NullableStringValue",

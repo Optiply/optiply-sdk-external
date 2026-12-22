@@ -2,6 +2,42 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Optiply's allowed values on write fields (2026-12-22, 0.7.0)
+
+Behaviour change for callers: `body_value_problems` (and so `call()`, which
+raises `InvalidBody`) now refuses values outside the ranges Optiply's own web
+app and Optiply's documented field rules allow, before sending (a supplier lead
+time of 0, for one, where the app allows 1-365).
+
+- The checker enforces `maximum`, and swagger 2's `exclusiveMinimum` /
+  `exclusiveMaximum` flags, besides `minimum`; a nullable wrapper's `value` is
+  held to the bound on its property.
+- Write-body fields gained bounds, from the web app's form limits (frontend
+  `v2`, 2026-12-21), the services' own validation and Optiply's documented
+  field rules. The 365-day cap on supplier-product lead time comes from the service, not from those forms, and the replan
+  period's from the order-agenda validator. A table-driven test pins every
+  bound on every write body that carries the field. The bounds: lead time (supplier and supplier product), reorder
+  period and coverage time 1-365; the order-agenda replan period 1-365; fixed
+  costs, EOQ, prices (a purchase price of 0 is allowed), and minimum/maximum
+  stock at least 0; MOV 0-999,999.99; the order multiple
+  (`purchaseInQuantitiesOf`, and `lotSize`, which sets the same field) and the
+  MOQ at least 1; the backorder and lost-sales threshold and reactions 0-9.9
+  (multipliers, not switches); service levels in percentage points, 0-99 per
+  product and per A/B/C category, 0-99.99 per ABC-XYZ cell; max load and
+  container volume above 0 (the app clears them with null, not 0); an
+  order-size factor above 0; a container target fill rate above 0 and at most
+  1; a line quantity on the bulk line update at least 1 (0 does not remove a
+  line there). A buy-order line's
+  quantity and price on create must now be above 0, as the spec already said
+  (`exclusiveMinimum`) and the service enforces. A number sent as a string
+  ("0") is checked as the number.
+- Conservative where the product rule is not settled: fixed costs at least 0.
+  Promotion uplifts and the service-level simulation inputs are not bounded yet. The ranges apply to every request body the SDK sends, so the container-simulation inputs on the proposed-order line reads are checked too.
+- Descriptions say what the numbers mean: the backorder and lost-sales fields
+  on supplier create are multipliers from 0 to 9.9, not 0/1 switches, and
+  service levels are percentage points (95 means 95%), so a fraction such as
+  0.95 is not what is meant.
+
 ## MIT license (2026-12-14, 0.6.0)
 
 No behaviour change. The repository is MIT licensed (`LICENSE`, copyright

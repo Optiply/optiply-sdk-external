@@ -7,6 +7,7 @@ Configured-but-unresolved resources remain visible, not silently callable.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import base64
@@ -123,7 +124,8 @@ class KnownBroken(OptiplyError):
 
 class InvalidBody(OptiplyError):
     """Raised before sending when body values break the spec's own constraints:
-    a deprecated field, a value outside an enum or a number below its minimum.
+    a deprecated field, a value outside an enum or a number outside its
+    minimum/maximum.
     The API accepts several of these with a 200 and stores them (QA,
     2026-09-29: MOV -5, lead time -3, orderType "BOGUS" creating an empty
     draft; the flat promotion `increase`/`upliftType` answer 500
@@ -157,10 +159,34 @@ def _hint(meta: dict[str, Any]) -> str:
     return f"{meta.get('title') or ''} {meta.get('description') or ''}".strip()
 
 
-def _below_minimum(path: str, value: Any, minimum: Any) -> list[str]:
+def _out_of_range(path: str, value: Any, meta: dict[str, Any]) -> list[str]:
+    """The spec's `minimum`/`maximum` (swagger 2: `exclusiveMinimum` and
+    `exclusiveMaximum` are flags on them) broken by `value`: Optiply's own
+    allowed values, checked before sending."""
+    if isinstance(value, str) and meta.get("type") in ("integer", "number"):
+        # A JSON gateway accepts a quoted number for a numeric field: "0" is 0.
+        try:
+            value = float(value)
+        except ValueError:
+            return []
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return []
-    return [f"{path}={value} is below the minimum {minimum}"] if value < minimum else []
+    if isinstance(value, float) and not math.isfinite(value):
+        if meta.get("minimum") is not None or meta.get("maximum") is not None:
+            return [f"{path}={value} is not a number within its range"]
+        return []
+    low, high = meta.get("minimum"), meta.get("maximum")
+    if isinstance(low, (int, float)):
+        if meta.get("exclusiveMinimum") is True and value <= low:
+            return [f"{path}={value} must be above {low}"]
+        if value < low:
+            return [f"{path}={value} is below the minimum {low}"]
+    if isinstance(high, (int, float)):
+        if meta.get("exclusiveMaximum") is True and value >= high:
+            return [f"{path}={value} must be below {high}"]
+        if value > high:
+            return [f"{path}={value} is above the maximum {high}"]
+    return []
 
 
 def _value_problems(
@@ -181,9 +207,12 @@ def _value_problems(
         if props is not None and meta.get("type") != "array":
             if isinstance(value, dict):
                 # A nullable wrapper's bound sits on the property, next to its $ref.
-                if "minimum" in meta and "value" in value:
-                    problems += _below_minimum(f"{path}.value", value.get("value"), meta["minimum"])
+                if "value" in value:
+                    problems += _out_of_range(f"{path}.value", value.get("value"), meta)
                 problems += _value_problems(spec, props, value, f"{path}.", depth + 1)
+            else:
+                # A bare number sent for a wrapper is still held to its range.
+                problems += _out_of_range(path, value, meta)
             continue
         scalar = meta.get("type")
         if scalar in _SCALAR_TYPES and isinstance(value, (dict, list)):
@@ -196,8 +225,7 @@ def _value_problems(
         allowed = _allowed_values(spec, meta)
         if allowed and isinstance(value, str) and value not in allowed:
             problems.append(f"{path}={value!r} is not an allowed value ({', '.join(allowed)})")
-        if "minimum" in meta:
-            problems += _below_minimum(path, value, meta["minimum"])
+        problems += _out_of_range(path, value, meta)
         items = meta.get("items") if meta.get("type") == "array" else None
         if isinstance(items, dict) and isinstance(value, list):
             item_props = _object_properties(spec, items)
