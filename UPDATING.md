@@ -24,7 +24,7 @@ time of 0, for one, where the app allows 1-365).
   (`purchaseInQuantitiesOf`, and `lotSize`, which sets the same field) and the
   MOQ at least 1; the backorder and lost-sales threshold and reactions 0-9.9
   (multipliers, not switches); service levels in percentage points, 0-99 per
-  product and 0-99.99 per category; max load and
+  product and per A/B/C category, 0-99.99 per ABC-XYZ cell; max load and
   container volume above 0 (the app clears them with null, not 0); an
   order-size factor above 0; a container target fill rate above 0 and at most
   1; a line quantity on the bulk line update at least 1 (0 does not remove a

@@ -197,6 +197,8 @@ class AllowedRanges(_Base):
              "manualServiceLevel.value=100 is above the maximum 99"),
             ("WebshopService_updateAdvancedCategorization", {"serviceLevelCatAX": 100},
              "serviceLevelCatAX=100 is above the maximum 99.99"),
+            ("Frontend_webshop_v1_update_post", {"serviceLevelCatA": 100},
+             "serviceLevelCatA=100 is above the maximum 99"),
             # Quantity 0 is not a removal on the bulk line update.
             ("BuyOrderService_multipleBuyOrderLinesUpdate", {"lines": [{"uuid": SUPPLIER, "quantity": 0}]},
              "lines[0].quantity=0 is below the minimum 1"),
@@ -273,6 +275,8 @@ _FIELD_RANGES = {
     "manualServiceLevel": (0, 99, False),
     **{f"serviceLevelCat{c}": (0, 99.99, False)
        for c in ("AX", "AY", "AZ", "BX", "BY", "BZ", "CX", "CY", "CZ")},
+    # The simple A/B/C targets: whole numbers 0-99 in the web app.
+    **{f"serviceLevelCat{c}": (0, 99, False) for c in "ABC"},
 }
 _DEFINITION_RANGES = {
     ("OrderMomentServiceuserManualReplanAgendaBody", "replenishmentPeriod"): _LEAD,

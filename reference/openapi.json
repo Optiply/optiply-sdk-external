@@ -18837,13 +18837,22 @@
       "type": "number"
      },
      "serviceLevelCatA": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0,
+      "maximum": 99,
+      "description": "The service level target for this category, in percentage points (95 means 95%); the web app allows whole numbers from 0 to 99."
      },
      "serviceLevelCatB": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0,
+      "maximum": 99,
+      "description": "The service level target for this category, in percentage points (95 means 95%); the web app allows whole numbers from 0 to 99."
      },
      "serviceLevelCatC": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0,
+      "maximum": 99,
+      "description": "The service level target for this category, in percentage points (95 means 95%); the web app allows whole numbers from 0 to 99."
      },
      "stockCosts": {
       "type": "number"
