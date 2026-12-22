@@ -2,6 +2,28 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Optiply's allowed values on write fields (2026-12-22, 0.7.0)
+
+Behaviour change for callers: `body_value_problems` (and so `call()`, which
+raises `InvalidBody`) now refuses values outside the ranges Optiply's own web
+app allows, before sending. The API stores several of them with a 200 (a supplier lead
+time of 0, for one, where the app allows 1-365).
+
+- The checker enforces `maximum`, and swagger 2's `exclusiveMinimum` /
+  `exclusiveMaximum` flags, besides `minimum`; a nullable wrapper's `value` is
+  held to the bound on its property.
+- 57 write-body fields gained bounds, each from the web app's own form limits
+  (frontend `v2`, 2026-12-21), kept no stricter than the values in common use: lead time (supplier and supplier product), reorder
+  period and coverage time 1-365; the order-agenda replan period 1-365; fixed
+  costs, MOV, max load and container volume, lot size, MOQ, EOQ, prices, and
+  minimum/maximum stock at least 0 (a lot size or MOQ of 0 is common and means
+  no rounding); an order-size factor above 0; a container target fill rate
+  above 0 and at most 1. A buy-order line's quantity on create must now be above
+  0, as the spec already said (`exclusiveMinimum`) and the service enforces.
+- Not bounded yet, pending the product rules: whether a purchase price may be
+  0, the backorder and lost-sales reactions, service levels and promotion
+  uplifts.
+
 ## MIT license (2026-12-14, 0.6.0)
 
 No behaviour change. The repository is MIT licensed (`LICENSE`, copyright

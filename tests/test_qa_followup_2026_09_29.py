@@ -154,5 +154,64 @@ class BodyValues(_Base):
     def test_a_nullable_wrapper_is_held_to_its_minimum(self):
         client = self.client()
         problems = self.problems(client, "SupplierService_create", {"deliveryTime": {"value": -3}})
-        self.assertEqual(problems, ["deliveryTime.value=-3 is below the minimum 0"])
+        self.assertEqual(problems, ["deliveryTime.value=-3 is below the minimum 1"])
+
+
+class AllowedRanges(_Base):
+    """Optiply's own allowed values (2026-12-22): the frontend's limits, which
+    the API does not enforce: it stores a supplier lead time of 0 with a 200."""
+
+    def test_values_outside_the_allowed_range_are_refused(self):
+        client = self.client()
+        cases = [
+            ("SupplierService_update", {"deliveryTime": 0},
+             "deliveryTime=0 is below the minimum 1"),
+            ("SupplierService_update", {"deliveryTime": 366},
+             "deliveryTime=366 is above the maximum 365"),
+            ("SupplierService_update", {"replenishmentPeriodUserSpecified": 0},
+             "replenishmentPeriodUserSpecified=0 is below the minimum 1"),
+            ("SupplierService_update", {"coverageTime": 400},
+             "coverageTime=400 is above the maximum 365"),
+            ("SupplierService_update", {"fixedCosts": -1},
+             "fixedCosts=-1 is below the minimum 0"),
+            # One entry per supplier, each with its own fields.
+            ("SupplierService_updateMultiple", {"suppliers": [{"uuid": SUPPLIER, "deliveryTime": 0}]},
+             "suppliers[0].deliveryTime=0 is below the minimum 1"),
+            ("SupplierService_create", {"deliveryTime": {"value": 0}},
+             "deliveryTime.value=0 is below the minimum 1"),
+            ("SupplierProductService_updateUsingUUID", {"deliveryTime": 0},
+             "deliveryTime=0 is below the minimum 1"),
+            ("SupplierProductService_updateUsingUUID", {"purchaseInQuantitiesOf": -2},
+             "purchaseInQuantitiesOf=-2 is below the minimum 0"),
+            ("SupplierProductService_batchUpdateSupplierProducts",
+             {"supplierProducts": [{"uuid": SUPPLIER, "deliveryTime": {"value": 400}}]},
+             "supplierProducts[0].deliveryTime.value=400 is above the maximum 365"),
+            ("WebshopProductService_update", {"minimumStock": {"value": -1}},
+             "minimumStock.value=-1 is below the minimum 0"),
+            ("OrderMomentService_userManualReplanAgenda", {"replenishmentPeriod": 0},
+             "replenishmentPeriod=0 is below the minimum 1"),
+            ("BuyOrderConceptServiceV2_update", {"factor": 0},
+             "factor=0 must be above 0"),
+            ("BuyOrderService_createBuyOrderLine", {"buyOrderLine": {"quantity": 0}},
+             "buyOrderLine.quantity=0 must be above 0"),
+        ]
+        for operation_id, body, expected in cases:
+            with self.subTest(operation_id=operation_id, body=body):
+                self.assertIn(expected, self.problems(client, operation_id, body))
+
+    def test_the_edges_of_the_allowed_range_pass(self):
+        client = self.client()
+        cases = [
+            ("SupplierService_update", {"deliveryTime": 1, "coverageTime": 365,
+                                        "replenishmentPeriodUserSpecified": 365, "fixedCosts": 0}),
+            ("SupplierService_create", {"deliveryTime": {"value": 365}}),
+            # A lot size or MOQ of 0 is common and valid (0 = no rounding).
+            ("SupplierProductService_updateUsingUUID", {"deliveryTime": 1, "purchaseInQuantitiesOf": 0,
+                                                        "minimumPurchaseQuantity": 0, "price": 0}),
+            ("BuyOrderConceptServiceV2_update", {"factor": 0.5}),
+            ("OrderMomentService_userManualReplanAgenda", {"replenishmentPeriod": 365}),
+        ]
+        for operation_id, body in cases:
+            with self.subTest(operation_id=operation_id):
+                self.assertEqual(self.problems(client, operation_id, body), [])
 
