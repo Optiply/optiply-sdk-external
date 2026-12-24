@@ -380,12 +380,9 @@ class ValueRules(_Base):
              "stockCosts=0 is below the minimum 1"),
             ("SupplierProductService_updateUsingUUID", {"weight": -1},
              "weight=-1 is below the minimum 0"),
-            # The app sends wrapper numbers quoted: still the number.
             ("SupplierProductService_batchUpdateSupplierProducts",
-             {"supplierProducts": [{"uuid": SUPPLIER, "volumeInCm3": {"value": "-5"}}]},
-             "supplierProducts[0].volumeInCm3.value=-5.0 is below the minimum 0"),
-            ("SupplierService_create", {"containerVolume": {"value": "0"}},
-             "containerVolume.value=0.0 must be above 0"),
+             {"supplierProducts": [{"uuid": SUPPLIER, "volumeInCm3": {"value": -5}}]},
+             "supplierProducts[0].volumeInCm3.value=-5 is below the minimum 0"),
         ]
         for operation_id, body, expected in cases:
             with self.subTest(operation_id=operation_id, body=body):
@@ -414,10 +411,13 @@ class ValueRules(_Base):
             ("Frontend_webshop_v1_updateSettings_post",
              {"productCategoryHistoryLength": 30, "yearlySeasonalityForecastAdjustment": 0.8}),
             ("SupplierProductService_updateUsingUUID", {"weight": 0.01, "volume": 12}),
-            # A stored 0 re-sent with another change, quoted as the app sends it.
+            # The app's batch update re-sends every stored field quoted: a stored
+            # weight of 0 or a lead time of 0 from an integration must not block
+            # an edit of the price.
             ("SupplierProductService_batchUpdateSupplierProducts",
              {"supplierProducts": [{"uuid": SUPPLIER, "weightInGrams": {"value": "0"},
-                                    "price": 3}]}),
+                                    "deliveryTime": {"value": "0"}, "price": 3}]}),
+            ("SupplierProductService_updateUsingUUID", {"weight": 0}),
             # Clearing a wrapper is still allowed.
             ("SupplierProductService_batchUpdateSupplierProducts",
              {"supplierProducts": [{"uuid": SUPPLIER, "weightInGrams": {"value": None}}]}),

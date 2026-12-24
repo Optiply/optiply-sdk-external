@@ -13,9 +13,11 @@ is refused.
   `weightInGrams`/`volumeInCm3`): at least 0. The screens ask 0.01 or more for
   a new value, but the app re-sends a stored 0 when another field of the link
   is edited. Clearing a wrapper with null still works.
-- A number sent quoted inside a `{"value": ...}` wrapper (`{"value": "0"}`, as
-  the web app sends it) is now held to the wrapper's range too; before, only an
-  unquoted number was.
+- Unchanged on purpose: a number quoted inside a `{"value": ...}` wrapper
+  (`{"value": "0"}`) is not range-checked. The web app's supplier-product batch
+  update re-sends every stored field that way, and a stored value outside a
+  range (a lead time of 0 from an integration) must not block an edit of
+  another field. Send numbers unquoted to have them checked.
 - Webshop settings: inventory keeping costs (`stockCosts`) 1-99 (%); the sell
   order threshold (`warehouseCapacity`) at least 0; the history length
   (`productCategoryHistoryLength`) 30-365 days; the yearly seasonality
