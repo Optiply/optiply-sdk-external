@@ -283,11 +283,12 @@ _FIELD_RANGES = {
        for c in ("AX", "AY", "AZ", "BX", "BY", "BZ", "CX", "CY", "CZ")},
     # The simple A/B/C targets: whole numbers 0-99 in the web app.
     **{f"serviceLevelCat{c}": (0, 99, False) for c in "ABC"},
-    # 2026-12-24: every screen asks 0.01 or more (grams, cm3).
-    "weight": (0, None, True),
-    "volume": (0, None, True),
-    "weightInGrams": (0, None, True),
-    "volumeInCm3": (0, None, True),
+    # 2026-12-24: a new value is 0.01 or more on every screen, but the app
+    # re-sends a stored 0 when another field of the link is edited.
+    "weight": (0, None, False),
+    "volume": (0, None, False),
+    "weightInGrams": (0, None, False),
+    "volumeInCm3": (0, None, False),
     # Percentages: inventory keeping costs 1-99, the A/B/C and X/Y/Z shares 0-100.
     "stockCosts": (1, 99, False),
     **{f"marginCat{c}": (0, 100, False) for c in "ABCXYZ"},
@@ -364,12 +365,8 @@ class ValueRules(_Base):
              "uplift.increase=-101 is below the minimum -100 with type RELATIVE"),
             ("PromotionServiceV2_create", {"uplift": {"type": "ABSOLUTE", "increase": 0}},
              "uplift.increase=0 is not allowed with type ABSOLUTE"),
-            # Below -100% demand would be negative: refused on every uplift.
-            ("PromotionServiceV2_update", {"uplift": {"type": "RELATIVE", "increase": {"value": -150}}},
-             "uplift.increase=-150 is below the minimum -100 with type RELATIVE"),
-            ("PromotionService_createPromotionWebshopProducts",
-             {"products": [{"specificUplift": {"type": "RELATIVE", "increase": -200}}]},
-             "products[0].specificUplift.increase=-200 is below the minimum -100 with type RELATIVE"),
+            ("PromotionServiceV2_create", {"uplift": {"type": "RELATIVE", "increase": "NaN"}},
+             "uplift.increase=nan is not a number within its range with type RELATIVE"),
             ("Frontend_webshop_v1_update_post", {"marginCatA": 80, "marginCatB": 15},
              "marginCatA, marginCatB, marginCatC go together: send all 3, adding up to 100"),
             ("Frontend_webshop_v1_update_post", {"marginCatA": 80, "marginCatB": 15, "marginCatC": 10},
@@ -377,13 +374,18 @@ class ValueRules(_Base):
             ("WebshopService_updateAdvancedCategorization",
              {"marginCatX": 50, "marginCatY": 30, "marginCatZ": 10},
              "marginCatX, marginCatY, marginCatZ add up to 90; they must add up to 100"),
+            ("Frontend_webshop_v1_update_post", {"marginCatA": True, "marginCatB": 0, "marginCatC": 0},
+             "marginCatA, marginCatB, marginCatC must be numbers"),
             ("Frontend_webshop_v1_update_post", {"stockCosts": 0},
              "stockCosts=0 is below the minimum 1"),
-            ("SupplierProductService_updateUsingUUID", {"weight": 0},
-             "weight=0 must be above 0"),
+            ("SupplierProductService_updateUsingUUID", {"weight": -1},
+             "weight=-1 is below the minimum 0"),
+            # The app sends wrapper numbers quoted: still the number.
             ("SupplierProductService_batchUpdateSupplierProducts",
-             {"supplierProducts": [{"uuid": SUPPLIER, "volumeInCm3": {"value": -1}}]},
-             "supplierProducts[0].volumeInCm3.value=-1 must be above 0"),
+             {"supplierProducts": [{"uuid": SUPPLIER, "volumeInCm3": {"value": "-5"}}]},
+             "supplierProducts[0].volumeInCm3.value=-5.0 is below the minimum 0"),
+            ("SupplierService_create", {"containerVolume": {"value": "0"}},
+             "containerVolume.value=0.0 must be above 0"),
         ]
         for operation_id, body, expected in cases:
             with self.subTest(operation_id=operation_id, body=body):
@@ -397,8 +399,11 @@ class ValueRules(_Base):
             ("PromotionServiceV2_create", {"uplift": {"type": "ABSOLUTE", "increase": -5}}),
             # CLOSE_OUT ignores the increase; the app sends 0.
             ("PromotionServiceV2_create", {"uplift": {"type": "CLOSE_OUT", "increase": 0}}),
-            # Edit screens and per-product grids have no upper limit.
+            # The edit screen and the per-product grids save any number.
             ("PromotionServiceV2_update", {"uplift": {"type": "RELATIVE", "increase": {"value": 1500}}}),
+            ("PromotionServiceV2_update", {"uplift": {"type": "RELATIVE", "increase": {"value": -500}}}),
+            ("PromotionService_updatePromotionWebshopProducts",
+             {"products": [{"specificUplift": {"type": "RELATIVE", "increase": -200}}]}),
             ("PromotionService_createPromotionWebshopProducts",
              {"products": [{"specificUplift": {"type": "ABSOLUTE", "increase": 304}}]}),
             # Without the type sent, the type-bound rule does not apply.
@@ -409,6 +414,10 @@ class ValueRules(_Base):
             ("Frontend_webshop_v1_updateSettings_post",
              {"productCategoryHistoryLength": 30, "yearlySeasonalityForecastAdjustment": 0.8}),
             ("SupplierProductService_updateUsingUUID", {"weight": 0.01, "volume": 12}),
+            # A stored 0 re-sent with another change, quoted as the app sends it.
+            ("SupplierProductService_batchUpdateSupplierProducts",
+             {"supplierProducts": [{"uuid": SUPPLIER, "weightInGrams": {"value": "0"},
+                                    "price": 3}]}),
             # Clearing a wrapper is still allowed.
             ("SupplierProductService_batchUpdateSupplierProducts",
              {"supplierProducts": [{"uuid": SUPPLIER, "weightInGrams": {"value": None}}]}),

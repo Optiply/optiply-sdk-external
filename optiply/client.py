@@ -232,6 +232,9 @@ def _rule_problems(rules: list[Any], body: dict[str, Any], prefix: str) -> list[
                 problems.append(f"{names} go together: send all {len(together)}{needed}")
                 continue
             numbers = [n for n in (_number(body.get(name)) for name in together) if n is not None]
+            if len(numbers) < len(together) or not all(math.isfinite(n) for n in numbers):
+                problems.append(f"{names} must be numbers")
+                continue
             added = sum(numbers)
             if (
                 total is not None
@@ -246,10 +249,13 @@ def _rule_problems(rules: list[Any], body: dict[str, Any], prefix: str) -> list[
         if any(str(body.get(key)) != str(expected) for key, expected in when.items()):
             continue
         value = _number(body.get(field))
-        if value is None:
-            continue
         condition = ", ".join(f"{key} {expected}" for key, expected in when.items())
         path = f"{prefix}{field}"
+        if value is None:
+            continue
+        if not math.isfinite(value):
+            problems.append(f"{path}={value} is not a number within its range with {condition}")
+            continue
         shown = f"{value:g}"
         if "not" in rule and value == rule["not"]:
             problems.append(f"{path}={shown} is not allowed with {condition}")
@@ -283,16 +289,20 @@ def _value_problems(
             continue
         props = _object_properties(spec, meta)
         if props is not None and meta.get("type") != "array":
+            # A nullable wrapper's bound sits on the property, next to its $ref;
+            # its number's type is the wrapper's own `value`, so a quoted number
+            # ({"value": "0"}, as the web app sends it) is checked as the number.
+            inner = props.get("value") if isinstance(props.get("value"), dict) else {}
+            bounded = {**meta, "type": inner.get("type")} if inner.get("type") else meta
             if isinstance(value, dict):
-                # A nullable wrapper's bound sits on the property, next to its $ref.
                 if "value" in value:
-                    problems += _out_of_range(f"{path}.value", value.get("value"), meta)
+                    problems += _out_of_range(f"{path}.value", value.get("value"), bounded)
                 problems += _value_problems(
                     spec, props, value, f"{path}.", depth + 1, _object_rules(spec, meta)
                 )
             else:
                 # A bare number sent for a wrapper is still held to its range.
-                problems += _out_of_range(path, value, meta)
+                problems += _out_of_range(path, value, bounded)
             continue
         scalar = meta.get("type")
         if scalar in _SCALAR_TYPES and isinstance(value, (dict, list)):

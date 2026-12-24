@@ -297,8 +297,9 @@ Promotion uplifts are not bounded yet.
 
 0.7.0 left promotion uplifts, supplier-product weight and volume, and the webshop-wide settings
 unbounded. Their limits were read from the web app (`v2`, 2026-12-24); where screens differ the
-loosest wins (the promotion create panel caps a relative uplift at 1000%, the edit screen and the
-per-product grids do not). Replaying the consuming agent's 4,423 checkable write bodies from
+loosest wins: only the promotion create panel limits an uplift (the editor and the per-product
+screens save any number), and the app re-sends a stored weight or volume of 0. A number quoted
+inside a `{"value": ...}` wrapper, the app's own shape, now meets the wrapper's range as well. Replaying the consuming agent's 4,423 checkable write bodies from
 2026-09-22 to 2026-12-22 through 0.7.0 and 0.8.0 gave the same 18 refusals (12 of them the lead
 time 0 writes of 2026-11-30): the new limits refuse none of those writes.
 

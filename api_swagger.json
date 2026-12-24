@@ -12211,16 +12211,7 @@
           "title": "Definition of a promotional webshop product uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
       },
-      "title": "Definition of a promotional webshop uplift",
-      "x-optiply-value-rules": [
-        {
-          "field": "increase",
-          "when": {
-            "upliftType": "RELATIVE"
-          },
-          "minimum": -100
-        }
-      ]
+      "title": "Definition of a promotional webshop uplift"
     },
     "v2BuyOrderConceptServiceV2updateBody": {
       "type": "object",
@@ -16484,15 +16475,13 @@
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier product weight in grams",
-          "minimum": 0,
-          "exclusiveMinimum": true
+          "minimum": 0
         },
         "volume": {
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier product volume in cubic centimeters",
-          "minimum": 0,
-          "exclusiveMinimum": true
+          "minimum": 0
         },
         "deliveryTime": {
           "type": "integer",
@@ -16842,16 +16831,7 @@
           "title": "Definition of a promotional webshop product uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
       },
-      "title": "Definition of a promotional webshop product uplift",
-      "x-optiply-value-rules": [
-        {
-          "field": "increase",
-          "when": {
-            "type": "RELATIVE"
-          },
-          "minimum": -100
-        }
-      ]
+      "title": "Definition of a promotional webshop product uplift"
     },
     "ProposedBuyOrderServiceV2findProposedBuyOrderLinesBody": {
       "type": "object",
@@ -17491,16 +17471,7 @@
           "title": "Definition of a promotional webshop product uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
       },
-      "title": "Definition of a promotional webshop product uplift",
-      "x-optiply-value-rules": [
-        {
-          "field": "increase",
-          "when": {
-            "type": "RELATIVE"
-          },
-          "minimum": -100
-        }
-      ]
+      "title": "Definition of a promotional webshop product uplift"
     },
     "v2ProductDeliveriesResponse": {
       "type": "object",
@@ -19281,16 +19252,7 @@
           "$ref": "#/definitions/apiv2UpliftType",
           "title": "Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
-      },
-      "x-optiply-value-rules": [
-        {
-          "field": "increase",
-          "when": {
-            "type": "RELATIVE"
-          },
-          "minimum": -100
-        }
-      ]
+      }
     },
     "BuyOrderConceptServiceV2findConceptOrderAvailableProductsBody": {
       "type": "object",
@@ -19861,15 +19823,13 @@
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier product weight in grams",
-          "minimum": 0,
-          "exclusiveMinimum": true
+          "minimum": 0
         },
         "volume": {
           "type": "number",
           "format": "double",
           "title": "OPTIONAL. Definition of a supplier product volume in cubic centimeters",
-          "minimum": 0,
-          "exclusiveMinimum": true
+          "minimum": 0
         },
         "resetWeight": {
           "type": "boolean",
@@ -21113,14 +21073,12 @@
         "weightInGrams": {
           "$ref": "#/definitions/v1NullableDoubleValue",
           "title": "OPTIONAL. Definition of the new weight",
-          "minimum": 0,
-          "exclusiveMinimum": true
+          "minimum": 0
         },
         "volumeInCm3": {
           "$ref": "#/definitions/v1NullableDoubleValue",
           "title": "OPTIONAL. Definition of the new volume",
-          "minimum": 0,
-          "exclusiveMinimum": true
+          "minimum": 0
         },
         "deliveryTime": {
           "$ref": "#/definitions/v1NullableInt32Value",
@@ -21212,16 +21170,7 @@
           "$ref": "#/definitions/apiv2UpliftType",
           "title": "Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
-      },
-      "x-optiply-value-rules": [
-        {
-          "field": "increase",
-          "when": {
-            "type": "RELATIVE"
-          },
-          "minimum": -100
-        }
-      ]
+      }
     },
     "SupplierMetrics": {
       "type": "object",

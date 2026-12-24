@@ -10,8 +10,12 @@ screens allow (frontend `v2`, 2026-12-24), so nothing a user can set in the app
 is refused.
 
 - Supplier-product weight and volume (`weight`/`volume`,
-  `weightInGrams`/`volumeInCm3`): above 0; clearing a wrapper with null still
-  works.
+  `weightInGrams`/`volumeInCm3`): at least 0. The screens ask 0.01 or more for
+  a new value, but the app re-sends a stored 0 when another field of the link
+  is edited. Clearing a wrapper with null still works.
+- A number sent quoted inside a `{"value": ...}` wrapper (`{"value": "0"}`, as
+  the web app sends it) is now held to the wrapper's range too; before, only an
+  unquoted number was.
 - Webshop settings: inventory keeping costs (`stockCosts`) 1-99 (%); the sell
   order threshold (`warehouseCapacity`) at least 0; the history length
   (`productCategoryHistoryLength`) 30-365 days; the yearly seasonality
@@ -21,11 +25,11 @@ is refused.
   - `together` + `sum`: the A/B/C shares (and the X/Y/Z shares) are sent all
     three at once and add up to 100, as the classification screens require.
   - `field` + `when`: a range that holds only while a sibling has a given
-    value. A RELATIVE promotion uplift is a percentage, so never below -100 on
-    any uplift; creating a promotion follows the create panel: RELATIVE -100 to
-    1000 and not 0, ABSOLUTE not 0. The edit screens and per-product grids have
-    no upper limit, so none is added there. When the type is not sent (an
-    update that keeps it) the rule does not apply.
+    value. Creating a promotion follows the create panel: a RELATIVE uplift
+    -100 to 1000 (%) and not 0, an ABSOLUTE uplift not 0. The promotion
+    editor, the per-product grids and the add-to-promotion dialog save any
+    number, so other uplifts get no rule. Without the type sent the rule does
+    not apply (the app always sends it).
 - Supplier stock fields (`freeStock`, `currentStockOnHand`, `stockPosition`)
   are not edited by any screen and stay unbounded.
 
