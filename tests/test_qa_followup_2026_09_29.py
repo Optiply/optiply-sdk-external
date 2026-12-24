@@ -283,6 +283,17 @@ _FIELD_RANGES = {
        for c in ("AX", "AY", "AZ", "BX", "BY", "BZ", "CX", "CY", "CZ")},
     # The simple A/B/C targets: whole numbers 0-99 in the web app.
     **{f"serviceLevelCat{c}": (0, 99, False) for c in "ABC"},
+    # 2026-12-24: every screen asks 0.01 or more (grams, cm3).
+    "weight": (0, None, True),
+    "volume": (0, None, True),
+    "weightInGrams": (0, None, True),
+    "volumeInCm3": (0, None, True),
+    # Percentages: inventory keeping costs 1-99, the A/B/C and X/Y/Z shares 0-100.
+    "stockCosts": (1, 99, False),
+    **{f"marginCat{c}": (0, 100, False) for c in "ABCXYZ"},
+    "warehouseCapacity": (0, None, False),
+    "productCategoryHistoryLength": (30, 365, False),
+    "yearlySeasonalityForecastAdjustment": (0, 1, False),
 }
 _DEFINITION_RANGES = {
     ("OrderMomentServiceuserManualReplanAgendaBody", "replenishmentPeriod"): _LEAD,
@@ -334,4 +345,74 @@ class EveryWriteBodyCarriesItsRange(unittest.TestCase):
                     self.assertEqual(bool(meta.get("exclusiveMinimum")), exclusive)
                 checked += 1
         # Not a check over nothing.
-        self.assertGreater(checked, 80)
+        self.assertGreater(checked, 100)
+
+
+class ValueRules(_Base):
+    """Rules that tie one field's allowed values to another field of the same
+    object (`x-optiply-value-rules`, 2026-12-24): a promotion uplift's range
+    depends on its type, and the A/B/C (X/Y/Z) shares add up to 100."""
+
+    def test_rules_refuse_what_the_app_refuses(self):
+        client = self.client()
+        cases = [
+            ("PromotionServiceV2_create", {"uplift": {"type": "RELATIVE", "increase": 0}},
+             "uplift.increase=0 is not allowed with type RELATIVE"),
+            ("PromotionServiceV2_create", {"uplift": {"type": "RELATIVE", "increase": 1001}},
+             "uplift.increase=1001 is above the maximum 1000 with type RELATIVE"),
+            ("PromotionServiceV2_create", {"uplift": {"type": "RELATIVE", "increase": -101}},
+             "uplift.increase=-101 is below the minimum -100 with type RELATIVE"),
+            ("PromotionServiceV2_create", {"uplift": {"type": "ABSOLUTE", "increase": 0}},
+             "uplift.increase=0 is not allowed with type ABSOLUTE"),
+            # Below -100% demand would be negative: refused on every uplift.
+            ("PromotionServiceV2_update", {"uplift": {"type": "RELATIVE", "increase": {"value": -150}}},
+             "uplift.increase=-150 is below the minimum -100 with type RELATIVE"),
+            ("PromotionService_createPromotionWebshopProducts",
+             {"products": [{"specificUplift": {"type": "RELATIVE", "increase": -200}}]},
+             "products[0].specificUplift.increase=-200 is below the minimum -100 with type RELATIVE"),
+            ("Frontend_webshop_v1_update_post", {"marginCatA": 80, "marginCatB": 15},
+             "marginCatA, marginCatB, marginCatC go together: send all 3, adding up to 100"),
+            ("Frontend_webshop_v1_update_post", {"marginCatA": 80, "marginCatB": 15, "marginCatC": 10},
+             "marginCatA, marginCatB, marginCatC add up to 105; they must add up to 100"),
+            ("WebshopService_updateAdvancedCategorization",
+             {"marginCatX": 50, "marginCatY": 30, "marginCatZ": 10},
+             "marginCatX, marginCatY, marginCatZ add up to 90; they must add up to 100"),
+            ("Frontend_webshop_v1_update_post", {"stockCosts": 0},
+             "stockCosts=0 is below the minimum 1"),
+            ("SupplierProductService_updateUsingUUID", {"weight": 0},
+             "weight=0 must be above 0"),
+            ("SupplierProductService_batchUpdateSupplierProducts",
+             {"supplierProducts": [{"uuid": SUPPLIER, "volumeInCm3": {"value": -1}}]},
+             "supplierProducts[0].volumeInCm3.value=-1 must be above 0"),
+        ]
+        for operation_id, body, expected in cases:
+            with self.subTest(operation_id=operation_id, body=body):
+                self.assertIn(expected, self.problems(client, operation_id, body))
+
+    def test_what_the_app_allows_passes(self):
+        client = self.client()
+        cases = [
+            ("PromotionServiceV2_create", {"uplift": {"type": "RELATIVE", "increase": -100}}),
+            ("PromotionServiceV2_create", {"uplift": {"type": "RELATIVE", "increase": 1000}}),
+            ("PromotionServiceV2_create", {"uplift": {"type": "ABSOLUTE", "increase": -5}}),
+            # CLOSE_OUT ignores the increase; the app sends 0.
+            ("PromotionServiceV2_create", {"uplift": {"type": "CLOSE_OUT", "increase": 0}}),
+            # Edit screens and per-product grids have no upper limit.
+            ("PromotionServiceV2_update", {"uplift": {"type": "RELATIVE", "increase": {"value": 1500}}}),
+            ("PromotionService_createPromotionWebshopProducts",
+             {"products": [{"specificUplift": {"type": "ABSOLUTE", "increase": 304}}]}),
+            # Without the type sent, the type-bound rule does not apply.
+            ("PromotionServiceV2_update", {"uplift": {"increase": {"value": -150}}}),
+            ("Frontend_webshop_v1_update_post",
+             {"marginCatA": 33.33, "marginCatB": 33.33, "marginCatC": 33.34}),
+            ("Frontend_webshop_v1_update_post", {"stockCosts": 25, "serviceLevelCatB": 80}),
+            ("Frontend_webshop_v1_updateSettings_post",
+             {"productCategoryHistoryLength": 30, "yearlySeasonalityForecastAdjustment": 0.8}),
+            ("SupplierProductService_updateUsingUUID", {"weight": 0.01, "volume": 12}),
+            # Clearing a wrapper is still allowed.
+            ("SupplierProductService_batchUpdateSupplierProducts",
+             {"supplierProducts": [{"uuid": SUPPLIER, "weightInGrams": {"value": None}}]}),
+        ]
+        for operation_id, body in cases:
+            with self.subTest(operation_id=operation_id, body=body):
+                self.assertEqual(self.problems(client, operation_id, body), [])

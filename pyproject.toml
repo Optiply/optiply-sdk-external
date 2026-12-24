@@ -1,6 +1,6 @@
 [project]
 name = "optiply-sdk-external"
-version = "0.7.0"
+version = "0.8.0"
 description = "Python SDK for the Optiply API: the operations the Optiply web app uses, with your own Optiply sign-in"
 license = "MIT"
 license-files = ["LICENSE"]

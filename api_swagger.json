@@ -12211,7 +12211,16 @@
           "title": "Definition of a promotional webshop product uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
       },
-      "title": "Definition of a promotional webshop uplift"
+      "title": "Definition of a promotional webshop uplift",
+      "x-optiply-value-rules": [
+        {
+          "field": "increase",
+          "when": {
+            "upliftType": "RELATIVE"
+          },
+          "minimum": -100
+        }
+      ]
     },
     "v2BuyOrderConceptServiceV2updateBody": {
       "type": "object",
@@ -12258,7 +12267,25 @@
           "$ref": "#/definitions/apiv2UpliftType",
           "title": "Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
-      }
+      },
+      "x-optiply-value-rules": [
+        {
+          "field": "increase",
+          "when": {
+            "type": "RELATIVE"
+          },
+          "minimum": -100,
+          "maximum": 1000,
+          "not": 0
+        },
+        {
+          "field": "increase",
+          "when": {
+            "type": "ABSOLUTE"
+          },
+          "not": 0
+        }
+      ]
     },
     "v1MultipleSupplierUpdateBody": {
       "type": "object",
@@ -14428,20 +14455,36 @@
         "marginCatX": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop margin category X"
+          "title": "OPTIONAL. Definition of a webshop margin category X",
+          "minimum": 0,
+          "maximum": 100
         },
         "marginCatY": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop margin category Y"
+          "title": "OPTIONAL. Definition of a webshop margin category Y",
+          "minimum": 0,
+          "maximum": 100
         },
         "marginCatZ": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop margin category Z"
+          "title": "OPTIONAL. Definition of a webshop margin category Z",
+          "minimum": 0,
+          "maximum": 100
         }
       },
-      "title": "Definition of a request to update the advanced categorization"
+      "title": "Definition of a request to update the advanced categorization",
+      "x-optiply-value-rules": [
+        {
+          "together": [
+            "marginCatX",
+            "marginCatY",
+            "marginCatZ"
+          ],
+          "sum": 100
+        }
+      ]
     },
     "v2OrderDeliveryOverview": {
       "type": "object",
@@ -16440,12 +16483,16 @@
         "weight": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a supplier product weight in grams"
+          "title": "OPTIONAL. Definition of a supplier product weight in grams",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "volume": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a supplier product volume in cubic centimeters"
+          "title": "OPTIONAL. Definition of a supplier product volume in cubic centimeters",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "deliveryTime": {
           "type": "integer",
@@ -16795,7 +16842,16 @@
           "title": "Definition of a promotional webshop product uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
       },
-      "title": "Definition of a promotional webshop product uplift"
+      "title": "Definition of a promotional webshop product uplift",
+      "x-optiply-value-rules": [
+        {
+          "field": "increase",
+          "when": {
+            "type": "RELATIVE"
+          },
+          "minimum": -100
+        }
+      ]
     },
     "ProposedBuyOrderServiceV2findProposedBuyOrderLinesBody": {
       "type": "object",
@@ -17435,7 +17491,16 @@
           "title": "Definition of a promotional webshop product uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
       },
-      "title": "Definition of a promotional webshop product uplift"
+      "title": "Definition of a promotional webshop product uplift",
+      "x-optiply-value-rules": [
+        {
+          "field": "increase",
+          "when": {
+            "type": "RELATIVE"
+          },
+          "minimum": -100
+        }
+      ]
     },
     "v2ProductDeliveriesResponse": {
       "type": "object",
@@ -19216,7 +19281,16 @@
           "$ref": "#/definitions/apiv2UpliftType",
           "title": "Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
-      }
+      },
+      "x-optiply-value-rules": [
+        {
+          "field": "increase",
+          "when": {
+            "type": "RELATIVE"
+          },
+          "minimum": -100
+        }
+      ]
     },
     "BuyOrderConceptServiceV2findConceptOrderAvailableProductsBody": {
       "type": "object",
@@ -19786,12 +19860,16 @@
         "weight": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a supplier product weight in grams"
+          "title": "OPTIONAL. Definition of a supplier product weight in grams",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "volume": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a supplier product volume in cubic centimeters"
+          "title": "OPTIONAL. Definition of a supplier product volume in cubic centimeters",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "resetWeight": {
           "type": "boolean",
@@ -20767,7 +20845,9 @@
         "productCategoryHistoryLength": {
           "type": "integer",
           "format": "int32",
-          "title": "OPTIONAL. Definition of a webshop setting product category history length"
+          "title": "OPTIONAL. Definition of a webshop setting product category history length",
+          "minimum": 30,
+          "maximum": 365
         },
         "productCategoryInputData": {
           "$ref": "#/definitions/v1ProductCategoryInputData",
@@ -20776,7 +20856,9 @@
         "yearlySeasonalityForecastAdjustment": {
           "type": "number",
           "format": "double",
-          "title": "OPTIONAL. Definition of a webshop setting yearly seasonality forecast adjustment"
+          "title": "OPTIONAL. Definition of a webshop setting yearly seasonality forecast adjustment",
+          "minimum": 0,
+          "maximum": 1
         },
         "outlierFiltering": {
           "type": "boolean",
@@ -21030,11 +21112,15 @@
         },
         "weightInGrams": {
           "$ref": "#/definitions/v1NullableDoubleValue",
-          "title": "OPTIONAL. Definition of the new weight"
+          "title": "OPTIONAL. Definition of the new weight",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "volumeInCm3": {
           "$ref": "#/definitions/v1NullableDoubleValue",
-          "title": "OPTIONAL. Definition of the new volume"
+          "title": "OPTIONAL. Definition of the new volume",
+          "minimum": 0,
+          "exclusiveMinimum": true
         },
         "deliveryTime": {
           "$ref": "#/definitions/v1NullableInt32Value",
@@ -21126,7 +21212,16 @@
           "$ref": "#/definitions/apiv2UpliftType",
           "title": "Definition of a promotion uplift type. Available types: 'ABSOLUTE', 'RELATIVE' and 'CLOSE_OUT'"
         }
-      }
+      },
+      "x-optiply-value-rules": [
+        {
+          "field": "increase",
+          "when": {
+            "type": "RELATIVE"
+          },
+          "minimum": -100
+        }
+      ]
     },
     "SupplierMetrics": {
       "type": "object",
@@ -22540,13 +22635,19 @@
       "type": "object",
       "properties": {
         "marginCatA": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
         },
         "marginCatB": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
         },
         "marginCatC": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
         },
         "serviceLevelCatA": {
           "type": "number",
@@ -22567,10 +22668,13 @@
           "description": "The service level target for this category, in percentage points (95 means 95%), from 0 to 99; the web app takes whole numbers."
         },
         "stockCosts": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 99
         },
         "warehouseCapacity": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0
         },
         "globalLocationNumber": {
           "type": "string"
@@ -22591,7 +22695,17 @@
         "companyName": {
           "type": "string"
         }
-      }
+      },
+      "x-optiply-value-rules": [
+        {
+          "together": [
+            "marginCatA",
+            "marginCatB",
+            "marginCatC"
+          ],
+          "sum": 100
+        }
+      ]
     },
     "Frontend_webshop_v1_updateSettings_postBody": {
       "type": "object",
@@ -22609,13 +22723,17 @@
           "type": "boolean"
         },
         "productCategoryHistoryLength": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 365
         },
         "productCategoryInputData": {
           "type": "string"
         },
         "yearlySeasonalityForecastAdjustment": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         },
         "outlierFiltering": {
           "type": "boolean"

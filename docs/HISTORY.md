@@ -292,3 +292,13 @@ through, while the web app allows 1-365. Write-body bounds now follow the web ap
 and the exclusive flags. Lot size, MOQ, the backorder and lost-sales multipliers and service levels follow Optiply's
 documented field rules; fixed costs at least 0 is conservative where the product rule is open.
 Promotion uplifts are not bounded yet.
+
+## Allowed values: the remaining write fields (2026-12-24, 0.8.0)
+
+0.7.0 left promotion uplifts, supplier-product weight and volume, and the webshop-wide settings
+unbounded. Their limits were read from the web app (`v2`, 2026-12-24); where screens differ the
+loosest wins (the promotion create panel caps a relative uplift at 1000%, the edit screen and the
+per-product grids do not). Replaying the consuming agent's 4,423 checkable write bodies from
+2026-09-22 to 2026-12-22 through 0.7.0 and 0.8.0 gave the same 18 refusals (12 of them the lead
+time 0 writes of 2026-11-30): the new limits refuse none of those writes.
+

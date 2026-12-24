@@ -2,6 +2,33 @@
 
 Owner: Atlas. Audience: SDK maintainers and consuming agents; not customer HelpSite.
 
+## Allowed values: the remaining write fields (2026-12-24, 0.8.0)
+
+Behaviour change for callers: `body_value_problems` (and so `call()`) refuses
+these values before sending too. Each limit is the loosest one the web app's
+screens allow (frontend `v2`, 2026-12-24), so nothing a user can set in the app
+is refused.
+
+- Supplier-product weight and volume (`weight`/`volume`,
+  `weightInGrams`/`volumeInCm3`): above 0; clearing a wrapper with null still
+  works.
+- Webshop settings: inventory keeping costs (`stockCosts`) 1-99 (%); the sell
+  order threshold (`warehouseCapacity`) at least 0; the history length
+  (`productCategoryHistoryLength`) 30-365 days; the yearly seasonality
+  adjustment 0-1; each A/B/C and X/Y/Z share (`marginCat*`) 0-100 (%).
+- New: an object schema can carry `x-optiply-value-rules`, rules a single
+  field's bound cannot express, which the checker enforces:
+  - `together` + `sum`: the A/B/C shares (and the X/Y/Z shares) are sent all
+    three at once and add up to 100, as the classification screens require.
+  - `field` + `when`: a range that holds only while a sibling has a given
+    value. A RELATIVE promotion uplift is a percentage, so never below -100 on
+    any uplift; creating a promotion follows the create panel: RELATIVE -100 to
+    1000 and not 0, ABSOLUTE not 0. The edit screens and per-product grids have
+    no upper limit, so none is added there. When the type is not sent (an
+    update that keeps it) the rule does not apply.
+- Supplier stock fields (`freeStock`, `currentStockOnHand`, `stockPosition`)
+  are not edited by any screen and stay unbounded.
+
 ## Optiply's allowed values on write fields (2026-12-22, 0.7.0)
 
 Behaviour change for callers: `body_value_problems` (and so `call()`, which
