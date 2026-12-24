@@ -189,12 +189,96 @@ def _out_of_range(path: str, value: Any, meta: dict[str, Any]) -> list[str]:
     return []
 
 
+def _object_rules(spec: Any, meta: dict[str, Any]) -> list[Any]:
+    """An object schema's `x-optiply-value-rules`: Optiply's rules that tie one
+    field's allowed values to another field of the same object."""
+    rules = (_definition(spec, meta) or meta).get("x-optiply-value-rules")
+    return rules if isinstance(rules, list) else []
+
+
+def _number(value: Any) -> float | None:
+    """A sent number, a quoted number or a {"value": N} wrapper's number."""
+    if isinstance(value, dict):
+        value = value.get("value")
+    if isinstance(value, str):
+        try:
+            value = float(value)
+        except ValueError:
+            return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def _rule_problems(rules: list[Any], body: dict[str, Any], prefix: str) -> list[str]:
+    """Rules a field's own bound cannot say. `when` holds a field to a range
+    only while a sibling has a given value (a RELATIVE promotion uplift is a
+    percentage, -100 at least); a rule without the sibling sent does not apply.
+    `together` fields are sent all at once and, with `sum`, add up to it (the
+    A/B/C shares are percentages of one whole)."""
+    problems: list[str] = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        together = rule.get("together")
+        if isinstance(together, list) and together:
+            sent = [name for name in together if body.get(name) is not None]
+            if not sent:
+                continue
+            names = ", ".join(f"{prefix}{name}" for name in together)
+            total = rule.get("sum")
+            if len(sent) < len(together):
+                needed = f", adding up to {total}" if total is not None else ""
+                problems.append(f"{names} go together: send all {len(together)}{needed}")
+                continue
+            numbers = [n for n in (_number(body.get(name)) for name in together) if n is not None]
+            if len(numbers) < len(together) or not all(math.isfinite(n) for n in numbers):
+                problems.append(f"{names} must be numbers")
+                continue
+            added = sum(numbers)
+            if (
+                total is not None
+                and len(numbers) == len(together)
+                and abs(added - float(total)) > 1e-6
+            ):
+                problems.append(f"{names} add up to {added:g}; they must add up to {total}")
+            continue
+        field, when = rule.get("field"), rule.get("when")
+        if not isinstance(field, str) or not isinstance(when, dict) or body.get(field) is None:
+            continue
+        if any(str(body.get(key)) != str(expected) for key, expected in when.items()):
+            continue
+        value = _number(body.get(field))
+        condition = ", ".join(f"{key} {expected}" for key, expected in when.items())
+        path = f"{prefix}{field}"
+        if value is None:
+            continue
+        if not math.isfinite(value):
+            problems.append(f"{path}={value} is not a number within its range with {condition}")
+            continue
+        shown = f"{value:g}"
+        if "not" in rule and value == rule["not"]:
+            problems.append(f"{path}={shown} is not allowed with {condition}")
+            continue
+        low, high = rule.get("minimum"), rule.get("maximum")
+        if isinstance(low, (int, float)) and value < low:
+            problems.append(f"{path}={shown} is below the minimum {low} with {condition}")
+        elif isinstance(high, (int, float)) and value > high:
+            problems.append(f"{path}={shown} is above the maximum {high} with {condition}")
+    return problems
+
+
 def _value_problems(
-    spec: Any, properties: dict[str, Any], body: Any, prefix: str, depth: int = 0
+    spec: Any,
+    properties: dict[str, Any],
+    body: Any,
+    prefix: str,
+    depth: int = 0,
+    rules: list[Any] | None = None,
 ) -> list[str]:
     if depth > 6 or not isinstance(body, dict):
         return []
-    problems: list[str] = []
+    problems: list[str] = _rule_problems(rules or [], body, prefix)
     for name, value in body.items():
         meta = properties.get(name)
         if not isinstance(meta, dict) or value is None:
@@ -207,9 +291,15 @@ def _value_problems(
         if props is not None and meta.get("type") != "array":
             if isinstance(value, dict):
                 # A nullable wrapper's bound sits on the property, next to its $ref.
+                # A quoted number in a wrapper ({"value": "0"}) is not range-checked:
+                # the web app's supplier-product batch update re-sends every stored
+                # field that way, and a stored value outside the range (lead time 0
+                # from an integration) must not block an edit of another field.
                 if "value" in value:
                     problems += _out_of_range(f"{path}.value", value.get("value"), meta)
-                problems += _value_problems(spec, props, value, f"{path}.", depth + 1)
+                problems += _value_problems(
+                    spec, props, value, f"{path}.", depth + 1, _object_rules(spec, meta)
+                )
             else:
                 # A bare number sent for a wrapper is still held to its range.
                 problems += _out_of_range(path, value, meta)
@@ -232,7 +322,8 @@ def _value_problems(
             if item_props is not None:
                 for index, item in enumerate(value):
                     problems += _value_problems(
-                        spec, item_props, item, f"{path}[{index}].", depth + 1
+                        spec, item_props, item, f"{path}[{index}].", depth + 1,
+                        _object_rules(spec, items),
                     )
     return problems
 
@@ -247,7 +338,7 @@ def body_value_problems(spec: Any, op: Operation, body: Any) -> list[str]:
         return []
     schema = definitions.get(body_ref) or {}
     properties = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
-    return _value_problems(spec, properties, body, "")
+    return _value_problems(spec, properties, body, "", rules=_object_rules(spec, schema))
 
 
 def _requested_page(body: Any) -> tuple[int, int] | None:
