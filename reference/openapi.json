@@ -22880,7 +22880,7 @@
      },
      "planFromDate": {
       "type": "string",
-      "title": "definition of the date of next planned order.\nUsed when skipping an order to an user's specified date\nUsing YYYY-MM-DD format"
+      "title": "Not a one-off move. Manual: ignored for planning. Automatic: newly skipping regular/preponed resets all unused moments from this exact date (YYYY-MM-DD)."
      }
     },
     "title": "definition for an update request"

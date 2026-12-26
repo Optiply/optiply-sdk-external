@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "spec_sha256": "7d622f03baa9a9dbaff53ccc33f63e5bd15fe93e9a39ec795bf70958273fdc22",
+  "spec_sha256": "8eff412db45fb1494e8c8d52dc2b5041631d399293a2fa788441e486f3eae3a9",
   "operations": [
     "https://api.optiply.com DELETE /api/buy-order/v2/{webshopUuid}/concept/{uuid}",
     "https://api.optiply.com DELETE /api/promotion/v1/promotion/{uuid}",
